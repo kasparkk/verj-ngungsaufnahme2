@@ -7,7 +7,6 @@ import Auswertung from "./monitoring/Auswertung.jsx";
 import { laden, speichern, neuerPunkt, naechsteNummer, VORLAGE_FELDER } from "./monitoring/speicher.js";
 import { masterZeilen, baueCsv, baueGeoJson } from "./monitoring/export.js";
 import { sollpunkteLesen } from "./monitoring/einlesen.js";
-import { istVerbissen } from "./monitoring/berechnung.js";
 import { useT, t } from "./sprache.js";
 import { weitergeben as weitergebenDatei } from "bausteine/export";
 
@@ -34,6 +33,7 @@ export default function Monitoring() {
   const [stand, setStand] = useState(null);
   const [reiter, setReiter] = useState("Kopf");
   const [hinweis, setHinweis] = useState("");
+  const [mehrOffen, setMehrOffen] = useState(false);
 
   useEffect(() => {
     setStand(laden());
@@ -194,10 +194,24 @@ export default function Monitoring() {
     cursor: "pointer",
   };
 
+  const fertigZahl = stand.punkte.filter((p) => p.abgeschlossen).length;
+
   return (
-    <div style={{ maxWidth: 560, margin: "0 auto", padding: "14px 14px 40px" }}>
-      {/* Punktleiste */}
-      <div style={{ display: "flex", gap: 6, overflowX: "auto", paddingBottom: 4, marginBottom: 4 }}>
+    <div style={{ maxWidth: 560, margin: "0 auto", padding: "14px 14px 96px" }}>
+      {/* Punkte in einer Zeile, bei vielen seitlich wischen. Abgeschlossene
+          tragen einen Haken, der aktive ist gefuellt. */}
+      <div
+        style={{
+          display: "flex",
+          gap: 6,
+          overflowX: "auto",
+          whiteSpace: "nowrap",
+          scrollbarWidth: "none",
+          overscrollBehaviorX: "contain",
+          paddingBottom: 2,
+          marginBottom: 4,
+        }}
+      >
         {stand.punkte.map((p, i) => {
           const aktiv = i === stand.aktiv;
           const fertig = p.abgeschlossen;
@@ -206,22 +220,23 @@ export default function Monitoring() {
               key={p.nr}
               onClick={() => setStand((alt) => ({ ...alt, aktiv: i }))}
               aria-label={t("Punkt {nr}", { nr: p.nr })}
+              aria-pressed={aktiv}
               style={{
                 flex: "0 0 auto",
-                background: fertig ? farben.unverb : aktiv ? farben.surfaceHi : "transparent",
-                border: `1px solid ${fertig ? farben.unverb : aktiv ? farben.text : farben.line}`,
-                color: fertig ? farben.bg : aktiv ? farben.text : farben.muted,
-                borderRadius: 10,
+                background: aktiv ? farben.unverb : "transparent",
+                border: `1px solid ${aktiv || fertig ? farben.unverb : farben.line}`,
+                color: aktiv ? farben.bg : fertig ? farben.unverb : farben.muted,
+                borderRadius: 999,
                 padding: "9px 13px",
                 fontSize: 14,
-                fontWeight: aktiv || fertig ? 700 : 400,
+                fontWeight: 700,
                 cursor: "pointer",
                 WebkitTapHighlightColor: "transparent",
               }}
             >
-              {p.nr}
+              {aktiv ? `${t("Punkt")} ${p.nr}` : p.nr}
+              {fertig ? " ✓" : ""}
               {p.verlegt && !fertig ? " ↷" : ""}
-              {!fertig && p.lat == null && p.sollLat != null ? " ·" : ""}
             </button>
           );
         })}
@@ -233,61 +248,27 @@ export default function Monitoring() {
             background: "transparent",
             border: `1px dashed ${farben.line}`,
             color: farben.muted,
-            borderRadius: 10,
-            padding: "9px 13px",
+            borderRadius: 999,
+            padding: "9px 14px",
             fontSize: 14,
             cursor: "pointer",
           }}
         >
-          + {t("Punkt")}
+          +
         </button>
       </div>
-
-      <div style={{ display: "flex", gap: 8, alignItems: "center", marginBottom: 8 }}>
-        <label
-          style={{
-            flex: 1, textAlign: "center", background: "transparent",
-            border: `1px dashed ${farben.line}`, color: farben.muted,
-            borderRadius: 10, padding: "9px 0", fontSize: 12, cursor: "pointer",
-          }}
-        >
-          {t("Sollpunkte aus dem Geoprogramm laden")}
-          <input
-            type="file"
-            accept=".geojson,.json,.csv,.txt,.gpx,.kml,application/geo+json,text/csv,application/gpx+xml"
-            onChange={(e) => {
-              sollpunkteLaden(e.target.files?.[0]);
-              // Damit dieselbe Datei erneut gewaehlt werden kann.
-              e.target.value = "";
-            }}
-            style={{ display: "none" }}
-          />
-        </label>
-      </div>
-      <div style={{ fontSize: 9, color: farben.muted, marginBottom: 12, lineHeight: 1.5 }}>
-        {t(
-          "GeoJSON, CSV (Rechts-/Hochwert oder Länge/Breite), GPX oder KML. Das Format und das Bezugssystem erkennt die App selbst.",
-        )}
+      <div style={{ fontSize: 11, color: farben.muted, marginBottom: 12 }}>
+        {t("{fertig} von {alle} Punkten abgeschlossen", { fertig: fertigZahl, alle: stand.punkte.length })}
+        {punkt.verlegt ? ` · ${t("(verlegt)")}` : ""}
       </div>
 
-      <div style={{ fontSize: 10, color: farben.muted, marginBottom: 14 }}>
-        {t("{fertig} von {alle} Punkten abgeschlossen · Punkt {nr}", {
-          fertig: stand.punkte.filter((p) => p.abgeschlossen).length,
-          alle: stand.punkte.length,
-          nr: punkt.nr,
-        })}
-        {punkt.verlegt ? ` ${t("(verlegt)")}` : ""} ·{" "}
-        {t("{n} Pflanzen", { n: punkt.pflanzen.length })}
-        {punkt.pflanzen.length > 0 &&
-          t(", davon {n} verbissen", { n: punkt.pflanzen.filter(istVerbissen).length })}
-      </div>
-
-      {/* Reiter */}
-      <div style={{ display: "flex", gap: 6, marginBottom: 16 }}>
+      {/* Reiter. Bei „Pflanzen“ steht die Zahl gleich dabei. */}
+      <div style={{ display: "flex", gap: 6, marginBottom: 14 }}>
         {REITER.map((r) => (
           <button
             key={r.id}
             onClick={() => setReiter(r.id)}
+            aria-pressed={reiter === r.id}
             style={{
               flex: 1,
               minWidth: 0,
@@ -297,62 +278,188 @@ export default function Monitoring() {
               borderRadius: 10,
               padding: "10px 0",
               fontSize: 14,
-              fontWeight: reiter === r.id ? 700 : 400,
+              fontWeight: 600,
               cursor: "pointer",
+              whiteSpace: "nowrap",
             }}
           >
             {r.text()}
+            {r.id === "Pflanzen" ? ` · ${punkt.pflanzen.length}` : ""}
           </button>
         ))}
       </div>
 
-      {reiter === "Kopf" && <Kopf punkt={punkt} aendere={aendere} setHinweis={setHinweis} />}
+      {reiter === "Kopf" && (
+        <Kopf key={punkt.nr} punkt={punkt} aendere={aendere} setHinweis={setHinweis} />
+      )}
       {reiter === "Pflanzen" && (
         <Pflanzen punkt={punkt} aendere={aendere} setHinweis={setHinweis} />
       )}
       {reiter === "Auswertung" && <Auswertung punkt={punkt} aendere={aendere} />}
 
-      {/* Ausgabe */}
-      <div style={{ display: "flex", gap: 8, marginTop: 26 }}>
-        <button onClick={excel} style={knopf}>
-          {t("Excel")}
-        </button>
-        <button onClick={csv} style={knopf}>
-          {t("CSV")}
-        </button>
-        <button onClick={geo} style={knopf}>
-          {t("Geodaten")}
-        </button>
-      </div>
-      <div style={{ fontSize: 10, color: farben.muted, marginTop: 8, lineHeight: 1.5 }}>
-        {t(
-          "Excel und CSV enthalten alle Punkte in den Spalten der Mastertabelle, eine Zeile je Pflanze. Die Geodaten-Datei (GeoJSON) enthält die Aufnahmepunkte mit Ist- und Soll-Lage für die Wiederholungsaufnahme.",
-        )}
-      </div>
-
-      <button
-        onClick={punktWeg}
-        style={{
-          width: "100%", marginTop: 18, background: "transparent", border: "none",
-          color: farben.muted, fontSize: 12, cursor: "pointer", padding: "8px 0",
-        }}
-      >
-        {t("Diesen Punkt löschen")}
-      </button>
-
-      {hinweis && (
+      {/* „Mehr“: Seltenes, liegt ueber der Seite statt in ihr. */}
+      {mehrOffen && (
         <div
+          onClick={() => setMehrOffen(false)}
           style={{
-            position: "fixed", left: 16, right: 16, bottom: 20,
-            maxWidth: 528, margin: "0 auto",
-            background: farben.surfaceHi, border: `1px solid ${farben.line}`,
-            borderRadius: 10, padding: "12px 14px", fontSize: 13,
-            textAlign: "center", color: farben.text,
+            position: "fixed",
+            inset: 0,
+            zIndex: 20,
+            background: "rgba(0,0,0,0.5)",
+            display: "flex",
+            alignItems: "flex-end",
+            justifyContent: "center",
           }}
         >
-          {hinweis}
+          <div
+            onClick={(e) => e.stopPropagation()}
+            style={{
+              width: "100%",
+              maxWidth: 560,
+              maxHeight: "85vh",
+              overflowY: "auto",
+              overscrollBehavior: "contain",
+              background: farben.bg,
+              borderTop: `1px solid ${farben.line}`,
+              borderRadius: "16px 16px 0 0",
+              padding: "12px 14px calc(16px + env(safe-area-inset-bottom, 0px))",
+              boxSizing: "border-box",
+            }}
+          >
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8 }}>
+              <div style={{ fontSize: 15, fontWeight: 700 }}>{t("Mehr")}</div>
+              <button
+                onClick={() => setMehrOffen(false)}
+                aria-label={t("Schließen")}
+                style={{ background: "none", border: "none", color: farben.muted, fontSize: 22, padding: "8px 12px", marginRight: -12, cursor: "pointer" }}
+              >
+                ×
+              </button>
+            </div>
+
+            <div style={{ fontSize: 10, color: farben.muted, letterSpacing: 0.6, margin: "4px 0 6px" }}>
+              {t("SPEICHERN")}
+            </div>
+            <div style={{ display: "flex", gap: 8 }}>
+              <button onClick={excel} style={knopf}>
+                {t("Excel")}
+              </button>
+              <button onClick={csv} style={knopf}>
+                {t("CSV")}
+              </button>
+              <button onClick={geo} style={knopf}>
+                {t("Geodaten")}
+              </button>
+            </div>
+            <div style={{ fontSize: 11, color: farben.muted, marginTop: 8, marginBottom: 16, lineHeight: 1.5 }}>
+              {t(
+                "Excel und CSV enthalten alle Punkte in den Spalten der Mastertabelle, eine Zeile je Pflanze. Die Geodaten-Datei (GeoJSON) enthält die Aufnahmepunkte mit Ist- und Soll-Lage für die Wiederholungsaufnahme.",
+              )}
+            </div>
+
+            <label
+              style={{
+                display: "block",
+                textAlign: "center",
+                background: "transparent",
+                border: `1px dashed ${farben.line}`,
+                color: farben.text,
+                borderRadius: 10,
+                padding: "12px 0",
+                fontSize: 13,
+                cursor: "pointer",
+              }}
+            >
+              {t("Sollpunkte aus dem Geoprogramm laden")}
+              <input
+                type="file"
+                accept=".geojson,.json,.csv,.txt,.gpx,.kml,application/geo+json,text/csv,application/gpx+xml"
+                onChange={(e) => {
+                  sollpunkteLaden(e.target.files?.[0]);
+                  // Damit dieselbe Datei erneut gewaehlt werden kann.
+                  e.target.value = "";
+                  setMehrOffen(false);
+                }}
+                style={{ display: "none" }}
+              />
+            </label>
+            <div style={{ fontSize: 11, color: farben.muted, marginTop: 6, marginBottom: 16, lineHeight: 1.5 }}>
+              {t(
+                "GeoJSON, CSV (Rechts-/Hochwert oder Länge/Breite), GPX oder KML. Das Format und das Bezugssystem erkennt die App selbst.",
+              )}
+            </div>
+
+            <button
+              onClick={() => {
+                punktWeg();
+                setMehrOffen(false);
+              }}
+              style={{
+                width: "100%",
+                background: "transparent",
+                border: `1px solid ${farben.line}`,
+                color: farben.verb,
+                borderRadius: 10,
+                padding: "12px 0",
+                fontSize: 13,
+                cursor: "pointer",
+              }}
+            >
+              {t("Diesen Punkt löschen")}
+            </button>
+          </div>
         </div>
       )}
+
+      {/* Untere Leiste wie in den anderen Bereichen: links Rueckmeldungen,
+          rechts „Mehr“. Feste Hoehe, damit beim Wechsel nichts springt. */}
+      <div
+        style={{
+          position: "fixed",
+          left: 0,
+          right: 0,
+          bottom: 0,
+          zIndex: 10,
+          background: farben.surface,
+          borderTop: `1px solid ${farben.line}`,
+          padding: "8px 14px calc(8px + env(safe-area-inset-bottom, 0px))",
+          maxWidth: 560,
+          margin: "0 auto",
+          display: "flex",
+          alignItems: "center",
+          gap: 10,
+        }}
+      >
+        <div
+          style={{
+            flex: 1,
+            minWidth: 0,
+            minHeight: 30,
+            display: "flex",
+            alignItems: "center",
+            fontSize: 11,
+            lineHeight: 1.35,
+            color: hinweis ? farben.text : farben.muted,
+          }}
+        >
+          {hinweis || t("Alles auf diesem Handy gespeichert")}
+        </div>
+        <button
+          onClick={() => setMehrOffen(true)}
+          style={{
+            flex: "0 0 auto",
+            background: "none",
+            border: `1px solid ${farben.line}`,
+            color: farben.text,
+            borderRadius: 12,
+            padding: "12px 18px",
+            fontSize: 14,
+            cursor: "pointer",
+          }}
+        >
+          {t("Mehr")} ▴
+        </button>
+      </div>
     </div>
   );
 }

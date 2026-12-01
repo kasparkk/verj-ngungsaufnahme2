@@ -16,7 +16,67 @@ export const beschriftung = {
   textTransform: "uppercase",
 };
 
-export function Abschnitt({ titel, hinweis, children }) {
+/* Mit offen/onUmschalten wird der Abschnitt aufklappbar: Zugeklappt zeigt
+   er nur Titel und Stand (z. B. „✓“ oder „2 offen“), damit man auf einen
+   Blick sieht, was noch fehlt - statt durch fuenf Bildschirme zu scrollen.
+   Auf- und zuklappen nur per Tipp, nie von selbst. */
+export function Abschnitt({ titel, hinweis, children, offen, onUmschalten, stand, standFarbe }) {
+  if (onUmschalten) {
+    return (
+      <div
+        style={{
+          border: `1px solid ${standFarbe === "warn" && !offen ? farben.warn : farben.line}`,
+          borderRadius: 12,
+          marginBottom: 10,
+          overflow: "hidden",
+        }}
+      >
+        <button
+          onClick={onUmschalten}
+          aria-expanded={offen}
+          style={{
+            width: "100%",
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "center",
+            gap: 10,
+            background: farben.surface,
+            border: "none",
+            color: farben.text,
+            padding: "13px 12px",
+            fontSize: 14,
+            fontWeight: 600,
+            textAlign: "left",
+            cursor: "pointer",
+            WebkitTapHighlightColor: "transparent",
+          }}
+        >
+          <span style={{ minWidth: 0 }}>{titel}</span>
+          <span
+            style={{
+              flex: "0 0 auto",
+              fontSize: 12,
+              fontWeight: 400,
+              color:
+                standFarbe === "ok" ? farben.unverb : standFarbe === "warn" ? farben.warn : farben.muted,
+            }}
+          >
+            {stand} {offen ? "▴" : "▾"}
+          </span>
+        </button>
+        {offen && (
+          <div style={{ padding: "12px 12px 4px" }}>
+            {hinweis && (
+              <div style={{ fontSize: 11, color: farben.muted, marginBottom: 12, lineHeight: 1.5 }}>
+                {hinweis}
+              </div>
+            )}
+            {children}
+          </div>
+        )}
+      </div>
+    );
+  }
   return (
     <div style={{ marginBottom: 22 }}>
       <div

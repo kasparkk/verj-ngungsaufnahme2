@@ -48,6 +48,34 @@ export default function Kopf({ punkt, aendere, setHinweis }) {
   // Ergebnis des letzten Peilens zum Sollpunkt - bewusst nicht gespeichert,
   // es gilt nur fuer den Augenblick, in dem man dort steht.
   const [peil, setPeil] = useState(null);
+  /* Welche Abschnitte offen sind. Bei einem neuen Punkt ist A offen, weil
+     dort angefangen wird; danach entscheidet nur der Mensch per Tipp. */
+  const [offen, setOffen] = useState(() => ({ A: !punkt.gebiet || !punkt.monitorer }));
+  const umschalten = (id) => () => setOffen((alt) => ({ ...alt, [id]: !alt[id] }));
+
+  /* Stand je Abschnitt: wie viele Pflichtangaben noch fehlen. */
+  const leer = (w) => w == null || w === "";
+  const zaehleOffen = (werte) => werte.filter(leer).length;
+  const fehltA = zaehleOffen([
+    punkt.gebiet,
+    punkt.monitorer,
+    punkt.datum,
+    punkt.lat,
+    aktiverBzt(punkt.bzt, punkt.manZb1, punkt.manZb2),
+  ]);
+  const fehltB = zaehleOffen([punkt.mix, punkt.schicht, punkt.struktur, punkt.vzZb1, punkt.vzZb2]);
+  const b = punkt.beschreibung;
+  const fehltC = zaehleOffen([
+    b.verteilung,
+    b.kronenschluss,
+    b.bodenvegetation,
+    b.bodengare,
+    b.samenbaeume,
+    b.randeffekte,
+    b.hasenverbiss,
+  ]);
+  const standVon = (fehlt) =>
+    fehlt ? { stand: t("{n} offen", { n: fehlt }), standFarbe: "warn" } : { stand: "✓", standFarbe: "ok" };
 
   const setzeBeschreibung = (feld) => (wert) =>
     aendere((p) => ({ ...p, beschreibung: { ...p.beschreibung, [feld]: wert } }));
@@ -146,7 +174,7 @@ export default function Kopf({ punkt, aendere, setHinweis }) {
 
   return (
     <div>
-      <Abschnitt titel={t("A — Allgemeine Aufnahmedaten")}>
+      <Abschnitt titel={t("A — Allgemeine Aufnahmedaten")} offen={!!offen.A} onUmschalten={umschalten("A")} {...standVon(fehltA)}>
         <Feld titel={t("Name Monitorer/in")}>
           <TextFeld wert={punkt.monitorer} setWert={setzeFeld("monitorer")} platzhalter={t("Vor- und Nachname")} />
         </Feld>
@@ -314,6 +342,10 @@ export default function Kopf({ punkt, aendere, setHinweis }) {
       </Abschnitt>
 
       <Abschnitt
+        offen={!!offen.R}
+        onUmschalten={umschalten("R")}
+        stand={punkt.referenz.art ? "✓" : t("freiwillig")}
+        standFarbe={punkt.referenz.art ? "ok" : undefined}
         titel={t("Referenzbaum zur Punktverortung")}
         hinweis={t("Kein geeigneter Referenzbaum vorhanden? Unter „Bemerkungen“ vermerken.")}
       >
@@ -340,6 +372,9 @@ export default function Kopf({ punkt, aendere, setHinweis }) {
       </Abschnitt>
 
       <Abschnitt
+        offen={!!offen.B}
+        onUmschalten={umschalten("B")}
+        {...standVon(fehltB)}
         titel={t("B — Ziel-Profil & Verbissziel")}
         hinweis={t("VZ1 tolerierbar · VZ2 kritisch · VZ3 nicht akzeptabel")}
       >
@@ -362,7 +397,7 @@ export default function Kopf({ punkt, aendere, setHinweis }) {
         </Feld>
       </Abschnitt>
 
-      <Abschnitt titel={t("C — Bestandesbeschreibung")}>
+      <Abschnitt titel={t("C — Bestandesbeschreibung")} offen={!!offen.C} onUmschalten={umschalten("C")} {...standVon(fehltC)}>
         <Feld titel={t("Verjüngungsverteilung")}>
           <KnopfWahl wert={punkt.beschreibung.verteilung} setWert={setzeBeschreibung("verteilung")} werte={VERTEILUNG} spalten={2} />
         </Feld>
@@ -418,6 +453,9 @@ export default function Kopf({ punkt, aendere, setHinweis }) {
       </Abschnitt>
 
       <Abschnitt
+        offen={!!offen.D}
+        onUmschalten={umschalten("D")}
+        stand={t("{n} aktiv", { n: aktive.length })}
         titel={t("D — Zielbaumarten")}
         hinweis={t("Nur aktive Baumarten stehen bei der Pflanzenaufnahme zur Wahl. ZB1 = Haupt-Zielbaumart, ZB2 = Struktur-/Nebenbaumart, BW = Begleiter.")}
       >
@@ -498,6 +536,27 @@ export default function Kopf({ punkt, aendere, setHinweis }) {
           </button>
         )}
       </Abschnitt>
+
+      {/* Am Ende des Kopfs, wo man nach dem letzten Abschnitt ankommt.
+          Bewusst keine Sperre bei fehlenden Angaben - siehe Auswertung. */}
+      <button
+        onClick={() => aendere((p) => ({ ...p, abgeschlossen: !p.abgeschlossen }))}
+        style={{
+          width: "100%",
+          marginTop: 8,
+          background: punkt.abgeschlossen ? "transparent" : farben.unverb,
+          border: `1px solid ${farben.unverb}`,
+          color: punkt.abgeschlossen ? farben.unverb : farben.bg,
+          borderRadius: 12,
+          padding: "15px 0",
+          fontSize: 15,
+          fontWeight: 700,
+          cursor: "pointer",
+          WebkitTapHighlightColor: "transparent",
+        }}
+      >
+        {punkt.abgeschlossen ? t("✓ Punkt abgeschlossen") : t("Punkt abschließen")}
+      </button>
     </div>
   );
 }

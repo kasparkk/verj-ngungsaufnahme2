@@ -428,6 +428,14 @@ export const WOERTER = {
     "Count",
   "Zählung":
     "Count",
+  "{fertig} von {alle} Punkten abgeschlossen":
+    "{fertig} of {alle} points completed",
+  "{n} offen":
+    "{n} open",
+  "freiwillig":
+    "optional",
+  "{n} aktiv":
+    "{n} active",
   "Anleitung":
     "Manual",
   "Holt ...":
