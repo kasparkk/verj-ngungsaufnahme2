@@ -599,7 +599,7 @@ export default function Verjuengung() {
     }
     setArten((alle) => [...alle, { id: `a${Date.now()}`, name: sauber }]);
     // Wer eine Art dazunimmt, will sie beim naechsten Blatt meist wieder.
-    merkeArten(VERJ_ARTEN_SCHLUESSEL, [...arten.map((art) => art.name), sauber]);
+    merkeArten(VERJ_ARTEN_SCHLUESSEL, [sauber], true);
     setNeueArt("");
   };
 
@@ -1313,11 +1313,12 @@ export default function Verjuengung() {
         <ArtenWahl
           vorschlaege={[]}
           tippNamen={[...START_BAUMARTEN, ...BAUMART_VORSCHLAEGE]}
+          vorwaehlen={false}
           gemerkt={gemerkteArten(VERJ_ARTEN_SCHLUESSEL)}
           anzeigeName={artName}
           allgemein
           onFertig={(namen) => {
-            merkeArten(VERJ_ARTEN_SCHLUESSEL, namen);
+            merkeArten(VERJ_ARTEN_SCHLUESSEL, namen, true);
             const jetzt = Date.now();
             setArten(namen.map((name, i) => ({ id: `a${jetzt}${i}`, name })));
           }}
@@ -1406,13 +1407,60 @@ export default function Verjuengung() {
           waren hoeher als ein Bildschirm. */}
       {artenOffen ? (
         <div style={{ marginTop: 8 }}>
+          {/* Was diese Person schon einmal gezaehlt hat, zum Antippen. Schon
+              im Blatt Stehendes bleibt mit Haken an seinem Platz, statt zu
+              verschwinden - sonst rutschten die uebrigen Knoepfe nach. */}
+          {(() => {
+            const zuletzt = gemerkteArten(VERJ_ARTEN_SCHLUESSEL);
+            if (!zuletzt.length) return null;
+            return (
+              <div style={{ marginBottom: 10 }}>
+                <div style={{ fontSize: 10, color: farben.muted, letterSpacing: 0.6, marginBottom: 6 }}>
+                  {t("ZULETZT GEZÄHLT")}
+                </div>
+                <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
+                  {zuletzt.map((name) => {
+                    const schonDa = arten.some(
+                      (art) => art.name.toLowerCase() === name.toLowerCase(),
+                    );
+                    return (
+                      <button
+                        key={name}
+                        onClick={() => !schonDa && artHinzufuegen(name)}
+                        disabled={schonDa}
+                        style={{
+                          background: schonDa ? farben.surfaceHi : "transparent",
+                          border: `1px solid ${schonDa ? farben.line : farben.unverb}`,
+                          color: schonDa ? farben.muted : farben.text,
+                          borderRadius: 999,
+                          padding: "9px 12px",
+                          fontSize: 13,
+                          fontWeight: 600,
+                          cursor: schonDa ? "default" : "pointer",
+                        }}
+                      >
+                        <span style={{ display: "inline-block", width: "1.1em" }}>
+                          {schonDa ? "✓" : "+"}
+                        </span>
+                        {artName(name)}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            );
+          })()}
+      <div style={{ fontSize: 11, color: farben.muted }}>
+        {t("Alles zählbar, z. B. Eiche oder Brombeere")}
+      </div>
       <div style={{ display: "flex", gap: 8 }}>
         <input
           style={{ ...feldStil, flex: 1 }}
           value={neueArt}
           onChange={(e) => setNeueArt(e.target.value)}
           onKeyDown={(e) => e.key === "Enter" && artHinzufuegen()}
-          placeholder={t("Art ergänzen")}
+          placeholder={t("Art eintragen")}
+          aria-label={t("Art eintragen")}
         />
         <button
           onClick={() => artHinzufuegen()}
