@@ -1179,6 +1179,12 @@ export const WOERTER = {
     "🗑 Delete ({n})",
   "Löscht nur auf diesem Handy. Was schon in der Datenbank ist, bleibt dort.":
     "Deletes only on this phone. Anything already in the database stays there.",
+  "📍 Handy":
+    "📍 Phone",
+  "✎ Messstab":
+    "✎ GNSS pole",
+  "📶 Bluetooth":
+    "📶 Bluetooth",
   "Probe":
     "Test it",
   "Bluetooth-Gerät testen (Vertex, GNSS) …":

@@ -44,7 +44,25 @@ export default function Kopf({ punkt, aendere, setHinweis }) {
   const t = useT();
   const [gpsLaeuft, setGpsLaeuft] = useState(false);
   const [artOffen, setArtOffen] = useState(false);
-  const [stabOffen, setStabOffen] = useState(false);
+  /* Woher die Ist-Position kommt: Handy, Messstab abgetippt oder Messstab
+     per Bluetooth. Ein Umschalter statt drei Knoepfen untereinander; die
+     Wahl wird geraeteweit gemerkt - wer einen Stab hat, nimmt ihn meist
+     immer. */
+  const [posQuelle, setPosQuelleRoh] = useState(() => {
+    try {
+      return localStorage.getItem("monitoring:posQuelle") || "handy";
+    } catch {
+      return "handy";
+    }
+  });
+  const setPosQuelle = (q) => {
+    setPosQuelleRoh(q);
+    try {
+      localStorage.setItem("monitoring:posQuelle", q);
+    } catch {
+      /* nicht merken koennen ist egal */
+    }
+  };
   const [stab, setStab] = useState({ x: "", y: "", genau: "" });
   // Ergebnis des letzten Peilens zum Sollpunkt - bewusst nicht gespeichert,
   // es gilt nur fuer den Augenblick, in dem man dort steht.
@@ -144,7 +162,6 @@ export default function Kopf({ punkt, aendere, setHinweis }) {
           p.radius, Number.isFinite(genau) ? genau : 0,
         ) ?? p.verlegt,
     }));
-    setStabOffen(false);
     setStab({ x: "", y: "", genau: "" });
     setHinweis(t("Koordinate vom Messstab übernommen"));
   };
@@ -254,41 +271,55 @@ export default function Kopf({ punkt, aendere, setHinweis }) {
 
         {/* Ist-Position */}
         <Feld titel={t("Ist-Position")}>
-          <button
-            onClick={orten}
-            style={{
-              width: "100%", background: farben.surfaceHi, border: `1px solid ${farben.line}`,
-              borderRadius: 10, color: farben.text, padding: "13px 11px", fontSize: 15,
-              cursor: "pointer", textAlign: "left",
-              whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis",
-            }}
-          >
-            {gpsLaeuft
-              ? mittel
-                ? `📍 ${t("Mitteln")} ${mittel.sekunden}/${MITTEL_ZEIT_MS / 1000} s · ±${nk(mittel.genauigkeit, 1)} m`
-                : t("📍 Position wird gesucht …")
-              : punkt.lat != null
-                ? `📍 ${punkt.lat.toFixed(6)}, ${punkt.lon.toFixed(6)}` +
-                  (punkt.genauigkeit != null ? `  ±${nk(punkt.genauigkeit, 2)} m` : "")
-                : t("📍 Mit dem Handy erfassen")}
-          </button>
-
-          {utm && (
-            <div style={{ marginTop: 4 }}>
-              <KoordinatenKopieren breite={punkt.lat} laenge={punkt.lon} />
-              <div style={{ fontSize: 10, color: farben.muted }}>
-                {punkt.quelle === "stab" ? t("vom Messstab") : punkt.quelle === "geraet"
-                  ? t("vom Handy") + (punkt.messungen > 1 ? ` · ${t("Mittel aus")} ${punkt.messungen} ${t("Messungen")}` : "")
-                  : ""}
-              </div>
-            </div>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 6, marginBottom: 8 }}>
+            {[
+              ["handy", t("📍 Handy")],
+              ["stab", t("✎ Messstab")],
+              ["bt", t("📶 Bluetooth")],
+            ].map(([id, text]) => (
+              <button
+                key={id}
+                onClick={() => setPosQuelle(id)}
+                aria-pressed={posQuelle === id}
+                style={{
+                  background: posQuelle === id ? farben.unverb : "transparent",
+                  border: `1px solid ${posQuelle === id ? farben.unverb : farben.line}`,
+                  color: posQuelle === id ? farben.bg : farben.muted,
+                  borderRadius: 10, padding: "9px 2px", fontSize: 13, cursor: "pointer",
+                  fontWeight: posQuelle === id ? 700 : 400, whiteSpace: "nowrap",
+                }}
+              >
+                {text}
+              </button>
+            ))}
+          </div>
+          {posQuelle === "handy" && (
+            <button
+              onClick={orten}
+              style={{
+                width: "100%", background: farben.surfaceHi, border: `1px solid ${farben.line}`,
+                borderRadius: 10, color: farben.text, padding: "13px 11px", fontSize: 15,
+                cursor: "pointer", textAlign: "left",
+                whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis",
+              }}
+            >
+              {gpsLaeuft
+                ? mittel
+                  ? `📍 ${t("Mitteln")} ${mittel.sekunden}/${MITTEL_ZEIT_MS / 1000} s · ±${nk(mittel.genauigkeit, 1)} m`
+                  : t("📍 Position wird gesucht …")
+                : punkt.lat != null
+                  ? `📍 ${punkt.lat.toFixed(6)}, ${punkt.lon.toFixed(6)}` +
+                    (punkt.genauigkeit != null ? `  ±${nk(punkt.genauigkeit, 2)} m` : "")
+                  : t("📍 Mit dem Handy erfassen")}
+            </button>
           )}
+
 
           {/* Der Messstab liefert Zentimeter, das Handy Meter. Wer den Stab
               dabei hat, traegt dessen Rechts- und Hochwert hier ein - dann
               steht in den Daten die genaue Lage und nicht die ungefaehre. */}
-          {stabOffen ? (
-            <div style={{ marginTop: 8, border: `1px solid ${farben.line}`, borderRadius: 10, padding: 10 }}>
+          {posQuelle === "stab" && (
+            <div style={{ border: `1px solid ${farben.line}`, borderRadius: 10, padding: 10 }}>
               <div style={{ ...beschriftung, marginBottom: 6 }}>{t("Vom Messstab (UTM 33N)")}</div>
               <div style={{ display: "flex", gap: 8 }}>
                 <div style={{ flex: 1, minWidth: 0 }}>
@@ -310,22 +341,14 @@ export default function Kopf({ punkt, aendere, setHinweis }) {
                 </button>
               </div>
             </div>
-          ) : (
-            <button
-              onClick={() => setStabOffen(true)}
-              style={{
-                marginTop: 6, background: "transparent", border: `1px dashed ${farben.line}`,
-                color: farben.muted, borderRadius: 8, padding: "9px 12px", fontSize: 13, cursor: "pointer",
-              }}
-            >
-              {t("Koordinate vom Messstab eintragen …")}
-            </button>
           )}
 
           {/* Messstab per Bluetooth: liefert der Stab NMEA (GGA), wird die
               Position direkt uebernommen - ohne Abtippen. */}
+          {posQuelle === "bt" && (
           <GeraetKnopf
             art="position"
+            gross
             text={t("📶 Position vom Messstab per Bluetooth")}
             onWert={({ breite, laenge, genauigkeit }) =>
               aendere((p) => ({
@@ -340,6 +363,18 @@ export default function Kopf({ punkt, aendere, setHinweis }) {
               }))
             }
           />
+          )}
+
+          {utm && (
+            <div style={{ marginTop: 6 }}>
+              <KoordinatenKopieren breite={punkt.lat} laenge={punkt.lon} />
+              <div style={{ fontSize: 10, color: farben.muted }}>
+                {punkt.quelle === "stab" ? t("vom Messstab") : punkt.quelle === "geraet"
+                  ? t("vom Handy") + (punkt.messungen > 1 ? ` · ${t("Mittel aus")} ${punkt.messungen} ${t("Messungen")}` : "")
+                  : ""}
+              </div>
+            </div>
+          )}
 
           {abweichung && (
             <div style={{ fontSize: 11, color: punkt.verlegt ? farben.verb : farben.muted, marginTop: 6 }}>
