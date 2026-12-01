@@ -17,8 +17,12 @@ import { stups, GEZAEHLT } from "../stups.js";
    ist einzeln tippen sonst die halbe Aufnahmezeit.
 
    gross=true macht die Box etwas groesser (fuer "unverbissen", die haeufigere
-   Eingabe). */
-export default function ZaehlBox({ label, wert, farbe, onPlus, onMinus, onSet, gross }) {
+   Eingabe).
+
+   kompakt=true: feste, niedrige Hoehe und keine Strichliste. Die Strichliste
+   wuchs mit jeder Pflanze in die Hoehe und schob alle Baumarten darunter
+   nach unten; so passen drei bis vier Baumarten auf einen Bildschirm. */
+export default function ZaehlBox({ label, wert, farbe, onPlus, onMinus, onSet, gross, kompakt }) {
   const t = useT();
   const { stups: stupsAn } = useEinstellungen();
   const [eingabe, setEingabe] = useState(false);
@@ -56,7 +60,7 @@ export default function ZaehlBox({ label, wert, farbe, onPlus, onMinus, onSet, g
   };
 
   const zahlStil = {
-    fontSize: gross ? 46 : 40,
+    fontSize: kompakt ? 30 : gross ? 46 : 40,
     fontWeight: 700,
     lineHeight: 1.05,
     fontVariantNumeric: "tabular-nums",
@@ -76,7 +80,9 @@ export default function ZaehlBox({ label, wert, farbe, onPlus, onMinus, onSet, g
         flex: gross ? 1.18 : 1,
         // Damit die Box in schmalen Reihen mitschrumpft statt die Seite zu weiten.
         minWidth: 0,
-        minHeight: gross ? 118 : 104,
+        minHeight: kompakt ? undefined : gross ? 118 : 104,
+        height: kompakt ? 96 : undefined,
+        boxSizing: kompakt ? "border-box" : undefined,
         /* Spalte, damit die Knopfreihe unten haengen kann: sonst steht sie in
            der einen Box direkt unter der Zahl und in der daneben erst unter
            einer dreizeiligen Strichliste - und man tippt daneben. */
@@ -86,7 +92,7 @@ export default function ZaehlBox({ label, wert, farbe, onPlus, onMinus, onSet, g
         border: `2px solid ${farbe}`,
         borderRadius: 14,
         color: farben.text,
-        padding: "10px 12px",
+        padding: kompakt ? "7px 10px" : "10px 12px",
         textAlign: "left",
         cursor: eingabe ? "default" : "pointer",
         WebkitTapHighlightColor: "transparent",
@@ -139,7 +145,7 @@ export default function ZaehlBox({ label, wert, farbe, onPlus, onMinus, onSet, g
         <div style={zahlStil}>{wert}</div>
       )}
 
-      <Strichliste n={wert} color={farbe} />
+      {!kompakt && <Strichliste n={wert} color={farbe} />}
 
       {/* Der Stift steht allein in der anderen Ecke.
 

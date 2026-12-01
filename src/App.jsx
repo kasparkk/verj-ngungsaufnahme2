@@ -21,12 +21,30 @@ import Anleitung from "./komponenten/Anleitung.jsx";
    mitten in der Arbeit auf die andere Seite springt. */
 const SEITE_SCHLUESSEL = "app:seite";
 
+/* Welche Bereiche oben stehen, je Handy gemerkt: Nicht jeder braucht alle
+   drei. Ausgeblendet heisst nur nicht angezeigt - die Daten bleiben. */
+const BEREICHE_SCHLUESSEL = "app:bereiche";
+const ALLE_BEREICHE = ["verjuengung", "baum", "monitoring"];
+const ZEICHEN = { verjuengung: "🌱", baum: "🌲", monitoring: "📋" };
+
+function bereicheLaden() {
+  try {
+    const gemerkt = JSON.parse(localStorage.getItem(BEREICHE_SCHLUESSEL));
+    const gueltig = Array.isArray(gemerkt) ? gemerkt.filter((b) => ALLE_BEREICHE.includes(b)) : [];
+    if (gueltig.length) return gueltig;
+  } catch {
+    // Nichts oder Unlesbares gemerkt: alle zeigen.
+  }
+  return ALLE_BEREICHE;
+}
+
 export default function App() {
   const t = useT();
   const [seite, setSeite] = useState("verjuengung");
   const [sprache, setSprache] = useState("de");
   const [einstellungenOffen, setEinstellungenOffen] = useState(false);
   const [anleitungOffen, setAnleitungOffen] = useState(false);
+  const [bereiche, setBereiche] = useState(bereicheLaden);
   /* Was die Probe ergeben hat. Nicht gespeichert - sie gilt fuer den
      Augenblick, in dem jemand danebensteht und hinspuert. */
   const [probe, setProbe] = useState("");
@@ -41,7 +59,7 @@ export default function App() {
   useEffect(() => {
     try {
       const gemerkt = localStorage.getItem(SEITE_SCHLUESSEL);
-      if (["baum", "verjuengung", "monitoring"].includes(gemerkt)) setSeite(gemerkt);
+      if (ALLE_BEREICHE.includes(gemerkt)) setSeite(gemerkt);
     } catch {
       // Ohne gemerkte Seite faengt die App bei der Verjuengungsaufnahme an.
     }
@@ -56,29 +74,88 @@ export default function App() {
     }
   };
 
-  const reiter = (ziel, text) => (
-    <button
-      onClick={() => wechseln(ziel)}
-      className="reiter"
-      style={{
-        flex: 1,
-        minWidth: 0,
-        background: seite === ziel ? farben.surfaceHi : "transparent",
-        border: "none",
-        borderBottom: `2px solid ${seite === ziel ? farben.unverb : "transparent"}`,
-        color: seite === ziel ? farben.text : farben.muted,
-        padding: "12px 0",
-        /* Groesse steht in index.html: Ein Wert hier gewaenne gegen jede
-           Regel im Stylesheet, und die drei Reiter brauchen auf schmalen
-           Geraeten eine kleinere Schrift. */
-        fontWeight: seite === ziel ? 700 : 400,
-        cursor: "pointer",
-        WebkitTapHighlightColor: "transparent",
-      }}
-    >
-      {text}
-    </button>
-  );
+  /* Bereich ein- oder ausblenden. Der letzte bleibt stehen - ohne Bereich
+     waere die App leer. Steht man gerade im ausgeblendeten, geht es zum
+     ersten verbliebenen. */
+  const bereichUmschalten = (id) => {
+    const neu = bereiche.includes(id)
+      ? bereiche.filter((b) => b !== id)
+      : ALLE_BEREICHE.filter((b) => b === id || bereiche.includes(b));
+    if (!neu.length) return;
+    setBereiche(neu);
+    try {
+      localStorage.setItem(BEREICHE_SCHLUESSEL, JSON.stringify(neu));
+    } catch {
+      // Nicht merken zu koennen ist kein Grund, es nicht umzuschalten.
+    }
+    if (!neu.includes(seite)) wechseln(neu[0]);
+  };
+
+  useEffect(() => {
+    if (!bereiche.includes(seite)) setSeite(bereiche[0]);
+  }, [bereiche, seite]);
+
+  const bereichName = {
+    verjuengung: t("Verjüngung"),
+    baum: t("Baummessung"),
+    monitoring: t("Monitoring"),
+  };
+  const kurzName = { verjuengung: t("Verjüngung"), baum: t("Bäume"), monitoring: t("Monitoring") };
+
+  /* Runde Knoepfe statt Reiter: Sie lassen sich ausblenden, ohne dass die
+     uebrigen breiter werden und die Zeile anders aussieht. Feste Breite,
+     damit beim Umschalten nichts verrutscht. */
+  const reiter = (ziel) => {
+    const aktiv = seite === ziel;
+    return (
+      <button
+        key={ziel}
+        onClick={() => wechseln(ziel)}
+        aria-pressed={aktiv}
+        aria-label={bereichName[ziel]}
+        style={{
+          width: 62,
+          flex: "0 0 auto",
+          background: "transparent",
+          border: "none",
+          padding: "8px 0 6px",
+          color: aktiv ? farben.text : farben.muted,
+          cursor: "pointer",
+          WebkitTapHighlightColor: "transparent",
+        }}
+      >
+        <div
+          style={{
+            width: 44,
+            height: 44,
+            margin: "0 auto",
+            borderRadius: "50%",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            fontSize: 20,
+            boxSizing: "border-box",
+            background: aktiv ? farben.surfaceHi : farben.surface,
+            border: `2px solid ${aktiv ? farben.unverb : farben.line}`,
+          }}
+        >
+          {ZEICHEN[ziel]}
+        </div>
+        <div
+          style={{
+            fontSize: 11,
+            marginTop: 3,
+            fontWeight: aktiv ? 700 : 400,
+            whiteSpace: "nowrap",
+            overflow: "hidden",
+            textOverflow: "ellipsis",
+          }}
+        >
+          {kurzName[ziel]}
+        </div>
+      </button>
+    );
+  };
 
   return (
     <div
@@ -97,9 +174,9 @@ export default function App() {
           borderBottom: `1px solid ${farben.line}`,
         }}
       >
-        {reiter("verjuengung", t("Verjüngung"))}
-        {reiter("baum", t("Baummessung"))}
-        {reiter("monitoring", t("Monitoring"))}
+        <div style={{ display: "flex", gap: 2, paddingLeft: 8, flex: 1, minWidth: 0 }}>
+          {ALLE_BEREICHE.filter((b) => bereiche.includes(b)).map(reiter)}
+        </div>
 
         {/* Sprachwahl und Einstellungen. Klein und rechts aussen: beide
             werden einmal eingestellt und danach nie wieder angetippt -
@@ -185,6 +262,68 @@ export default function App() {
             background: farben.surface,
           }}
         >
+          <div style={{ fontSize: 10, color: farben.muted, letterSpacing: 0.6, marginBottom: 2 }}>
+            {t("BEREICHE OBEN")}
+          </div>
+          {ALLE_BEREICHE.map((id) => {
+            const an = bereiche.includes(id);
+            const letzter = an && bereiche.length === 1;
+            return (
+              <button
+                key={id}
+                onClick={() => bereichUmschalten(id)}
+                role="switch"
+                aria-checked={an}
+                disabled={letzter}
+                style={{
+                  width: "100%",
+                  display: "flex",
+                  alignItems: "center",
+                  gap: 12,
+                  background: "transparent",
+                  border: "none",
+                  color: farben.text,
+                  padding: "8px 0",
+                  cursor: letzter ? "default" : "pointer",
+                  textAlign: "left",
+                }}
+              >
+                <div
+                  style={{
+                    width: 26,
+                    height: 26,
+                    flex: "0 0 auto",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    borderRadius: 8,
+                    border: `1px solid ${an ? farben.unverb : farben.line}`,
+                    background: an ? farben.unverb : "transparent",
+                    color: farben.bg,
+                    fontSize: 15,
+                    fontWeight: 700,
+                  }}
+                >
+                  {an ? "✓" : ""}
+                </div>
+                <div style={{ fontSize: 14 }}>
+                  {ZEICHEN[id]} {bereichName[id]}
+                </div>
+              </button>
+            );
+          })}
+          <div
+            style={{
+              fontSize: 11,
+              color: farben.muted,
+              lineHeight: 1.4,
+              margin: "2px 0 10px",
+              paddingBottom: 10,
+              borderBottom: `1px solid ${farben.line}`,
+            }}
+          >
+            {t("Ausgeblendete Bereiche behalten ihre Daten.")}
+          </div>
           {[
             {
               name: "wach",
