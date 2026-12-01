@@ -358,6 +358,8 @@ export const WOERTER = {
     "Basal area factor",
   "Grenzstamm":
     "Borderline tree",
+  "+ aufnehmen":
+    "+ add",
   "Anleitung":
     "Manual",
   "Holt ...":

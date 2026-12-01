@@ -68,7 +68,10 @@ function WerteFeld({
       <div style={{ fontSize: 10, color: farben.muted, letterSpacing: 0.6 }}>
         {titel} {einheit}
       </div>
-      <div style={{ display: "flex", gap: 6, marginTop: 4 }}>
+      {/* Eingabe in voller Breite, darunter ein beschrifteter Knopf: Ein
+          blosses „+“ neben dem Feld wurde nicht als „Wert aufnehmen“
+          verstanden. Enter und Verlassen des Feldes nehmen ebenfalls auf. */}
+      <div style={{ display: "flex", marginTop: 4 }}>
         <input
           style={feldStil}
           value={entwurf}
@@ -82,22 +85,25 @@ function WerteFeld({
           placeholder={t("eintragen")}
           aria-label={t("{was} eintragen", { was: `${titel} ${einheit}` })}
         />
-        <button
-          onClick={onHinzu}
-          aria-label={t("{was} eintragen", { was: `${titel} ${einheit}` }) + " +"}
-          style={{
-            background: farben.surface,
-            border: `1px solid ${farben.line}`,
-            color: farben.text,
-            borderRadius: 8,
-            padding: "8px 14px",
-            fontSize: 16,
-            cursor: "pointer",
-          }}
-        >
-          +
-        </button>
       </div>
+      <button
+        onClick={onHinzu}
+        aria-label={t("{was} eintragen", { was: `${titel} ${einheit}` }) + " +"}
+        style={{
+          width: "100%",
+          marginTop: 8,
+          background: farben.surface,
+          border: `1px solid ${farben.unverb}`,
+          color: farben.unverb,
+          borderRadius: 8,
+          padding: "10px 0",
+          fontSize: 13,
+          fontWeight: 700,
+          cursor: "pointer",
+        }}
+      >
+        {t("+ aufnehmen")}
+      </button>
 
       {/* Der Weg zum Hoehenmesser steht in voller Breite unter dem Feld:
           neben dem + blieben dem Eingabefeld keine 90 px, und der
