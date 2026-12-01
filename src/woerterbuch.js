@@ -318,6 +318,28 @@ export const WOERTER = {
     "New plot",
   "Nächster Kreis":
     "Next plot",
+  "Bäume":
+    "Trees",
+  "BEREICHE OBEN":
+    "AREAS AT THE TOP",
+  "Ausgeblendete Bereiche behalten ihre Daten.":
+    "Hidden areas keep their data.",
+  "Keine Person":
+    "No person",
+  "ändern":
+    "change",
+  "Fertig":
+    "Done",
+  "KREIS":
+    "PLOT",
+  "+ Baumart":
+    "+ Species",
+  "Mehr":
+    "More",
+  "SPEICHERN":
+    "SAVE",
+  "STANDORT DIESES KREISES":
+    "LOCATION OF THIS PLOT",
   "Anleitung":
     "Manual",
   "Holt ...":

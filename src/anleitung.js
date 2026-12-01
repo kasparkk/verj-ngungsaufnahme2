@@ -13,8 +13,8 @@ export const ANLEITUNG = {
       {
         titel: "Vor dem Zählen",
         punkte: [
-          "Oben deine Person wählen. Ohne Person wird nichts mit der Datenbank abgeglichen.",
-          "Abteilung (Name oder Nummer) und die Fläche des Probekreises in m² eintragen.",
+          "Beim ersten Öffnen deine Person wählen. Ohne Person wird nichts mit der Datenbank abgeglichen.",
+          "Abteilung (Name oder Nummer) und die Fläche des Probekreises in m² eintragen, dann „Fertig“. Danach steht alles als eine Zeile oben, „ändern“ öffnet es wieder.",
           "Datum prüfen: Steht das Blatt nicht auf heute, erscheint ein gelber Hinweis. Zählst du für heute, „Auf heute umstellen“ antippen.",
         ],
       },
@@ -23,7 +23,7 @@ export const ANLEITUNG = {
         punkte: [
           "Jede Baumart hat zwei Felder: verbissen und unverbissen. Irgendwo auf das Feld tippen zählt eine Pflanze dazu, auch mit Handschuh.",
           "Unten im Feld: „+5“ zählt fünf auf einmal, „−“ zieht eine ab, „✎“ öffnet ein Zahlenfeld zum Eintippen.",
-          "Fehlt eine Baumart: unten bei „Baumart ergänzen“ eintragen oder einen Vorschlag antippen. Entfernen geht erst, wenn sie überall auf 0 steht.",
+          "Fehlt eine Baumart: unten „+ Baumart“ antippen, dann eintragen oder einen Vorschlag antippen. Entfernen geht erst, wenn sie überall auf 0 steht.",
           "Das kurze Ticken beim Zählen lässt sich unter ⚙ ausschalten.",
         ],
       },
@@ -31,17 +31,17 @@ export const ANLEITUNG = {
         titel: "Probekreise und Standort",
         punkte: [
           "„Neuer Kreis“ legt den nächsten Probekreis an. Mit ‹ und › blätterst du zwischen den Kreisen.",
-          "Im Kreis „📍 Standort erfassen“ antippen. Die Koordinate wird zum Kreis gespeichert und lässt sich kopieren.",
-          "„Übersicht anzeigen“ zeigt alle Kreise als Tabelle, „Standorte anzeigen“ zeigt sie auf einer Lageskizze, auch ohne Netz.",
+          "Im Kreis „📍 Standort erfassen“ antippen. Die Koordinate wird zum Kreis gespeichert, kopieren lässt sie sich unter „Mehr“.",
+          "Unter „Mehr“: „Übersicht anzeigen“ zeigt alle Kreise als Tabelle, „Standorte anzeigen“ zeigt sie auf einer Lageskizze, auch ohne Netz.",
         ],
       },
       {
         titel: "Abgleich und Ergebnis",
         punkte: [
           "Sobald eine Person gewählt ist, gleicht die App jede Zahl von selbst mit der Datenbank ab. Ohne Netz bleibt alles auf dem Handy und wird nachgetragen. Den Stand zeigt die Leiste ganz unten.",
-          "„Ergebnis aller Personen ansehen“ zeigt Pflanzen je Hektar und Verbiss, für alle zusammen oder nur eine Person.",
-          "Ganz unten: „Excel“ speichert die Aufnahme als Datei, „CSV“ kopiert sie zum Einfügen, „Geodaten“ speichert die Standorte für ein Kartenprogramm.",
-          "Neues Handy oder Blatt verloren: Bei leerem Blatt holt „Zählung aus der Datenbank holen“ die Zählung zurück.",
+          "Unter „Mehr“: „Ergebnis aller Personen ansehen“ zeigt Pflanzen je Hektar und Verbiss, für alle zusammen oder nur eine Person.",
+          "Ebenfalls unter „Mehr“: „Excel“ speichert die Aufnahme als Datei, „CSV“ kopiert sie zum Einfügen, „Geodaten“ speichert die Standorte für ein Kartenprogramm.",
+          "Neues Handy oder Blatt verloren: Bei leerem Blatt holt „Zählung aus der Datenbank holen“ unter „Mehr“ die Zählung zurück.",
         ],
       },
       {
@@ -50,6 +50,7 @@ export const ANLEITUNG = {
           "Die App einmal mit Netz öffnen, danach startet sie auch ohne Empfang.",
           "Android: Menü (drei Punkte) > „App installieren“. iPhone: Teilen-Symbol > „Zum Home-Bildschirm“.",
           "Auf dem iPhone unbedingt installieren: Sonst kann Safari die gespeicherten Zahlen nach einigen Tagen ohne Nutzung löschen.",
+          "Bereiche, die du nicht brauchst, unter ⚙ ausblenden. Ihre Daten bleiben erhalten.",
         ],
       },
     ],
@@ -57,8 +58,8 @@ export const ANLEITUNG = {
       {
         titel: "Before counting",
         punkte: [
-          "Choose your person at the top. Without a person, nothing is synced with the database.",
-          "Enter the compartment (name or number) and the sample plot area in m².",
+          "When you first open it, choose your person. Without a person, nothing is synced with the database.",
+          "Enter the compartment (name or number) and the sample plot area in m², then “Done”. After that it all shows as one line at the top, “change” opens it again.",
           "Check the date: if the sheet is not set to today, a yellow notice appears. If you are counting for today, tap “Switch to today”.",
         ],
       },
@@ -67,7 +68,7 @@ export const ANLEITUNG = {
         punkte: [
           "Each tree species has two fields: browsed and unbrowsed. Tapping anywhere on a field adds one plant, gloves work too.",
           "At the bottom of the field: “+5” adds five at once, “−” removes one, “✎” opens a box to type the number.",
-          "Missing a species: enter it under “Add a species” at the bottom or tap a suggestion. You can only remove it once it is 0 everywhere.",
+          "Missing a species: tap “+ Species” at the bottom, then type it or tap a suggestion. You can only remove it once it is 0 everywhere.",
           "The short tick when counting can be switched off under ⚙.",
         ],
       },
@@ -75,17 +76,17 @@ export const ANLEITUNG = {
         titel: "Sample plots and location",
         punkte: [
           "“New plot” adds the next sample plot. Use ‹ and › to move between plots.",
-          "Tap “📍 Record location” in the plot. The coordinate is saved with the plot and can be copied.",
-          "“Show overview” lists all plots as a table, “Show locations” shows them on a sketch map, also offline.",
+          "Tap “📍 Record location” in the plot. The coordinate is saved with the plot, you can copy it under “More”.",
+          "Under “More”: “Show overview” lists all plots as a table, “Show locations” shows them on a sketch map, also offline.",
         ],
       },
       {
         titel: "Sync and results",
         punkte: [
           "Once a person is chosen, the app syncs every number with the database by itself. Without signal everything stays on the phone and is sent later. The bar at the very bottom shows the status.",
-          "“View the result for everyone” shows plants per hectare and browsing, for everyone together or one person.",
-          "At the very bottom: “Excel” saves the survey as a file, “CSV” copies it for pasting, “Geodata” saves the locations for a mapping program.",
-          "New phone or lost sheet: on an empty sheet, “Fetch the count from the database” brings the count back.",
+          "Under “More”: “View the result for everyone” shows plants per hectare and browsing, for everyone together or one person.",
+          "Also under “More”: “Excel” saves the survey as a file, “CSV” copies it for pasting, “Geodata” saves the locations for a mapping program.",
+          "New phone or lost sheet: on an empty sheet, “Fetch the count from the database” under “More” brings the count back.",
         ],
       },
       {
@@ -94,6 +95,7 @@ export const ANLEITUNG = {
           "Open the app once with signal, after that it also starts without reception.",
           "Android: menu (three dots) > “Install app”. iPhone: share icon > “Add to Home Screen”.",
           "On iPhone, always install it: otherwise Safari may delete the saved counts after a few days without use.",
+          "Hide areas you don't need under ⚙. Their data is kept.",
         ],
       },
     ],

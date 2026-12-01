@@ -57,6 +57,9 @@ export default function Verjuengung() {
   const [csvText, setCsvText] = useState(null);
   const [uebersichtOffen, setUebersichtOffen] = useState(false);
   const [standorteOffen, setStandorteOffen] = useState(false);
+  const [einrichtenOffen, setEinrichtenOffen] = useState(true);
+  const [artenOffen, setArtenOffen] = useState(false);
+  const [mehrOffen, setMehrOffen] = useState(false);
   const [gpsLaeuft, setGpsLaeuft] = useState(false);
   const [holtBlatt, setHoltBlatt] = useState(false);
   /* Hoehe der festen unteren Leiste. Der Inhalt bekommt genau so viel
@@ -91,6 +94,8 @@ export default function Verjuengung() {
        alles andere faellt weg - lieber einmal neu waehlen als unbemerkt
        unter einem falschen Namen weiterzaehlen. */
     setTrupp(alsBuchstabe(stand.trupp));
+    // Wer schon eine Person hat, faengt beim Zaehlen an, nicht beim Einrichten.
+    setEinrichtenOffen(!alsBuchstabe(stand.trupp));
     setRadius(stand.radius);
 
     /* Der Tag faengt beim Oeffnen immer bei heute an.
@@ -766,6 +771,26 @@ export default function Verjuengung() {
     outline: "none",
   };
 
+  const pfeil = {
+    background: "none",
+    border: "none",
+    color: farben.text,
+    fontSize: 26,
+    cursor: "pointer",
+    padding: "8px 12px",
+    minWidth: 48,
+  };
+  const kreisKnopf = {
+    background: farben.surfaceHi,
+    border: `1px solid ${farben.line}`,
+    color: farben.text,
+    borderRadius: 10,
+    padding: "11px 10px",
+    fontSize: 12,
+    cursor: "pointer",
+    whiteSpace: "nowrap",
+  };
+
   const leisteKnopf = {
     flex: 1,
     background: "none",
@@ -929,6 +954,11 @@ export default function Verjuengung() {
         margin: "0 auto",
       }}
     >
+      {/* Person, Tag, Abteilung und Flaeche werden einmal je Gebiet gesetzt
+          und stehen danach nur als eine Zeile da: Die Zaehlknoepfe sollen
+          ohne Scrollen auf dem ersten Bildschirm stehen. */}
+      {einrichtenOffen ? (
+        <div style={{ marginBottom: 12 }}>
       <div style={{ display: "flex", gap: 12, marginBottom: 10 }}>
         <div style={{ flex: 1, minWidth: 0 }}>
           <PersonWahl wert={kopf.trupp} setWert={personWechseln} warnen={personWarnung} />
@@ -947,6 +977,111 @@ export default function Verjuengung() {
           />
         </div>
       </div>
+
+      {!kopf.trupp && (
+        <div style={{ fontSize: 10, color: farben.muted, marginTop: -4, marginBottom: 10 }}>
+          {t("Person wählen – ohne Person wird nichts abgeglichen.")}
+        </div>
+      )}
+
+      <div style={{ display: "flex", gap: 12, marginBottom: 10 }}>
+        <div style={{ flex: 2 }}>
+          <div style={{ fontSize: 10, color: farben.muted, letterSpacing: 0.6 }}>
+            {t("ABTEILUNG")}
+          </div>
+          <input
+            style={feldStil}
+            value={abteilungEntwurf}
+            onChange={(e) => setAbteilungEntwurf(e.target.value)}
+            onBlur={abteilungUebernehmen}
+            onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
+            placeholder={t("Name oder Nummer eintragen")}
+            aria-label={t("ABTEILUNG")}
+          />
+        </div>
+        <div style={{ flex: 1 }}>
+          <div style={{ fontSize: 10, color: farben.muted, letterSpacing: 0.6 }}>
+            {t("FLÄCHE m²")}
+          </div>
+          <input
+            style={feldStil}
+            value={kopf.radius}
+            onChange={(e) => setRadius(e.target.value)}
+            inputMode="decimal"
+            placeholder={t("Fläche in m²")}
+            aria-label={t("FLÄCHE m²")}
+          />
+        </div>
+      </div>
+
+          <button
+            onClick={() => setEinrichtenOffen(false)}
+            style={{
+              width: "100%",
+              background: farben.surfaceHi,
+              border: `1px solid ${farben.line}`,
+              color: farben.text,
+              borderRadius: 10,
+              padding: "12px 0",
+              fontSize: 14,
+              cursor: "pointer",
+            }}
+          >
+            {t("Fertig")}
+          </button>
+        </div>
+      ) : (
+        <button
+          onClick={() => setEinrichtenOffen(true)}
+          style={{
+            width: "100%",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            gap: 10,
+            background: farben.surface,
+            border: "none",
+            borderRadius: 12,
+            color: farben.text,
+            padding: "10px 12px",
+            marginBottom: 10,
+            textAlign: "left",
+            cursor: "pointer",
+          }}
+        >
+          <span style={{ minWidth: 0 }}>
+            <span style={{ display: "block", fontSize: 14, fontWeight: 600 }}>
+              {kopf.trupp
+                ? `${t("Person")} ${kopf.trupp} · ${zeigeDatum(kopf.datum)}`
+                : `${t("Keine Person")} · ${zeigeDatum(kopf.datum)}`}
+            </span>
+            <span
+              style={{
+                display: "block",
+                fontSize: 12,
+                color: farben.muted,
+                whiteSpace: "nowrap",
+                overflow: "hidden",
+                textOverflow: "ellipsis",
+              }}
+            >
+              {kopf.abteilung.trim() || t("ohne Abteilung")} · {kopf.radius || "–"} m²
+            </span>
+          </span>
+          <span
+            style={{
+              flex: "0 0 auto",
+              fontSize: 12,
+              color: farben.muted,
+              border: `1px solid ${farben.line}`,
+              borderRadius: 8,
+              padding: "10px 12px",
+            }}
+          >
+            {t("ändern")}
+          </span>
+        </button>
+      )}
 
       {/* Steht das Blatt auf einem anderen Tag, muss das die ganze Zeit zu
           sehen sein - nicht nur beim Oeffnen. */}
@@ -1009,11 +1144,350 @@ export default function Verjuengung() {
         </div>
       )}
 
-      {!kopf.trupp && (
-        <div style={{ fontSize: 10, color: farben.muted, marginTop: -4, marginBottom: 10 }}>
-          {t("Person wählen – ohne Person wird nichts abgeglichen.")}
+      {/* Bleibt beim Scrollen oben stehen. Feste Hoehe: Was hier erscheint
+          (Ortung, Zahl), aendert nur Text, nie die Hoehe - sonst rutschten
+          die Zaehlknoepfe darunter. Koordinaten kopieren steht unter „Mehr“. */}
+      <div
+        style={{
+          position: "sticky",
+          top: 0,
+          zIndex: 5,
+          background: farben.bg,
+          padding: "4px 0 8px",
+          margin: "0 -2px",
+        }}
+      >
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            border: `1px solid ${farben.line}`,
+            background: farben.surface,
+            borderRadius: 12,
+            padding: "4px 6px",
+            height: 72,
+            boxSizing: "border-box",
+          }}
+        >
+          {aktiv === 0 ? (
+            kleinsteNr > 1 ? (
+              <button onClick={kreisDavor} style={kreisKnopf}>
+                {t("Kreis davor")}
+              </button>
+            ) : (
+              <button disabled aria-label={t("Voriger Kreis")} style={{ ...pfeil, color: farben.line, cursor: "default" }}>
+                ‹
+              </button>
+            )
+          ) : (
+            <button onClick={() => setAktiv(aktiv - 1)} aria-label={t("Voriger Kreis")} style={pfeil}>
+              ‹
+            </button>
+          )}
+
+          <div style={{ textAlign: "center", minWidth: 0 }}>
+            <div style={{ fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap" }}>
+              <span style={{ fontSize: 10, color: farben.muted, letterSpacing: 1 }}>{t("KREIS")} </span>
+              <span style={{ fontSize: 22, fontWeight: 700 }}>{aktuellerKreis?.nr}</span>
+              <span style={{ fontSize: 12, color: farben.muted }}>
+                {" · "}
+                {t("{n} Pflanzen", { n: pflanzenImKreis })}
+              </span>
+            </div>
+            <button
+              onClick={() => holeStandort(aktuellerKreis?.nr)}
+              disabled={gpsLaeuft}
+              style={{
+                background: "none",
+                border: "none",
+                color: aktuellerKreis?.lat != null ? farben.unverb : farben.muted,
+                fontSize: 12,
+                cursor: "pointer",
+                padding: "6px 8px",
+                fontVariantNumeric: "tabular-nums",
+                whiteSpace: "nowrap",
+              }}
+            >
+              {gpsLaeuft
+                ? "📍 …"
+                : aktuellerKreis?.lat != null
+                  ? `📍 ${aktuellerKreis.lat.toFixed(5)}, ${aktuellerKreis.lon.toFixed(5)}`
+                  : t("📍 Standort erfassen")}
+            </button>
+          </div>
+
+          {aktiv === kreise.length - 1 ? (
+            <button onClick={neuerKreis} style={kreisKnopf}>
+              {t("Neuer Kreis")}
+            </button>
+          ) : (
+            <button
+              onClick={() => setAktiv(Math.min(kreise.length - 1, aktiv + 1))}
+              aria-label={t("Nächster Kreis")}
+              style={pfeil}
+            >
+              ›
+            </button>
+          )}
+        </div>
+      </div>
+
+      {arten.map((art) => (
+        <div key={art.id} style={{ marginBottom: 10 }}>
+          <div
+            style={{
+              display: "flex",
+              justifyContent: "space-between",
+              alignItems: "baseline",
+              marginBottom: 2,
+            }}
+          >
+            <div style={{ fontSize: 15, fontWeight: 600 }}>{artName(art.name)}</div>
+            <button
+              onClick={() => {
+                if (!hatZahlen(art.id)) setArten((alle) => alle.filter((a) => a.id !== art.id));
+              }}
+              disabled={hatZahlen(art.id)}
+              title={
+                hatZahlen(art.id)
+                  ? t("Schon irgendwo gezählt – erst überall auf 0 setzen, dann entfernbar")
+                  : undefined
+              }
+              style={{
+                background: "none",
+                border: "none",
+                color: hatZahlen(art.id) ? farben.line : farben.muted,
+                fontSize: 12,
+                padding: "9px 4px",
+                cursor: hatZahlen(art.id) ? "default" : "pointer",
+              }}
+            >
+              {t("entfernen")}
+            </button>
+          </div>
+          <div style={{ display: "flex", gap: 8 }}>
+            <ZaehlBox
+              label={t("verbissen")}
+              wert={wert(art.id, "v")}
+              farbe={farben.verb}
+              onPlus={() => plus(art.id, "v")}
+              onMinus={() => minus(art.id, "v")}
+              onSet={(zahl) => setzen(art.id, "v", zahl)}
+              kompakt
+            />
+            <ZaehlBox
+              label={t("unverbissen")}
+              wert={wert(art.id, "u")}
+              farbe={farben.unverb}
+              onPlus={() => plus(art.id, "u")}
+              onMinus={() => minus(art.id, "u")}
+              onSet={(zahl) => setzen(art.id, "u", zahl)}
+              kompakt
+              gross
+            />
+          </div>
+        </div>
+      ))}
+
+      {/* Neue Baumarten selten, also eingeklappt: Die Vorschlaege allein
+          waren hoeher als ein Bildschirm. */}
+      {artenOffen ? (
+        <div style={{ marginTop: 8 }}>
+      <div style={{ display: "flex", gap: 8 }}>
+        <input
+          style={{ ...feldStil, flex: 1 }}
+          value={neueArt}
+          onChange={(e) => setNeueArt(e.target.value)}
+          onKeyDown={(e) => e.key === "Enter" && artHinzufuegen()}
+          placeholder={t("Baumart ergänzen")}
+        />
+        <button
+          onClick={() => artHinzufuegen()}
+          style={{
+            background: farben.surfaceHi,
+            border: `1px solid ${farben.line}`,
+            color: farben.text,
+            borderRadius: 10,
+            padding: "6px 14px",
+            cursor: "pointer",
+          }}
+        >
+          {t("Hinzufügen")}
+        </button>
+      </div>
+
+      {(() => {
+        const offen = BAUMART_VORSCHLAEGE.filter(
+          (name) => !arten.some((art) => art.name.toLowerCase() === name.toLowerCase())
+        );
+        if (!offen.length) return null;
+        return (
+          <div style={{ marginTop: 10 }}>
+            <div
+              style={{ fontSize: 10, color: farben.muted, letterSpacing: 0.6, marginBottom: 6 }}
+            >
+              {t("VORSCHLÄGE")}
+            </div>
+            <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
+              {offen.map((name) => (
+                <button
+                  key={name}
+                  onClick={() => artHinzufuegen(name)}
+                  style={{
+                    background: "transparent",
+                    border: `1px solid ${farben.line}`,
+                    color: farben.muted,
+                    borderRadius: 999,
+                    padding: "9px 12px",
+                    fontSize: 13,
+                    cursor: "pointer",
+                    WebkitTapHighlightColor: "transparent",
+                  }}
+                >
+                  + {artName(name)}
+                </button>
+              ))}
+            </div>
+          </div>
+        );
+      })()}
+
+          <button
+            onClick={() => setArtenOffen(false)}
+            style={{ ...leisteKnopf, width: "100%", marginTop: 12, padding: "11px 0", fontSize: 13, color: farben.muted }}
+          >
+            {t("Schließen")}
+          </button>
+        </div>
+      ) : (
+        <button
+          onClick={() => setArtenOffen(true)}
+          style={{
+            width: "100%",
+            background: "transparent",
+            border: `1px dashed ${farben.line}`,
+            color: farben.muted,
+            borderRadius: 12,
+            padding: "13px 0",
+            fontSize: 14,
+            marginTop: 4,
+            cursor: "pointer",
+          }}
+        >
+          {t("+ Baumart")}
+        </button>
+      )}
+
+      {csvText && (
+        <div style={{ marginTop: 18 }}>
+          <div style={{ fontSize: 10, color: farben.muted, letterSpacing: 0.6, marginBottom: 6 }}>
+            {t(
+              "Bereits kopiert – nur falls nötig hier markieren. Beim automatischen Kopieren fallen die Werte in Excel direkt in die Spalten; wird dieser Text von Hand kopiert, in Excel: Daten › Text in Spalten › Semikolon.",
+            )}
+          </div>
+          <textarea
+            readOnly
+            value={csvText}
+            onFocus={(e) => e.target.select()}
+            style={{
+              width: "100%",
+              minHeight: 140,
+              background: farben.surfaceHi,
+              color: farben.text,
+              border: `1px solid ${farben.line}`,
+              borderRadius: 10,
+              padding: 10,
+              fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace",
+              fontSize: 12,
+              lineHeight: 1.5,
+            }}
+          />
+          <div style={{ display: "flex", gap: 8, marginTop: 8 }}>
+            <button
+              onClick={excelDatei}
+              style={{ ...leisteKnopf, color: farben.muted, borderRadius: 10, padding: "10px 0", fontSize: 13 }}
+            >
+              {t("Als Datei versuchen")}
+            </button>
+            <button
+              onClick={() => setCsvText(null)}
+              style={{ ...leisteKnopf, color: farben.muted, borderRadius: 10, padding: "10px 0", fontSize: 13 }}
+            >
+              {t("Schließen")}
+            </button>
+          </div>
         </div>
       )}
+
+      {hinweis && (
+        <div style={{ marginTop: 14, fontSize: 13, color: farben.muted, textAlign: "center" }}>
+          {hinweis}
+        </div>
+      )}
+
+      {ergebnis !== null && (
+        <ErgebnisAnsicht
+          ergebnis={ergebnis}
+          personen={personen}
+          zeilen={rohzeilen}
+          laedt={ergebnisLaedt}
+          fehler={ergebnisFehler}
+          nurDiesePerson={nurDiesePerson}
+          kopf={kopf}
+          onSchliessen={() => setErgebnis(null)}
+          onAllePersonen={() => {
+            setNurDiesePerson(false);
+            ergebnisLaden(false);
+          }}
+          onNurDiesePerson={() => {
+            setNurDiesePerson(true);
+            ergebnisLaden(true);
+          }}
+          onAktualisieren={() => ergebnisLaden(nurDiesePerson)}
+        />
+      )}
+
+      {/* „Mehr“: alles, was man beim Zaehlen selten braucht. Liegt ueber der
+          Seite statt in ihr, damit Oeffnen und Schliessen nichts verschiebt. */}
+      {mehrOffen && (
+        <div
+          onClick={() => setMehrOffen(false)}
+          style={{
+            position: "fixed",
+            inset: 0,
+            zIndex: 20,
+            background: "rgba(0,0,0,0.5)",
+            display: "flex",
+            alignItems: "flex-end",
+            justifyContent: "center",
+          }}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            style={{
+              width: "100%",
+              maxWidth: 560,
+              maxHeight: "85vh",
+              overflowY: "auto",
+              overscrollBehavior: "contain",
+              background: farben.bg,
+              borderTop: `1px solid ${farben.line}`,
+              borderRadius: "16px 16px 0 0",
+              padding: "12px 14px calc(16px + env(safe-area-inset-bottom, 0px))",
+              boxSizing: "border-box",
+            }}
+          >
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8 }}>
+              <div style={{ fontSize: 15, fontWeight: 700 }}>{t("Mehr")}</div>
+              <button
+                onClick={() => setMehrOffen(false)}
+                aria-label={t("Schließen")}
+                style={{ background: "none", border: "none", color: farben.muted, fontSize: 22, padding: "8px 12px", marginRight: -12, cursor: "pointer" }}
+              >
+                ×
+              </button>
+            </div>
 
       <button
         onClick={ergebnisOeffnen}
@@ -1025,172 +1499,76 @@ export default function Verjuengung() {
           borderRadius: 10,
           padding: "12px 0",
           fontSize: 14,
-          marginBottom: 14,
+          marginBottom: 10,
           cursor: "pointer",
         }}
       >
         {t("Ergebnis aller Personen ansehen")}
       </button>
 
-      <div style={{ display: "flex", gap: 12, marginBottom: 16 }}>
-        <div style={{ flex: 2 }}>
-          <div style={{ fontSize: 10, color: farben.muted, letterSpacing: 0.6 }}>
-            {t("ABTEILUNG")}
-          </div>
-          <input
-            style={feldStil}
-            value={abteilungEntwurf}
-            onChange={(e) => setAbteilungEntwurf(e.target.value)}
-            onBlur={abteilungUebernehmen}
-            onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
-            placeholder={t("Name oder Nummer eintragen")}
-            aria-label={t("ABTEILUNG")}
-          />
-        </div>
-        <div style={{ flex: 1 }}>
-          <div style={{ fontSize: 10, color: farben.muted, letterSpacing: 0.6 }}>
-            {t("FLÄCHE m²")}
-          </div>
-          <input
-            style={feldStil}
-            value={kopf.radius}
-            onChange={(e) => setRadius(e.target.value)}
-            inputMode="decimal"
-            placeholder={t("Fläche in m²")}
-            aria-label={t("FLÄCHE m²")}
-          />
-        </div>
-      </div>
 
-      <div
+            <div style={{ fontSize: 10, color: farben.muted, letterSpacing: 0.6, margin: "4px 0 6px" }}>
+              {t("SPEICHERN")}
+            </div>
+            <div style={{ display: "flex", gap: 8, marginBottom: 14 }}>
+              <button onClick={csvKopieren} style={leisteKnopf}>
+                {t("CSV")}
+              </button>
+              <button onClick={excelDatei} style={leisteKnopf}>
+                {t("Excel")}
+              </button>
+              <button onClick={geodaten} style={leisteKnopf}>
+                {t("Geodaten")}
+                <div style={{ fontSize: 10, opacity: 0.6, marginTop: 1 }}>GeoJSON</div>
+              </button>
+            </div>
+
+            {aktuellerKreis?.lat != null && (
+              <div style={{ marginBottom: 12 }}>
+                <div style={{ fontSize: 10, color: farben.muted, letterSpacing: 0.6, marginBottom: 2 }}>
+                  {t("STANDORT DIESES KREISES")}
+                </div>
+                <KoordinatenKopieren breite={aktuellerKreis.lat} laenge={aktuellerKreis.lon} />
+              </div>
+            )}
+
+      <button
+        onClick={() => setUebersichtOffen(!uebersichtOffen)}
         style={{
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-          background: farben.surface,
-          borderRadius: 14,
-          padding: "10px 14px",
-          marginBottom: 14,
+          width: "100%",
+          background: "transparent",
+          border: `1px solid ${farben.line}`,
+          color: farben.text,
+          borderRadius: 10,
+          padding: "11px 0",
+          fontSize: 13,
+          marginBottom: uebersichtOffen ? 10 : 14,
+          cursor: "pointer",
         }}
       >
-        {aktiv === 0 ? (
-          kleinsteNr > 1 ? (
-            <button
-              onClick={kreisDavor}
-              style={{
-                background: farben.surfaceHi,
-                border: `1px solid ${farben.line}`,
-                color: farben.text,
-                borderRadius: 10,
-                padding: "11px 12px",
-                fontSize: 12,
-                cursor: "pointer",
-              }}
-            >
-              {t("Kreis davor")}
-            </button>
-          ) : (
-            <button
-              disabled
-              aria-label={t("Voriger Kreis")}
-              style={{
-                background: "none",
-                border: "none",
-                color: farben.line,
-                fontSize: 26,
-                cursor: "default",
-                // Dieselbe Hoehe wie der aktive Pfeil, sonst springt die Zeile.
-                padding: "10px 12px",
-              }}
-            >
-              ‹
-            </button>
-          )
-        ) : (
-          <button
-            onClick={() => setAktiv(aktiv - 1)}
-            aria-label={t("Voriger Kreis")}
-            style={{
-              background: "none",
-              border: "none",
-              color: farben.text,
-              fontSize: 26,
-              cursor: "pointer",
-              padding: "10px 12px",
-            }}
-          >
-            ‹
-          </button>
-        )}
+        {uebersichtOffen ? t("Übersicht ausblenden") : t("Übersicht anzeigen")}
+      </button>
 
-        <div style={{ textAlign: "center" }}>
-          <div style={{ fontSize: 10, color: farben.muted, letterSpacing: 1 }}>
-            {t("PROBEKREIS")}
-          </div>
-          <div style={{ fontSize: 26, fontWeight: 700, fontVariantNumeric: "tabular-nums" }}>
-            {aktuellerKreis?.nr}
-          </div>
-          <div style={{ fontSize: 11, color: farben.muted }}>
-            {t("{n} Pflanzen", { n: pflanzenImKreis })}
-          </div>
-          <button
-            onClick={() => holeStandort(aktuellerKreis?.nr)}
-            disabled={gpsLaeuft}
-            style={{
-              background: "none",
-              border: "none",
-              color: aktuellerKreis?.lat != null ? farben.unverb : farben.muted,
-              fontSize: 12,
-              cursor: "pointer",
-              padding: "11px 10px 9px",
-              fontVariantNumeric: "tabular-nums",
-            }}
-          >
-            {gpsLaeuft
-              ? "📍 …"
-              : aktuellerKreis?.lat != null
-                ? `📍 ${aktuellerKreis.lat.toFixed(5)}, ${aktuellerKreis.lon.toFixed(5)}`
-                : t("📍 Standort erfassen")}
-          </button>
-          <KoordinatenKopieren
-            breite={aktuellerKreis?.lat ?? null}
-            laenge={aktuellerKreis?.lon ?? null}
-            klein
-          />
-        </div>
+      {uebersichtOffen && <UebersichtTabelle arten={arten} kreise={kreise} />}
 
-        {aktiv === kreise.length - 1 ? (
-          <button
-            onClick={neuerKreis}
-            style={{
-              background: farben.surfaceHi,
-              border: `1px solid ${farben.line}`,
-              color: farben.text,
-              borderRadius: 10,
-              padding: "11px 14px",
-              fontSize: 13,
-              cursor: "pointer",
-            }}
-          >
-            {t("Neuer Kreis")}
-          </button>
-        ) : (
-          <button
-            onClick={() => setAktiv(Math.min(kreise.length - 1, aktiv + 1))}
-            aria-label={t("Nächster Kreis")}
-            style={{
-              background: "none",
-              border: "none",
-              color: farben.text,
-              fontSize: 26,
-              cursor: "pointer",
-              padding: "10px 12px",
-            }}
-          >
-            ›
-          </button>
-        )}
-      </div>
+      <button
+        onClick={() => setStandorteOffen(!standorteOffen)}
+        style={{
+          width: "100%",
+          background: "transparent",
+          border: `1px solid ${farben.line}`,
+          color: farben.text,
+          borderRadius: 10,
+          padding: "11px 0",
+          fontSize: 13,
+          marginBottom: standorteOffen ? 10 : 14,
+          cursor: "pointer",
+        }}
+      >
+        {standorteOffen ? t("Standorte ausblenden") : t("Standorte anzeigen")}
+      </button>
+
+      {standorteOffen && <StandortKarte kreise={kreise} />}
 
       {/* Holen nur bei leerem Blatt: ein Blatt mit Zahlen zu ueberschreiben
           waere der eine Handgriff, der wirklich etwas kaputt macht. Der Knopf
@@ -1264,225 +1642,8 @@ export default function Verjuengung() {
         </div>
       )}
 
-      <button
-        onClick={() => setUebersichtOffen(!uebersichtOffen)}
-        style={{
-          width: "100%",
-          background: "transparent",
-          border: `1px solid ${farben.line}`,
-          color: farben.text,
-          borderRadius: 10,
-          padding: "11px 0",
-          fontSize: 13,
-          marginBottom: uebersichtOffen ? 10 : 14,
-          cursor: "pointer",
-        }}
-      >
-        {uebersichtOffen ? t("Übersicht ausblenden") : t("Übersicht anzeigen")}
-      </button>
-
-      {uebersichtOffen && <UebersichtTabelle arten={arten} kreise={kreise} />}
-
-      <button
-        onClick={() => setStandorteOffen(!standorteOffen)}
-        style={{
-          width: "100%",
-          background: "transparent",
-          border: `1px solid ${farben.line}`,
-          color: farben.text,
-          borderRadius: 10,
-          padding: "11px 0",
-          fontSize: 13,
-          marginBottom: standorteOffen ? 10 : 14,
-          cursor: "pointer",
-        }}
-      >
-        {standorteOffen ? t("Standorte ausblenden") : t("Standorte anzeigen")}
-      </button>
-
-      {standorteOffen && <StandortKarte kreise={kreise} />}
-
-      {arten.map((art) => (
-        <div key={art.id} style={{ marginBottom: 14 }}>
-          <div
-            style={{
-              display: "flex",
-              justifyContent: "space-between",
-              alignItems: "baseline",
-              marginBottom: 6,
-            }}
-          >
-            <div style={{ fontSize: 16, fontWeight: 600 }}>{artName(art.name)}</div>
-            <button
-              onClick={() => {
-                if (!hatZahlen(art.id)) setArten((alle) => alle.filter((a) => a.id !== art.id));
-              }}
-              disabled={hatZahlen(art.id)}
-              title={
-                hatZahlen(art.id)
-                  ? t("Schon irgendwo gezählt – erst überall auf 0 setzen, dann entfernbar")
-                  : undefined
-              }
-              style={{
-                background: "none",
-                border: "none",
-                color: hatZahlen(art.id) ? farben.line : farben.muted,
-                fontSize: 12,
-                padding: "9px 4px",
-                cursor: hatZahlen(art.id) ? "default" : "pointer",
-              }}
-            >
-              {t("entfernen")}
-            </button>
-          </div>
-          <div style={{ display: "flex", gap: 10 }}>
-            <ZaehlBox
-              label={t("verbissen")}
-              wert={wert(art.id, "v")}
-              farbe={farben.verb}
-              onPlus={() => plus(art.id, "v")}
-              onMinus={() => minus(art.id, "v")}
-              onSet={(zahl) => setzen(art.id, "v", zahl)}
-            />
-            <ZaehlBox
-              label={t("unverbissen")}
-              wert={wert(art.id, "u")}
-              farbe={farben.unverb}
-              onPlus={() => plus(art.id, "u")}
-              onMinus={() => minus(art.id, "u")}
-              onSet={(zahl) => setzen(art.id, "u", zahl)}
-              gross
-            />
           </div>
         </div>
-      ))}
-
-      <div style={{ display: "flex", gap: 8, marginTop: 18 }}>
-        <input
-          style={{ ...feldStil, flex: 1 }}
-          value={neueArt}
-          onChange={(e) => setNeueArt(e.target.value)}
-          onKeyDown={(e) => e.key === "Enter" && artHinzufuegen()}
-          placeholder={t("Baumart ergänzen")}
-        />
-        <button
-          onClick={() => artHinzufuegen()}
-          style={{
-            background: farben.surfaceHi,
-            border: `1px solid ${farben.line}`,
-            color: farben.text,
-            borderRadius: 10,
-            padding: "6px 14px",
-            cursor: "pointer",
-          }}
-        >
-          {t("Hinzufügen")}
-        </button>
-      </div>
-
-      {(() => {
-        const offen = BAUMART_VORSCHLAEGE.filter(
-          (name) => !arten.some((art) => art.name.toLowerCase() === name.toLowerCase())
-        );
-        if (!offen.length) return null;
-        return (
-          <div style={{ marginTop: 10 }}>
-            <div
-              style={{ fontSize: 10, color: farben.muted, letterSpacing: 0.6, marginBottom: 6 }}
-            >
-              {t("VORSCHLÄGE")}
-            </div>
-            <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
-              {offen.map((name) => (
-                <button
-                  key={name}
-                  onClick={() => artHinzufuegen(name)}
-                  style={{
-                    background: "transparent",
-                    border: `1px solid ${farben.line}`,
-                    color: farben.muted,
-                    borderRadius: 999,
-                    padding: "9px 12px",
-                    fontSize: 13,
-                    cursor: "pointer",
-                    WebkitTapHighlightColor: "transparent",
-                  }}
-                >
-                  + {artName(name)}
-                </button>
-              ))}
-            </div>
-          </div>
-        );
-      })()}
-
-      {csvText && (
-        <div style={{ marginTop: 18 }}>
-          <div style={{ fontSize: 10, color: farben.muted, letterSpacing: 0.6, marginBottom: 6 }}>
-            {t(
-              "Bereits kopiert – nur falls nötig hier markieren. Beim automatischen Kopieren fallen die Werte in Excel direkt in die Spalten; wird dieser Text von Hand kopiert, in Excel: Daten › Text in Spalten › Semikolon.",
-            )}
-          </div>
-          <textarea
-            readOnly
-            value={csvText}
-            onFocus={(e) => e.target.select()}
-            style={{
-              width: "100%",
-              minHeight: 140,
-              background: farben.surfaceHi,
-              color: farben.text,
-              border: `1px solid ${farben.line}`,
-              borderRadius: 10,
-              padding: 10,
-              fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace",
-              fontSize: 12,
-              lineHeight: 1.5,
-            }}
-          />
-          <div style={{ display: "flex", gap: 8, marginTop: 8 }}>
-            <button
-              onClick={excelDatei}
-              style={{ ...leisteKnopf, color: farben.muted, borderRadius: 10, padding: "10px 0", fontSize: 13 }}
-            >
-              {t("Als Datei versuchen")}
-            </button>
-            <button
-              onClick={() => setCsvText(null)}
-              style={{ ...leisteKnopf, color: farben.muted, borderRadius: 10, padding: "10px 0", fontSize: 13 }}
-            >
-              {t("Schließen")}
-            </button>
-          </div>
-        </div>
-      )}
-
-      {hinweis && (
-        <div style={{ marginTop: 14, fontSize: 13, color: farben.muted, textAlign: "center" }}>
-          {hinweis}
-        </div>
-      )}
-
-      {ergebnis !== null && (
-        <ErgebnisAnsicht
-          ergebnis={ergebnis}
-          personen={personen}
-          zeilen={rohzeilen}
-          laedt={ergebnisLaedt}
-          fehler={ergebnisFehler}
-          nurDiesePerson={nurDiesePerson}
-          kopf={kopf}
-          onSchliessen={() => setErgebnis(null)}
-          onAllePersonen={() => {
-            setNurDiesePerson(false);
-            ergebnisLaden(false);
-          }}
-          onNurDiesePerson={() => {
-            setNurDiesePerson(true);
-            ergebnisLaden(true);
-          }}
-          onAktualisieren={() => ergebnisLaden(nurDiesePerson)}
-        />
       )}
 
       <div
@@ -1498,20 +1659,27 @@ export default function Verjuengung() {
              liegt ueber der Seite. Ohne diesen Zuschlag sitzt der unterste
              Knopf darunter - gemessen wird die Leiste ohnehin, der Inhalt
              rueckt also mit. */
-          padding: "8px 14px calc(10px + env(safe-area-inset-bottom, 0px))",
+          padding: "8px 14px calc(8px + env(safe-area-inset-bottom, 0px))",
           maxWidth: 560,
           margin: "0 auto",
         }}
       >
+        <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
         {/* Nur Anzeige, kein Knopf: der Abgleich laeuft von selbst und wird
-            nach einem Fehlversuch von allein wiederholt. */}
+            nach einem Fehlversuch von allein wiederholt. Zwei Zeilen Platz
+            fest reserviert, damit die Leiste beim Statuswechsel gleich hoch
+            bleibt. */}
         <div
           style={{
+            flex: 1,
+            minWidth: 0,
             fontSize: 11,
             color: syncFarbe,
-            textAlign: "center",
-            padding: "2px 0 7px",
             lineHeight: 1.35,
+            minHeight: 30,
+            display: "flex",
+            flexDirection: "column",
+            justifyContent: "center",
           }}
         >
           {syncText()}
@@ -1522,17 +1690,12 @@ export default function Verjuengung() {
             </div>
           )}
         </div>
-        <div style={{ display: "flex", gap: 8 }}>
-          <button onClick={csvKopieren} style={leisteKnopf}>
-            {t("CSV")}
-          </button>
-          <button onClick={excelDatei} style={leisteKnopf}>
-            {t("Excel")}
-          </button>
-          <button onClick={geodaten} style={leisteKnopf}>
-            {t("Geodaten")}
-            <div style={{ fontSize: 10, opacity: 0.6, marginTop: 1 }}>GeoJSON</div>
-          </button>
+        <button
+          onClick={() => setMehrOffen(true)}
+          style={{ ...leisteKnopf, flex: "0 0 auto", padding: "12px 18px" }}
+        >
+          {t("Mehr")} ▴
+        </button>
         </div>
       </div>
     </div>
