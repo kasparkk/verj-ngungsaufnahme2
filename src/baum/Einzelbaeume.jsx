@@ -352,7 +352,16 @@ export default function Einzelbaeume({
             />
           </div>
           <div style={{ flex: 1, minWidth: 0 }}>
-            <div style={beschriftung}>{t("HÖHE m")}</div>
+            {/* Die geltende Formzahl klein rechts neben der Beschriftung statt
+                als eigene Zeile. Mit Hoehenstufen haengt sie von der Hoehe ab
+                (dann mit *), deshalb steht sie hier beim Hoehenfeld. */}
+            <div style={{ ...beschriftung, display: "flex", justifyContent: "space-between", gap: 6 }}>
+              <span>{t("HÖHE m")}</span>
+              <span style={{ letterSpacing: 0, fontVariantNumeric: "tabular-nums" }}>
+                {t("Formzahl")} {nk(formzahlVon(art, hoehe), 2)}
+                {gestaffelt ? "*" : ""}
+              </span>
+            </div>
             <input
               style={{ ...feldStil, fontSize: 26, fontWeight: 700 }}
               value={hoehe}
@@ -404,18 +413,6 @@ export default function Einzelbaeume({
           {t("+ Baum aufnehmen")}
         </button>
 
-        {/* Zwei Zeilen fest reserviert: Der Zusatz zur Hoehenstufe erscheint
-            erst mit der Hoehe und soll nichts darunter verschieben. */}
-        <div style={{ fontSize: 11, color: farben.muted, marginTop: 10, lineHeight: 1.5, minHeight: 33 }}>
-          {t("Formzahl {wert} für {art}", {
-            wert: nk(formzahlVon(art, hoehe), 2),
-            art: artName(art),
-          })}
-          {gestaffelt &&
-            (zahl(hoehe) > 0
-              ? t(" – Höhenstufe bei {m} m", { m: nk(zahl(hoehe), 0) })
-              : t(" – Grundwert, die Höhenstufe greift erst mit eingetragener Höhe"))}
-        </div>
       </div>
 
       {erg.anzahl > 0 && (
