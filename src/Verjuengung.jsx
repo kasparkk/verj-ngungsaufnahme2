@@ -1189,25 +1189,32 @@ export default function Verjuengung() {
         )}
       </div>
 
-      {/* Nur bei leerem Blatt: ein Blatt mit Zahlen zu ueberschreiben waere
-          der eine Handgriff, der wirklich etwas kaputt macht. */}
-      {gezaehltHeute === 0 && kopf.trupp.trim() && (
+      {/* Holen nur bei leerem Blatt: ein Blatt mit Zahlen zu ueberschreiben
+          waere der eine Handgriff, der wirklich etwas kaputt macht. Der Knopf
+          bleibt aber stehen (gesperrt), sonst rutschen beim ersten Antippen
+          alle Zaehlknoepfe darunter nach oben. */}
+      {kopf.trupp.trim() && (
         <button
           onClick={blattZurueckholen}
-          disabled={holtBlatt}
+          disabled={holtBlatt || gezaehltHeute > 0}
           style={{
             width: "100%",
             background: "transparent",
             border: `1px solid ${farben.line}`,
             color: farben.muted,
+            opacity: gezaehltHeute > 0 ? 0.5 : 1,
             borderRadius: 10,
             padding: "11px 0",
             fontSize: 13,
             marginBottom: 14,
-            cursor: holtBlatt ? "default" : "pointer",
+            cursor: holtBlatt || gezaehltHeute > 0 ? "default" : "pointer",
           }}
         >
-          {holtBlatt ? t("Holt ...") : t("Zählung aus der Datenbank holen")}
+          {holtBlatt
+            ? t("Holt ...")
+            : gezaehltHeute > 0
+              ? t("Blatt hat schon Zahlen – Holen gesperrt")
+              : t("Zählung aus der Datenbank holen")}
         </button>
       )}
 

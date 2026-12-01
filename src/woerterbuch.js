@@ -322,6 +322,8 @@ export const WOERTER = {
     "Fetching ...",
   "Zählung aus der Datenbank holen":
     "Fetch the count from the database",
+  "Blatt hat schon Zahlen – Holen gesperrt":
+    "Sheet already has counts – fetching locked",
   "Für {wer} steht etwas an diesen Tagen – antippen zum Holen:":
     "There is data for {wer} on these days – tap one to fetch it:",
   "{kreise} Probekreise · {pflanzen} Pflanzen":
