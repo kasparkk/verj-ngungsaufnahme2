@@ -125,8 +125,8 @@ export const ANLEITUNG = {
       {
         titel: "Einzelbäume",
         punkte: [
-          "Für jede Fläche die Größe in m² eintragen, sonst wird nicht auf Hektar hochgerechnet. „+ Fläche“ legt eine weitere an.",
-          "Baumart, BHD in cm und Höhe in m eintragen, dann „+ Baum aufnehmen“.",
+          "Rechts neben den Flächen steht die Größe der aktiven Fläche, ✎ ändert sie. Ohne Größe wird nicht auf Hektar hochgerechnet. „+“ neben den Flächen legt eine weitere an.",
+          "Baumart antippen (die Reihe lässt sich seitlich wischen, „+ eigene“ für weitere), BHD in cm und Höhe in m eintragen, dann „+ Baum aufnehmen“.",
           "Das Ergebnis zeigt Vorrat, Grundfläche und Stämme je Hektar, je Fläche und für alle Flächen zusammen.",
         ],
       },
@@ -168,8 +168,8 @@ export const ANLEITUNG = {
       {
         titel: "Individual trees",
         punkte: [
-          "Enter each plot’s size in m², otherwise nothing is scaled to hectares. “+ Plot” adds another one.",
-          "Enter species, DBH in cm and height in m, then “+ Record this tree”.",
+          "The size of the active plot is shown to the right of the plots, ✎ changes it. Without a size nothing is scaled to hectares. “+” next to the plots adds another one.",
+          "Tap the species (swipe the row sideways, “+ own” for more), enter DBH in cm and height in m, then “+ Record this tree”.",
           "The result shows volume, basal area and stems per hectare, per plot and for all plots together.",
         ],
       },

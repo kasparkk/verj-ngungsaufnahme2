@@ -44,6 +44,8 @@ export default function Einzelbaeume({
     );
   const [art, setArt] = useState(arten[0].name);
   const [bhd, setBhd] = useState("");
+  const [groesseOffen, setGroesseOffen] = useState(false);
+  const [eigeneOffen, setEigeneOffen] = useState(false);
   // Offen oder nicht; der gemessene Wert landet im Hoehenfeld darunter.
   const [misst, setMisst] = useState(false);
   const [hoehe, setHoehe] = useState("");
@@ -109,15 +111,24 @@ export default function Einzelbaeume({
   return (
     <>
     <div>
-      {/* Die Flaechen der Aufnahme. Eine Einzelbaumaufnahme besteht
-          selten aus einer Probeflaeche; man steckt zwei oder drei ab und
-          rechnet sie zusammen hoch.
-
-          Der Knopf zeigt mit, wie viele Baeume darauf stehen - sonst
-          sieht man nicht, auf welcher man gerade zaehlt. */}
-      <div style={{ marginBottom: 12 }}>
-        <div style={{ ...beschriftung, marginBottom: 6 }}>{t("FLÄCHEN")}</div>
-        <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+      {/* Die Flaechen der Aufnahme in einer Zeile: links die Flaechen (bei
+          vielen seitlich wischen), rechts fest die Groesse der aktiven.
+          Eine Einzelbaumaufnahme besteht selten aus einer Probeflaeche;
+          man steckt zwei oder drei ab und rechnet sie zusammen hoch. Der
+          Knopf zeigt mit, wie viele Baeume darauf stehen. */}
+      <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: groesseOffen ? 8 : 12 }}>
+        <div
+          style={{
+            flex: 1,
+            minWidth: 0,
+            display: "flex",
+            gap: 6,
+            overflowX: "auto",
+            whiteSpace: "nowrap",
+            scrollbarWidth: "none",
+            overscrollBehaviorX: "contain",
+          }}
+        >
           {flaechen.map((f, i) => {
             const dabei = i === aktiv;
             return (
@@ -126,13 +137,14 @@ export default function Einzelbaeume({
                 onClick={() => setAktiv(i)}
                 aria-pressed={dabei}
                 style={{
+                  flex: "0 0 auto",
                   background: dabei ? farben.unverb : "transparent",
                   border: `1px solid ${dabei ? farben.unverb : farben.line}`,
                   color: dabei ? farben.bg : farben.muted,
                   borderRadius: 999,
-                  padding: "10px 14px",
+                  padding: "10px 12px",
                   fontSize: 14,
-                  fontWeight: dabei ? 700 : 400,
+                  fontWeight: 700,
                   cursor: "pointer",
                   WebkitTapHighlightColor: "transparent",
                 }}
@@ -147,7 +159,9 @@ export default function Einzelbaeume({
               setFlaechen((alle) => [...alle, leereFlaeche(flaeche)]);
               setAktiv(flaechen.length);
             }}
+            aria-label={t("+ Fläche")}
             style={{
+              flex: "0 0 auto",
               background: "transparent",
               border: `1px dashed ${farben.line}`,
               color: farben.text,
@@ -157,66 +171,123 @@ export default function Einzelbaeume({
               cursor: "pointer",
             }}
           >
-            {t("+ Fläche")}
+            +
           </button>
         </div>
+        <button
+          onClick={() => setGroesseOffen(!groesseOffen)}
+          aria-expanded={groesseOffen}
+          aria-label={t("FLÄCHE m²")}
+          style={{
+            flex: "0 0 auto",
+            background: "transparent",
+            border: "none",
+            color: zahl(flaeche) > 0 ? farben.muted : farben.verb,
+            fontSize: 13,
+            padding: "10px 0 10px 4px",
+            cursor: "pointer",
+            whiteSpace: "nowrap",
+            fontVariantNumeric: "tabular-nums",
+          }}
+        >
+          {zahl(flaeche) > 0 ? `${flaeche} m²` : t("m² fehlt")} ✎
+        </button>
       </div>
 
-      <div style={{ display: "flex", alignItems: "flex-end", gap: 12, marginBottom: 14 }}>
-        <div style={{ maxWidth: 140, flex: 1 }}>
-          <div style={beschriftung}>{t("FLÄCHE m²")}</div>
-          <input
-            style={feldStil}
-            value={flaeche}
-            onChange={(e) => setFlaeche(e.target.value)}
-            inputMode="decimal"
-            placeholder={t("Fläche in m²")}
-            aria-label={t("FLÄCHE m²")}
-          />
-        </div>
-        {/* Herausnehmen geht nur, solange kein Baum darauf steht: Eine
-            Flaeche mit Baeumen zu loeschen waere ein Tipp, der eine
-            halbe Aufnahme kostet, und es gibt kein Zurueck. */}
-        {flaechen.length > 1 && baeume.length === 0 && (
+      {groesseOffen && (
+        <div
+          style={{
+            display: "flex",
+            alignItems: "flex-end",
+            gap: 12,
+            marginBottom: 14,
+            background: farben.surface,
+            borderRadius: 12,
+            padding: "8px 12px 10px",
+          }}
+        >
+          <div style={{ flex: 1, minWidth: 0 }}>
+            <div style={beschriftung}>{t("FLÄCHE m²")}</div>
+            <input
+              style={feldStil}
+              value={flaeche}
+              onChange={(e) => setFlaeche(e.target.value)}
+              onKeyDown={(e) => e.key === "Enter" && setGroesseOffen(false)}
+              inputMode="decimal"
+              enterKeyHint="done"
+              placeholder={t("Fläche in m²")}
+              aria-label={t("Fläche in m²")}
+            />
+          </div>
+          {/* Herausnehmen geht nur, solange kein Baum darauf steht: Eine
+              Flaeche mit Baeumen zu loeschen waere ein Tipp, der eine
+              halbe Aufnahme kostet, und es gibt kein Zurueck. */}
+          {flaechen.length > 1 && baeume.length === 0 && (
+            <button
+              onClick={() => {
+                setFlaechen((alle) => alle.filter((f) => f.id !== dran.id));
+                setAktiv(Math.max(0, aktiv - 1));
+                setGroesseOffen(false);
+              }}
+              aria-label={t("Diese Fläche entfernen")}
+              style={{
+                background: "transparent",
+                border: "none",
+                color: farben.muted,
+                fontSize: 12,
+                padding: "10px 0",
+                cursor: "pointer",
+              }}
+            >
+              {t("Fläche entfernen")}
+            </button>
+          )}
           <button
-            onClick={() => {
-              setFlaechen((alle) => alle.filter((f) => f.id !== dran.id));
-              setAktiv(Math.max(0, aktiv - 1));
-            }}
-            aria-label={t("Diese Fläche entfernen")}
+            onClick={() => setGroesseOffen(false)}
             style={{
-              background: "transparent",
-              border: "none",
-              color: farben.muted,
-              fontSize: 12,
-              padding: "8px 0",
+              background: farben.surfaceHi,
+              border: `1px solid ${farben.line}`,
+              color: farben.text,
+              borderRadius: 10,
+              padding: "10px 14px",
+              fontSize: 13,
               cursor: "pointer",
             }}
           >
-            {t("Fläche entfernen")}
+            {t("Fertig")}
           </button>
-        )}
-      </div>
+        </div>
+      )}
 
       <div style={{ background: farben.surface, borderRadius: 14, padding: "12px 14px", marginBottom: 14 }}>
-        <div style={{ ...beschriftung, marginBottom: 6 }}>{t("BAUMART")}</div>
-        <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginBottom: 12 }}>
+        {/* Baumarten in EINER Zeile zum Wischen statt in bis zu sieben
+            Reihen. Am Ende „+ eigene“ fuer eine Art, die nicht dabei ist. */}
+        <div
+          style={{
+            display: "flex",
+            gap: 6,
+            overflowX: "auto",
+            whiteSpace: "nowrap",
+            scrollbarWidth: "none",
+            overscrollBehaviorX: "contain",
+            marginBottom: eigeneOffen ? 8 : 12,
+          }}
+        >
           {arten.map((a) => (
             <button
               key={a.name}
               onClick={() => setArt(a.name)}
+              aria-pressed={art === a.name}
               style={{
+                flex: "0 0 auto",
                 background: art === a.name ? farben.unverb : "transparent",
                 border: `1px solid ${art === a.name ? farben.unverb : farben.line}`,
                 color: art === a.name ? farben.bg : farben.muted,
                 borderRadius: 999,
-                /* Gross genug fuer einen Daumen (38 px hoch), schmal
-                   genug, dass auf 320 px noch mehrere Arten in eine
-                   Zeile passen - bei zwoelf Arten sind das sonst sieben
-                   Reihen ueber der Eingabe. */
                 padding: "10px 13px",
                 fontSize: 14,
-                fontWeight: art === a.name ? 700 : 400,
+                // Gleiche Staerke an und aus, sonst wird der Knopf beim Antippen breiter.
+                fontWeight: 600,
                 cursor: "pointer",
                 WebkitTapHighlightColor: "transparent",
               }}
@@ -224,21 +295,40 @@ export default function Einzelbaeume({
               {artName(a.name)}
             </button>
           ))}
+          <button
+            onClick={() => setEigeneOffen(!eigeneOffen)}
+            aria-expanded={eigeneOffen}
+            style={{
+              flex: "0 0 auto",
+              background: "transparent",
+              border: `1px dashed ${farben.line}`,
+              color: farben.muted,
+              borderRadius: 999,
+              padding: "10px 13px",
+              fontSize: 14,
+              cursor: "pointer",
+            }}
+          >
+            {t("+ eigene")}
+          </button>
         </div>
 
-        {/* Etwas Luft nach unten: Ohne sie klebt die Unterkante des Feldes
-            an der Beschriftung "BHD cm" darunter. */}
-        <div style={{ marginBottom: 14 }}>
-        <ArtErgaenzen
-          onHinzu={(name) => {
-            const grund = onArtHinzu(name);
-            // Gleich ausgewaehlt: Wer sie eintraegt, will sie als Naechstes messen.
-            if (!grund) setArt(name);
-            return grund;
-          }}
-          setHinweis={setHinweis}
-        />
-        </div>
+        {eigeneOffen && (
+          <div style={{ marginBottom: 14 }}>
+            <ArtErgaenzen
+              onHinzu={(name) => {
+                const grund = onArtHinzu(name);
+                // Gleich ausgewaehlt: Wer sie eintraegt, will sie als Naechstes messen.
+                if (!grund) {
+                  setArt(name);
+                  setEigeneOffen(false);
+                }
+                return grund;
+              }}
+              setHinweis={setHinweis}
+            />
+          </div>
+        )}
 
         {/* BHD und Hoehe nebeneinander, darunter die beiden Knoepfe in
             voller Breite.
@@ -314,7 +404,9 @@ export default function Einzelbaeume({
           {t("+ Baum aufnehmen")}
         </button>
 
-        <div style={{ fontSize: 11, color: farben.muted, marginTop: 10, lineHeight: 1.5 }}>
+        {/* Zwei Zeilen fest reserviert: Der Zusatz zur Hoehenstufe erscheint
+            erst mit der Hoehe und soll nichts darunter verschieben. */}
+        <div style={{ fontSize: 11, color: farben.muted, marginTop: 10, lineHeight: 1.5, minHeight: 33 }}>
           {t("Formzahl {wert} für {art}", {
             wert: nk(formzahlVon(art, hoehe), 2),
             art: artName(art),

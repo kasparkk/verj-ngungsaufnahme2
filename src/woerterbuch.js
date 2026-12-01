@@ -420,6 +420,10 @@ export const WOERTER = {
     "Anything countable, e.g. oak or bramble",
   "ZULETZT GEZÄHLT":
     "COUNTED LAST TIME",
+  "m² fehlt":
+    "m² missing",
+  "+ eigene":
+    "+ own",
   "Anleitung":
     "Manual",
   "Holt ...":
