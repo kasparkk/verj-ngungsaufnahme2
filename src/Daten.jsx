@@ -2,7 +2,8 @@ import { useMemo, useState } from "react";
 import { farben } from "./konfiguration.js";
 import { useT } from "./sprache.js";
 import { zeigeDatum, wochentag } from "./datum.js";
-import { ladeAlles, heute } from "./speicher.js";
+import { ladeAlles, heute, blattSchluessel } from "./speicher.js";
+import { SPEICHER_SCHLUESSEL } from "./konfiguration.js";
 import * as baumSpeicher from "./baum/speicher.js";
 import * as monSpeicher from "./monitoring/speicher.js";
 
@@ -118,12 +119,45 @@ function allesExportieren() {
   }, 1000);
 }
 
+/* Loeschen: nur auf diesem Handy. Was schon in der Datenbank liegt,
+   bleibt dort - die Zahlen anderer Personen haengen nicht an diesem Geraet. */
+function loeschen(liste) {
+  const zaehl = liste.filter((e) => e.art === "zaehlen");
+  if (zaehl.length) {
+    const roh = JSON.parse(localStorage.getItem(SPEICHER_SCHLUESSEL) ?? "null");
+    if (roh?.blaetter) {
+      for (const e of zaehl) delete roh.blaetter[blattSchluessel(e.ziel.trupp, e.ziel.datum, e.ziel.abteilung)];
+      localStorage.setItem(SPEICHER_SCHLUESSEL, JSON.stringify(roh));
+    }
+  }
+  const baeume = liste.filter((e) => e.art === "baum");
+  if (baeume.some((e) => e.ziel.aktuell)) {
+    const aktuell = baumSpeicher.laden();
+    baumSpeicher.speichern(baumSpeicher.neueAufnahme(aktuell, ""));
+    baumSpeicher.vorigeWeg();
+  }
+  const weg = new Set(baeume.filter((e) => e.ziel.archiv != null).map((e) => e.ziel.archiv));
+  if (weg.size) baumSpeicher.archivSpeichern(baumSpeicher.archivLaden().filter((_, i) => !weg.has(i)));
+  const punkte = new Set(liste.filter((e) => e.art === "monitoring").map((e) => e.ziel.punkt));
+  if (punkte.size) {
+    const mon = monSpeicher.laden();
+    const rest = mon.punkte.filter((_, i) => !punkte.has(i));
+    monSpeicher.speichern(
+      rest.length ? { ...mon, punkte: rest, aktiv: Math.min(mon.aktiv ?? 0, rest.length - 1) } : monSpeicher.leererStand(),
+    );
+  }
+}
+
 const ZEICHEN = { zaehlen: "🌱", baum: "🌲", monitoring: "📋" };
 
 export default function Daten({ oeffne }) {
   const t = useT();
   const [filter, setFilter] = useState("alle");
   const [stand, setStand] = useState(0);
+  const [waehlen, setWaehlen] = useState(false);
+  const [gewaehlt, setGewaehlt] = useState(() => new Set());
+  const [frage, setFrage] = useState(false);
+  const idVon = (e) => `${e.art}|${JSON.stringify(e.ziel)}`;
   const eintraege = useMemo(() => sammeln(t), [t, stand]);
   const sichtbar = eintraege.filter((e) => filter === "alle" || e.art === filter);
 
@@ -135,6 +169,16 @@ export default function Daten({ oeffne }) {
   }
 
   const antippen = (e) => {
+    if (waehlen) {
+      setFrage(false);
+      setGewaehlt((alt) => {
+        const neu = new Set(alt);
+        const id = idVon(e);
+        neu.has(id) ? neu.delete(id) : neu.add(id);
+        return neu;
+      });
+      return;
+    }
     try {
       if (e.art === "zaehlen") {
         localStorage.setItem(OEFFNEN_SCHLUESSEL, JSON.stringify(e.ziel));
@@ -185,11 +229,28 @@ export default function Daten({ oeffne }) {
 
   return (
     <div style={{ paddingBottom: 90 }}>
-      <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 12 }}>
+      <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 4 }}>
         {chip("alle", t("Alle"))}
         {chip("zaehlen", t("Zählen"))}
         {chip("baum", t("Bäume"))}
         {chip("monitoring", t("Monitoring"))}
+      </div>
+      {/* Eigene Zeile mit fester Hoehe: neben den Filtern passte „Fertig“,
+          „Auswählen“ aber nicht - die Liste sprang beim Umschalten. */}
+      <div style={{ display: "flex", justifyContent: "flex-end", height: 30, marginBottom: 4 }}>
+        <button
+          onClick={() => {
+            setWaehlen((w) => !w);
+            setGewaehlt(new Set());
+            setFrage(false);
+          }}
+          style={{
+            background: "transparent", border: "none",
+            color: waehlen ? farben.unverb : farben.muted, fontSize: 13, padding: "6px 4px", cursor: "pointer",
+          }}
+        >
+          {waehlen ? t("Fertig") : t("Auswählen")}
+        </button>
       </div>
 
       {!gruppen.length && (
@@ -222,13 +283,54 @@ export default function Daten({ oeffne }) {
                   </span>
                   <span style={{ display: "block", fontSize: 11, color: farben.muted }}>{e.dazu}</span>
                 </span>
-                <span style={{ fontSize: 16, color: farben.muted }}>›</span>
+                <span style={{ fontSize: 16, color: farben.muted, width: 22, textAlign: "center" }}>
+                  {waehlen ? (gewaehlt.has(idVon(e)) ? "☑" : "☐") : "›"}
+                </span>
               </button>
             ))}
           </div>
         </div>
       ))}
 
+      {waehlen ? (
+        <div>
+          <div style={{ display: "flex", gap: 8, marginTop: 6 }}>
+            <button
+              onClick={() => setGewaehlt(new Set(sichtbar.map(idVon)))}
+              style={{
+                flex: 1, background: "transparent", border: `1px solid ${farben.line}`,
+                color: farben.text, borderRadius: 10, padding: "12px", fontSize: 14, cursor: "pointer",
+              }}
+            >
+              {t("Alle wählen")}
+            </button>
+            <button
+              onClick={() => {
+                if (!gewaehlt.size) return;
+                if (!frage) return setFrage(true);
+                loeschen(eintraege.filter((e) => gewaehlt.has(idVon(e))));
+                setGewaehlt(new Set());
+                setFrage(false);
+                setWaehlen(false);
+                setStand((n) => n + 1);
+              }}
+              style={{
+                flex: 1, background: frage ? farben.verb : "transparent",
+                border: `1px solid ${farben.verb}`, color: frage ? farben.bg : farben.verb,
+                borderRadius: 10, padding: "12px", fontSize: 14, cursor: "pointer", fontWeight: frage ? 700 : 400,
+              }}
+            >
+              {frage
+                ? t("Wirklich löschen ({n})", { n: gewaehlt.size })
+                : t("🗑 Löschen ({n})", { n: gewaehlt.size })}
+            </button>
+          </div>
+          <div style={{ fontSize: 11, color: farben.muted, marginTop: 6, lineHeight: 1.4 }}>
+            {t("Löscht nur auf diesem Handy. Was schon in der Datenbank ist, bleibt dort.")}
+          </div>
+        </div>
+      ) : (
+      <>
       <button
         onClick={allesExportieren}
         style={{
@@ -241,6 +343,8 @@ export default function Daten({ oeffne }) {
       <div style={{ fontSize: 11, color: farben.muted, marginTop: 6, lineHeight: 1.4 }}>
         {t("Speichert alle Aufnahmen dieses Handys als eine Datei, z. B. vor einem Handywechsel.")}
       </div>
+      </>
+      )}
     </div>
   );
 }
