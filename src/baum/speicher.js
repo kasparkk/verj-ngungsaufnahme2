@@ -167,7 +167,31 @@ export function speichern(stand) {
    Aufnahme hierher und bleibt, bis die naechste sie ersetzt. */
 const VORIGE = "baummessung:vorige";
 
+/* Archiv aller abgeschlossenen Baummessungen (fuer den Bereich „Daten“).
+   Frueher gab es nur den einen Platz „vorige“ - alles davor war beim
+   naechsten Bestand weg. Jetzt wandert jede Aufnahme, die einer neuen
+   weicht, mit Zeitstempel hierher. Neueste zuerst, hoechstens 200. */
+const ARCHIV = "baummessung:archiv";
+
+export function archivLaden() {
+  try {
+    const a = JSON.parse(localStorage.getItem(ARCHIV) ?? "[]");
+    return Array.isArray(a) ? a : [];
+  } catch {
+    return [];
+  }
+}
+
+export function archivSpeichern(liste) {
+  try {
+    localStorage.setItem(ARCHIV, JSON.stringify(liste.slice(0, 200)));
+  } catch {
+    /* Kein Platz: dann eben ohne Archiv weiter. */
+  }
+}
+
 export function vorigeZuruecklegen(stand) {
+  if (hatDaten(stand)) archivSpeichern([{ zeit: new Date().toISOString(), stand }, ...archivLaden()]);
   try {
     localStorage.setItem(VORIGE, JSON.stringify({ version: 3, ...stand }));
   } catch {

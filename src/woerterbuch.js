@@ -1129,6 +1129,46 @@ export const WOERTER = {
     "Device uses an unknown channel – use ⚙ Bluetooth test",
   "Verbindung fehlgeschlagen":
     "Connection failed",
+  "Klick-Ton dazu":
+    "Click sound too",
+  "Für Handys, die bei Webseiten nicht vibrieren. Lautstärke = Medien.":
+    "For phones that don't vibrate for websites. Uses media volume.",
+  "Blatt für {datum}":
+    "Sheet for {datum}",
+  "Ja, für den {datum}":
+    "Yes, for {datum}",
+  "Daten":
+    "Data",
+  "Alle":
+    "All",
+  "Noch keine Aufnahmen auf diesem Handy.":
+    "No recordings on this phone yet.",
+  "⤓ Alles sichern (Datei)":
+    "⤓ Back up everything (file)",
+  "Speichert alle Aufnahmen dieses Handys als eine Datei, z. B. vor einem Handywechsel.":
+    "Saves all recordings on this phone as one file, e.g. before switching phones.",
+  "Abt.":
+    "Comp.",
+  "Kreise":
+    "plots",
+  "ohne Ortsangabe":
+    "no location",
+  "aktuell":
+    "current",
+  "WZP":
+    "Angle count",
+  "ZF":
+    "BAF",
+  "Bäume gezählt":
+    "trees counted",
+  "Flächen":
+    "plots",
+  "abgeschlossen":
+    "completed",
+  "offen":
+    "open",
+  "Heute":
+    "Today",
   "Probe":
     "Test it",
   "Bluetooth-Gerät testen (Vertex, GNSS) …":

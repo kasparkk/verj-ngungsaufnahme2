@@ -12,6 +12,7 @@ import {
   VERJ_ARTEN_SCHLUESSEL,
 } from "./speicher.js";
 import { normDatum, zeigeDatum, wochentag } from "./datum.js";
+import { OEFFNEN_SCHLUESSEL } from "./Daten.jsx";
 import { baueTabelle, baueZeilen } from "./tabelle.js";
 import { baueXlsx } from "bausteine/export";
 import PersonWahl, {
@@ -109,6 +110,19 @@ export default function Verjuengung() {
   // Aufnahmen beim Start vom Geraet laden (aelterer Stand wird mit uebernommen).
   useEffect(() => {
     const stand = ladeAlles();
+    /* Aus „Daten“ geoeffnet: dann genau dieses Blatt, auch wenn es nicht
+       von heute ist - und der Tag gilt als bewusst gewaehlt. */
+    let ziel = null;
+    try {
+      ziel = JSON.parse(localStorage.getItem(OEFFNEN_SCHLUESSEL) ?? "null");
+      localStorage.removeItem(OEFFNEN_SCHLUESSEL);
+    } catch {
+      ziel = null;
+    }
+    if (ziel) {
+      stand.trupp = ziel.trupp ?? stand.trupp;
+      stand.abteilung = ziel.abteilung ?? stand.abteilung;
+    }
     /* Alte Speicherstaende koennen freien Text enthalten. "c" wird zu "C",
        alles andere faellt weg - lieber einmal neu waehlen als unbemerkt
        unter einem falschen Namen weiterzaehlen. */
@@ -128,8 +142,9 @@ export default function Verjuengung() {
        einen alten Zettel nachtraegt, stellt das Datum von Hand zurueck und
        bekommt sein Blatt samt allem, was darauf steht, wieder hervor -
        verloren geht nichts, es faengt nur nicht mehr von selbst dort an. */
-    const tag = heute();
+    const tag = ziel?.datum || heute();
     setDatum(tag);
+    if (ziel?.datum && ziel.datum !== heute()) setTagBestaetigt(ziel.datum);
 
     const schluessel = blattSchluessel(stand.trupp, tag, stand.abteilung);
     const { [schluessel]: offenes, ...uebrige } = stand.blaetter;
@@ -874,6 +889,11 @@ export default function Verjuengung() {
 
   const heuteIst = heute();
   const fremderTag = Boolean(datum) && datum !== heuteIst;
+  /* Wer bewusst einen anderen Tag gewaehlt hat (Nachtragen von gestern),
+     bestaetigt das einmal; danach bleibt nur eine schmale Zeile stehen.
+     Gemerkt wird der bestaetigte Tag - ein anderer Tag fragt wieder. */
+  const [tagBestaetigt, setTagBestaetigt] = useState("");
+  const tagGewollt = fremderTag && tagBestaetigt === datum;
 
   /* Rueckfrage beim Wechsel der Person.
 
@@ -1180,7 +1200,28 @@ export default function Verjuengung() {
 
       {/* Steht das Blatt auf einem anderen Tag, muss das die ganze Zeit zu
           sehen sein - nicht nur beim Oeffnen. */}
-      {fremderTag && (
+      {tagGewollt && (
+        <div
+          style={{
+            display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8,
+            fontSize: 12, color: farben.warn, marginBottom: 12, minHeight: 32,
+          }}
+        >
+          <span style={{ minWidth: 0 }}>
+            {t("Blatt für {datum}", { datum: zeigeDatum(kopf.datum) })}
+          </span>
+          <button
+            onClick={() => datumWechseln(heuteIst)}
+            style={{
+              background: "transparent", border: `1px solid ${farben.warn}`, color: farben.warn,
+              borderRadius: 8, padding: "6px 10px", fontSize: 12, cursor: "pointer", flexShrink: 0,
+            }}
+          >
+            {t("Auf heute umstellen")}
+          </button>
+        </div>
+      )}
+      {fremderTag && !tagGewollt && (
         <div
           style={{
             /* Untereinander statt nebeneinander: neben dem Text blieb dem
@@ -1235,6 +1276,21 @@ export default function Verjuengung() {
             }}
           >
             {t("Auf heute umstellen")}
+          </button>
+          <button
+            onClick={() => setTagBestaetigt(datum)}
+            style={{
+              background: "transparent",
+              border: `1px solid ${farben.line}`,
+              color: farben.text,
+              borderRadius: 8,
+              padding: "10px 12px",
+              fontSize: 13,
+              width: "100%",
+              cursor: "pointer",
+            }}
+          >
+            {t("Ja, für den {datum}", { datum: zeigeDatum(kopf.datum) })}
           </button>
         </div>
       )}

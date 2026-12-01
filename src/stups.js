@@ -1,3 +1,5 @@
+import { holeEinstellungen } from "./einstellungen.js";
+
 /* Ein kurzer Stups, wenn ein Wert sitzt.
 
    Beim Peilen schaut man den Baum an, nicht den Bildschirm. Ein Haken,
@@ -44,9 +46,69 @@ export function stupsMoeglich() {
   return typeof navigator !== "undefined" && typeof navigator.vibrate === "function";
 }
 
+/* Klick statt Vibration. Manche Android-Handys geben die Vibration einer
+   Webseite nicht weiter (Chrome nimmt sie an, der Motor bleibt still),
+   obwohl das System-Feedback beim langen Druecken geht. Ein Ton kommt
+   dagegen immer an. Je "an"-Abschnitt des Musters ein kurzer Klick. */
+let audio = null;
+function klick(muster) {
+  try {
+    const AC = globalThis.AudioContext || globalThis.webkitAudioContext;
+    if (!AC) return;
+    audio = audio || new AC();
+    if (audio.state === "suspended") audio.resume();
+    const teile = Array.isArray(muster) ? muster : [muster];
+    let t = audio.currentTime;
+    teile.forEach((ms, i) => {
+      if (i % 2 === 0) {
+        const dauer = Math.min(ms, 60) / 1000;
+        const o = audio.createOscillator();
+        const g = audio.createGain();
+        o.frequency.value = 1800;
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.exponentialRampToValueAtTime(0.25, t + 0.004);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + dauer);
+        o.connect(g).connect(audio.destination);
+        o.start(t);
+        o.stop(t + dauer + 0.01);
+        t += dauer;
+      } else t += ms / 1000;
+    });
+  } catch {
+    /* kein Ton - kein Problem */
+  }
+}
+
+/* iPhone (iOS 18+): Safari kennt vibrate() nicht, gibt aber beim Umlegen
+   eines Schalters (<input type="checkbox" switch>) ein Haptik-Feedback.
+   Ein unsichtbarer Schalter, den wir per Klick umlegen, loest es aus. */
+let iosSchalter = null;
+function iosHaptik() {
+  try {
+    if (typeof document === "undefined") return false;
+    if (!iosSchalter) {
+      const label = document.createElement("label");
+      label.setAttribute("aria-hidden", "true");
+      label.style.cssText = "position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden";
+      const input = document.createElement("input");
+      input.type = "checkbox";
+      input.setAttribute("switch", "");
+      label.appendChild(input);
+      document.body.appendChild(label);
+      iosSchalter = label;
+    }
+    iosSchalter.click();
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export function stups(muster) {
   try {
-    if (typeof navigator === "undefined" || typeof navigator.vibrate !== "function") return false;
+    if (holeEinstellungen().ton) klick(muster);
+    if (typeof navigator === "undefined") return false;
+    if (typeof navigator.vibrate !== "function") return iosHaptik() && false;
     return navigator.vibrate(muster) !== false;
   } catch {
     /* Manche Browser werfen, wenn die Seite im Hintergrund liegt oder der

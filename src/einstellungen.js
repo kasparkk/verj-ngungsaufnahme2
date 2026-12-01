@@ -5,6 +5,8 @@ import { useEffect, useState } from "react";
 
      wach   Bildschirm bleibt an, solange die App offen ist
      stups  kurzes Ticken beim Zaehlen
+     ton    leiser Klick dazu - fuer Handys, die Webseiten nicht vibrieren
+            lassen (z. B. CMF Phone: Beruehrungs-Feedback geht, vibrate() nicht)
 
    Beide kosten Akku, und Akku ist im Bestand knapp - deshalb sind sie
    abschaltbar und nicht fest eingebaut. Sie liegen hier und nicht in der
@@ -16,7 +18,7 @@ import { useEffect, useState } from "react";
 
 const SCHLUESSEL = "app:einstellungen";
 
-const STANDARD = { wach: true, stups: true };
+const STANDARD = { wach: true, stups: true, ton: false };
 
 let aktuell = { ...STANDARD };
 const horcher = new Set();
@@ -27,6 +29,7 @@ export function einstellungenLaden() {
     aktuell = {
       wach: typeof roh.wach === "boolean" ? roh.wach : STANDARD.wach,
       stups: typeof roh.stups === "boolean" ? roh.stups : STANDARD.stups,
+      ton: typeof roh.ton === "boolean" ? roh.ton : STANDARD.ton,
     };
   } catch {
     aktuell = { ...STANDARD };
