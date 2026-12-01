@@ -389,19 +389,19 @@ export const WOERTER = {
   "eigene Art, z. B. Brombeere":
     "your own, e.g. bramble",
   "1 Art zählen":
-    "Count 1 type",
+    "Count 1 species",
   "{n} Arten zählen":
-    "Count {n} types",
+    "Count {n} species",
   "Erst Arten antippen":
-    "Tap types first",
+    "Tap species first",
   "Je Art verbissen und unverbissen":
-    "Browsed and unbrowsed per type",
+    "Browsed and unbrowsed per species",
   "Ein Zählfeld je Art":
-    "One counter per type",
+    "One counter per species",
   "Art ergänzen":
-    "Add a type",
+    "Add a species",
   "+ Art":
-    "+ Type",
+    "+ Species",
   "Unten eintragen, was du zählst":
     "Enter below what you are counting",
   "Erst oben etwas eintragen":
@@ -415,7 +415,7 @@ export const WOERTER = {
   "Zuletzt gezählt – antippen, oder unten Neues eintragen":
     "Counted last time – tap, or enter something new below",
   "Art eintragen":
-    "Enter a type",
+    "Enter a species",
   "Alles zählbar, z. B. Eiche oder Brombeere":
     "Anything countable, e.g. oak or bramble",
   "ZULETZT GEZÄHLT":
@@ -1113,8 +1113,38 @@ export const WOERTER = {
     "Buzz when counting",
   "Kurzes Ticken, wenn eine Pflanze gezählt ist.":
     "A short tick when a plant has been counted.",
+  "📶 Position vom Messstab per Bluetooth":
+    "📶 Position from the GNSS pole via Bluetooth",
+  "📶 Abstand vom Vertex übernehmen":
+    "📶 Take distance from the Vertex",
+  "📶 Verbinde …":
+    "📶 Connecting …",
+  "📶 Jetzt am Vertex messen … (Tippen = abbrechen)":
+    "📶 Measure on the Vertex now … (tap = cancel)",
+  "📶 Warte auf Position … (Tippen = abbrechen)":
+    "📶 Waiting for position … (tap = cancel)",
+  "Kein Bluetooth in diesem Browser (Chrome auf Android nötig)":
+    "No Bluetooth in this browser (Chrome on Android needed)",
+  "Gerät sendet auf unbekanntem Kanal – ⚙ Bluetooth-Test nutzen":
+    "Device uses an unknown channel – use ⚙ Bluetooth test",
+  "Verbindung fehlgeschlagen":
+    "Connection failed",
   "Probe":
     "Test it",
+  "Bluetooth-Gerät testen (Vertex, GNSS) …":
+    "Test a Bluetooth device (Vertex, GNSS) …",
+  "Gerät einschalten und Bluetooth am Gerät aktivieren, verbinden, dann am Gerät messen. Den Bericht anschließend teilen.":
+    "Switch the device on and enable its Bluetooth, connect, then take a measurement on the device. Share the report afterwards.",
+  "Dieser Browser kann kein Bluetooth. Nötig ist Chrome auf Android.":
+    "This browser has no Bluetooth. Chrome on Android is needed.",
+  "Verbinden":
+    "Connect",
+  "Trennen":
+    "Disconnect",
+  "Bericht teilen":
+    "Share report",
+  "Bericht kopiert.":
+    "Report copied.",
   "Dieses Gerät kennt keine Vibration.":
     "This device has no vibration.",
   "Gesendet. War nichts zu spüren, ist die Vibration beim Berühren in den Einstellungen des Handys aus – oder der Energiesparmodus an.":

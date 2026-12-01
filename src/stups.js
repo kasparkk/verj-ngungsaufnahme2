@@ -23,12 +23,15 @@
    einfach - der Motor kommt in 15 ms gar nicht erst in Bewegung. Unter
    etwa 20 ms ist deshalb nichts zu spueren, auch wenn der Browser den
    Auftrag brav annimmt. */
-export const FESTGEHALTEN = 40;
-export const FERTIG = [40, 90, 40];
+/* Zweite Runde (Dez. 2026): auf dem CMF Phone war auch mit 25/40 ms bei
+   eingeschalteter Beruehrungs-Vibration nichts zu spueren. Guenstige
+   Unwuchtmotoren brauchen 50-70 ms, bis sie ueberhaupt anlaufen. */
+export const FESTGEHALTEN = 70;
+export const FERTIG = [70, 110, 70];
 /* Beim Zaehlen kuerzer als beim Messen: ein Ticken, kein Brummen. Bei
    siebzig Kiefern im Probekreis ist das der Unterschied zwischen
    Bestaetigung und Belaestigung. */
-export const GEZAEHLT = 25;
+export const GEZAEHLT = 50;
 
 /* Kennt das Geraet ueberhaupt eine Vibration?
 

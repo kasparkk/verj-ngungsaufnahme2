@@ -67,10 +67,10 @@ export const ANLEITUNG = {
       {
         titel: "Counting",
         punkte: [
-          "A new sheet first asks what you are counting: tree species or anything else, such as shrubs. What you counted last time is offered to tap, anything else you enter there. It is also offered under “+ Type”. Each type then has two fields: browsed and unbrowsed. Tapping anywhere on a field adds one plant, gloves work too.",
-          "“Record browsing” above the species: every new sheet starts with it off, tick it to include browsing. When off, each type has one counter. You can only switch it while the sheet has no counts yet.",
+          "A new sheet first asks what you are counting: tree species or anything else, such as shrubs. What you counted last time is offered to tap, anything else you enter there. It is also offered under “+ Species”. Each type then has two fields: browsed and unbrowsed. Tapping anywhere on a field adds one plant, gloves work too.",
+          "“Record browsing” above the species: every new sheet starts with it off, tick it to include browsing. When off, each species has one counter. You can only switch it while the sheet has no counts yet.",
           "At the bottom of the field: “+5” adds five at once, “−” removes one, “✎” opens a box to type the number.",
-          "Missing something: tap “+ Type” at the bottom and enter it. You can only remove it once it is 0 everywhere.",
+          "Missing something: tap “+ Species” at the bottom and enter it. You can only remove it once it is 0 everywhere.",
           "The short tick when counting can be switched off under ⚙.",
         ],
       },
