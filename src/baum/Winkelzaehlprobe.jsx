@@ -180,9 +180,10 @@ export default function Winkelzaehlprobe({
   const [faktorOffen, setFaktorOffen] = useState(false);
   const [grenzOffen, setGrenzOffen] = useState(false);
   const [messenOffen, setMessenOffen] = useState({});
-  /* Die erste Baumart zeigt Hoehen und BHD von Anfang an, damit man sieht,
-     wo sie hingehoeren. Alle weiteren starten eingeklappt. */
-  const istMessenOffen = (id) => messenOffen[id] ?? id === wzp.arten[0]?.id;
+  /* Hoehen und BHD starten bei allen Baumarten eingeklappt; die Zeile
+     darunter sagt, wozu man sie aufmacht (frueher war die erste Art offen,
+     das wirkte gleich beim Start ueberladen). */
+  const istMessenOffen = (id) => messenOffen[id] ?? false;
   const t = useT();
   const [neueHoehe, setNeueHoehe] = useState({});
   const [neuerDm, setNeuerDm] = useState({});
@@ -459,7 +460,7 @@ export default function Winkelzaehlprobe({
                   cursor: "pointer",
                 }}
               >
-                <span>
+                <span style={{ textAlign: "left" }}>
                   {t("Höhen {h} · BHD {d}", {
                     h: a.hoehen.length,
                     d: (a.durchmesser ?? []).length,
@@ -470,6 +471,9 @@ export default function Winkelzaehlprobe({
                       {t("Mittel {h} m", { h: nk(z.mittelHoehe, 1) })}
                     </span>
                   )}
+                  <span style={{ display: "block", fontSize: 11, color: farben.muted, marginTop: 3, lineHeight: 1.4 }}>
+                    {t("Nötig für Vorrat und Ertragstafel – ein paar Bäume je Art reichen.")}
+                  </span>
                 </span>
                 <span style={{ color: farben.muted }}>{istMessenOffen(a.id) ? "▴" : "▾"}</span>
               </button>

@@ -1187,6 +1187,8 @@ export const WOERTER = {
     "📶 Bluetooth",
   "Wozu: damit man den Punkt nächstes Mal wiederfindet. Abstand geht auch per Vertex.":
     "Why: so the point can be found again next time. Distance can come from the Vertex.",
+  "Nötig für Vorrat und Ertragstafel – ein paar Bäume je Art reichen.":
+    "Needed for volume and the yield table – a few trees per species are enough.",
   "Probe":
     "Test it",
   "Bluetooth-Gerät testen (Vertex, GNSS) …":
