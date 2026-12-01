@@ -1113,6 +1113,22 @@ export const WOERTER = {
     "Buzz when counting",
   "Kurzes Ticken, wenn eine Pflanze gezählt ist.":
     "A short tick when a plant has been counted.",
+  "📶 Position vom Messstab per Bluetooth":
+    "📶 Position from the GNSS pole via Bluetooth",
+  "📶 Abstand vom Vertex übernehmen":
+    "📶 Take distance from the Vertex",
+  "📶 Verbinde …":
+    "📶 Connecting …",
+  "📶 Jetzt am Vertex messen … (Tippen = abbrechen)":
+    "📶 Measure on the Vertex now … (tap = cancel)",
+  "📶 Warte auf Position … (Tippen = abbrechen)":
+    "📶 Waiting for position … (tap = cancel)",
+  "Kein Bluetooth in diesem Browser (Chrome auf Android nötig)":
+    "No Bluetooth in this browser (Chrome on Android needed)",
+  "Gerät sendet auf unbekanntem Kanal – ⚙ Bluetooth-Test nutzen":
+    "Device uses an unknown channel – use ⚙ Bluetooth test",
+  "Verbindung fehlgeschlagen":
+    "Connection failed",
   "Probe":
     "Test it",
   "Bluetooth-Gerät testen (Vertex, GNSS) …":

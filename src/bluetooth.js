@@ -11,6 +11,8 @@
    Taucht im Bericht kein Datendienst auf, nutzt das Geraet einen eigenen -
    dann hilft die kostenlose App "nRF Connect", seine Kennung abzulesen. */
 
+import { neuerLeser } from "./geraet.js";
+
 export const DIENSTE = [
   "device_information",
   "battery_service",
@@ -80,9 +82,12 @@ export async function starteTest(log) {
         try {
           await m.startNotifications();
           horcht++;
+          const lies = neuerLeser();
+          const dek = new TextDecoder();
           m.addEventListener("characteristicvaluechanged", (e) => {
             const v = e.target.value;
             log(`${zeit()} ← ${m.uuid.slice(0, 8)}: "${text(v)}"  (${hex(v)})`);
+            for (const w of lies(dek.decode(v))) log(`   ✓ erkannt: ${JSON.stringify(w)}`);
           });
         } catch {
           log("    Abonnieren fehlgeschlagen");

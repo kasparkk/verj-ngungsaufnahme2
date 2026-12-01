@@ -13,6 +13,7 @@ import {
 } from "../src/baum/hoehe.js";
 import { grenzRadius, zaehltMit, grundflaeche, volumen, formzahlFuer, wzpAuswerten } from "../src/baum/berechnung.js";
 import { mittle } from "../src/monitoring/mitteln.js";
+import { lesePhgf, leseGga, leseEinzelzahl, neuerLeser } from "../src/geraet.js";
 import { stups, stupsMoeglich, FESTGEHALTEN, FERTIG, GEZAEHLT } from "../src/stups.js";
 
 let ok = 0;
@@ -260,6 +261,30 @@ titel("POSITION MITTELN (Monitoring)");
   pruefe("Anzahl", m.anzahl, 2);
   pruefe("ohne Fix: nichts", mittle([]), null);
   pruefe("kaputter Fix wird übergangen", mittle([{ breite: NaN, laenge: 1, genauigkeit: 2 }, { breite: 1, laenge: 2, genauigkeit: 0 }]), null);
+}
+
+titel("BLUETOOTH-GERÄTE lesen (Vertex, GNSS)");
+{
+  // Beispiel aus dem Haglöf-Handbuch (Vertex Laser Geo)
+  const h = lesePhgf("$PHGF,HVV,10.2,M,2.3,D,38.4,D,10.4,M,21.6,M,*3F");
+  pruefe("PHGF HVV: Horizontaldistanz", h.m, 10.2);
+  pruefe("PHGF HVV: Azimut 2,3° in gon", r(h.gon, 3), 2.556);
+  pruefe("PHGF in Fuß wird Meter", r(lesePhgf("$PHGF,HVV,10,F,,,,,,,,*00").m, 3), 3.048);
+  pruefe("PHGF TREE ist keine Distanz", lesePhgf("$PHGF,TREE,M,1,270,200,,*4A"), null);
+  const g = leseGga("$GPGGA,092750.000,5321.6802,N,00630.3372,W,4,8,1.03,61.7,M,55.2,M,,*76");
+  pruefe("GGA Breite", r(g.breite, 5), 53.36134);
+  pruefe("GGA Länge West negativ", r(g.laenge, 5), -6.50562);
+  pruefe("GGA RTK fix → 3 cm", g.genauigkeit, 0.03);
+  pruefe("GGA ohne Fix → nichts", leseGga("$GNGGA,092750,,,,,0,0,,,M,,M,,*00"), null);
+  pruefe("Einzelzahl 12,4 m", leseEinzelzahl("12,4 m").m, 12.4);
+  pruefe("ganze Zahl allein ist keine Distanz", leseEinzelzahl("0000"), null);
+  const lies = neuerLeser();
+  const erg = [...lies("0000\r\n0000\r\n00"), ...lies("00\r\n1234\r\n105\r\n")];
+  pruefe("Fünf-Zeilen-Block (Geo2 BLE): 1234 cm", erg.length === 1 && erg[0].m, 12.34);
+  const lies2 = neuerLeser();
+  const zerteilt = [...lies2("$PHGF,HVV,7.5,M,"), ...lies2("90.0,D,1.0,D,7.5,M,1.2,M,*11\r\n")];
+  pruefe("über zwei Pakete verteilt", zerteilt[0]?.m, 7.5);
+  pruefe("Azimut 90° = 100 gon", zerteilt[0]?.gon, 100);
 }
 
 console.log(`\nERGEBNIS: ${ok} in Ordnung, ${schlecht} Fehler`);

@@ -12,6 +12,7 @@ import { nachUtm33, ausUtm33, entfernung, peilung, himmelsrichtung } from "baust
 import { Abschnitt, Feld, TextFeld, AuswahlFeld, KnopfWahl, JaNein, beschriftung } from "./Felder.jsx";
 import { useT, artName, t, zahlOrt } from "../sprache.js";
 import KoordinatenKopieren from "../komponenten/KoordinatenKopieren.jsx";
+import GeraetKnopf from "../komponenten/GeraetKnopf.jsx";
 import { nk as nkBaustein } from "bausteine/zahlen";
 import { starteMittelung, MITTEL_ZEIT_MS } from "./mitteln.js";
 
@@ -321,6 +322,25 @@ export default function Kopf({ punkt, aendere, setHinweis }) {
             </button>
           )}
 
+          {/* Messstab per Bluetooth: liefert der Stab NMEA (GGA), wird die
+              Position direkt uebernommen - ohne Abtippen. */}
+          <GeraetKnopf
+            art="position"
+            text={t("📶 Position vom Messstab per Bluetooth")}
+            onWert={({ breite, laenge, genauigkeit }) =>
+              aendere((p) => ({
+                ...p,
+                lat: breite,
+                lon: laenge,
+                genauigkeit,
+                messungen: 1,
+                quelle: "stab",
+                verlegt:
+                  giltAlsVerlegt(p.sollLat, p.sollLon, breite, laenge, p.radius, genauigkeit) ?? p.verlegt,
+              }))
+            }
+          />
+
           {abweichung && (
             <div style={{ fontSize: 11, color: punkt.verlegt ? farben.verb : farben.muted, marginTop: 6 }}>
               {nk(abweichung.m, 1)} m {himmelsrichtung(abweichung.grad)} vom Sollpunkt
@@ -390,6 +410,15 @@ export default function Kopf({ punkt, aendere, setHinweis }) {
             </Feld>
           </div>
         </div>
+        <GeraetKnopf
+          art="distanz"
+          text={t("📶 Abstand vom Vertex übernehmen")}
+          onWert={({ m, gon }) => {
+            const komma = (x, n) => String(Math.round(x * 10 ** n) / 10 ** n).replace(".", ",");
+            setzeReferenz("abstand")(komma(m, 1));
+            if (gon != null) setzeReferenz("winkel")(komma(gon, 0));
+          }}
+        />
       </Abschnitt>
 
       <Abschnitt
