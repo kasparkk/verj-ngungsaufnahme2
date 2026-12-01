@@ -979,11 +979,14 @@ export default function Verjuengung() {
                 datum: zeigeDatum(heuteIst),
               })}
             </div>
-            {gezaehltHeute > 0 && (
-              <div style={{ opacity: 0.85 }}>
-                {t("{n} Pflanzen stehen schon auf diesem Blatt.", { n: gezaehltHeute })}
-              </div>
-            )}
+            {/* Die Zeile steht immer da, nur ihr Text wechselt: Erschiene sie
+                erst mit der ersten gezaehlten Pflanze, rutschten alle
+                Zaehlknoepfe darunter nach unten. */}
+            <div style={{ opacity: 0.85 }}>
+              {gezaehltHeute > 0
+                ? t("{n} Pflanzen stehen schon auf diesem Blatt.", { n: gezaehltHeute })
+                : t("Noch nichts gezählt")}
+            </div>
             <div style={{ opacity: 0.85, marginTop: 4 }}>
               {t("Wenn du für heute zählst, tippe auf „Auf heute umstellen“.")}
             </div>
