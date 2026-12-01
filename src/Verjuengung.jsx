@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from "react";
-import { farben, BAUMART_VORSCHLAEGE, START_BAUMARTEN, leererKreis } from "./konfiguration.js";
+import { farben, leererKreis, START_BAUMARTEN, BAUMART_VORSCHLAEGE } from "./konfiguration.js";
+import TippVorschlaege from "./komponenten/TippVorschlaege.jsx";
 import ArtenWahl, { gemerkteArten, merkeArten } from "./komponenten/ArtenWahl.jsx";
 import {
   ladeAlles,
@@ -9,8 +10,6 @@ import {
   leeresBlatt,
   blattSchluessel,
   VERJ_ARTEN_SCHLUESSEL,
-  mitVerbissGemerkt,
-  merkeMitVerbiss,
 } from "./speicher.js";
 import { normDatum, zeigeDatum, wochentag } from "./datum.js";
 import { baueTabelle, baueZeilen } from "./tabelle.js";
@@ -40,7 +39,7 @@ export default function Verjuengung() {
   const [datum, setDatum] = useState(heute());
   const [abteilung, setAbteilung] = useState("");
   const [arten, setArten] = useState(startBaumarten);
-  const [mitVerbiss, setMitVerbiss] = useState(true);
+  const [mitVerbiss, setMitVerbiss] = useState(false);
   const [kreise, setKreise] = useState([leererKreis(1)]);
   const [aktiv, setAktiv] = useState(0);
 
@@ -195,7 +194,8 @@ export default function Verjuengung() {
       setGesendet(ziel.gesendet ?? []);
       setMitVerbiss(ziel.mitVerbiss !== false);
     } else {
-      setMitVerbiss(mitVerbissGemerkt());
+      // Jedes neue Blatt startet ohne Verbiss - wer ihn braucht, hakt ihn an.
+      setMitVerbiss(false);
       setKreise([leererKreis(1)]);
       setAktiv(0);
       setGesendet([]);
@@ -1259,7 +1259,6 @@ export default function Verjuengung() {
       <button
         onClick={() => {
           if (gezaehltHeute > 0) return;
-          merkeMitVerbiss(!mitVerbiss);
           setMitVerbiss(!mitVerbiss);
         }}
         role="switch"
@@ -1304,17 +1303,19 @@ export default function Verjuengung() {
             {gezaehltHeute > 0
               ? t("Gesperrt – auf diesem Blatt ist schon gezählt")
               : mitVerbiss
-                ? t("Je Baumart verbissen und unverbissen")
-                : t("Ein Zählfeld je Baumart")}
+                ? t("Je Art verbissen und unverbissen")
+                : t("Ein Zählfeld je Art")}
           </div>
         </div>
       </button>
 
       {arten.length === 0 ? (
         <ArtenWahl
-          vorschlaege={[...START_BAUMARTEN, ...BAUMART_VORSCHLAEGE]}
+          vorschlaege={[]}
+          tippNamen={[...START_BAUMARTEN, ...BAUMART_VORSCHLAEGE]}
           gemerkt={gemerkteArten(VERJ_ARTEN_SCHLUESSEL)}
           anzeigeName={artName}
+          allgemein
           onFertig={(namen) => {
             merkeArten(VERJ_ARTEN_SCHLUESSEL, namen);
             const jetzt = Date.now();
@@ -1411,7 +1412,7 @@ export default function Verjuengung() {
           value={neueArt}
           onChange={(e) => setNeueArt(e.target.value)}
           onKeyDown={(e) => e.key === "Enter" && artHinzufuegen()}
-          placeholder={t("Baumart ergänzen")}
+          placeholder={t("Art ergänzen")}
         />
         <button
           onClick={() => artHinzufuegen()}
@@ -1427,46 +1428,17 @@ export default function Verjuengung() {
           {t("Hinzufügen")}
         </button>
       </div>
-
-      {(() => {
-        const offen = BAUMART_VORSCHLAEGE.filter(
-          (name) => !arten.some((art) => art.name.toLowerCase() === name.toLowerCase())
-        );
-        if (!offen.length) return null;
-        return (
-          <div style={{ marginTop: 10 }}>
-            <div
-              style={{ fontSize: 10, color: farben.muted, letterSpacing: 0.6, marginBottom: 6 }}
-            >
-              {t("VORSCHLÄGE")}
-            </div>
-            <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
-              {offen.map((name) => (
-                <button
-                  key={name}
-                  onClick={() => artHinzufuegen(name)}
-                  style={{
-                    background: "transparent",
-                    border: `1px solid ${farben.line}`,
-                    color: farben.muted,
-                    borderRadius: 999,
-                    padding: "9px 12px",
-                    fontSize: 13,
-                    cursor: "pointer",
-                    WebkitTapHighlightColor: "transparent",
-                  }}
-                >
-                  + {artName(name)}
-                </button>
-              ))}
-            </div>
-          </div>
-        );
-      })()}
+      <TippVorschlaege
+        text={neueArt}
+        namen={[...gemerkteArten(VERJ_ARTEN_SCHLUESSEL), ...START_BAUMARTEN, ...BAUMART_VORSCHLAEGE]}
+        ausschliessen={arten.map((art) => art.name)}
+        anzeigeName={artName}
+        onWahl={(name) => artHinzufuegen(name)}
+      />
 
           <button
             onClick={() => setArtenOffen(false)}
-            style={{ ...leisteKnopf, width: "100%", marginTop: 12, padding: "11px 0", fontSize: 13, color: farben.muted }}
+            style={{ ...leisteKnopf, width: "100%", marginTop: 4, padding: "11px 0", fontSize: 13, color: farben.muted }}
           >
             {t("Schließen")}
           </button>
@@ -1486,7 +1458,7 @@ export default function Verjuengung() {
             cursor: "pointer",
           }}
         >
-          {t("+ Baumart")}
+          {t("+ Art")}
         </button>
       )}
         </>

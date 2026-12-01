@@ -21,10 +21,10 @@ export const ANLEITUNG = {
       {
         titel: "Zählen",
         punkte: [
-          "Ein neues Blatt fragt zuerst, welche Baumarten du zählst. Die vom letzten Mal sind vorgewählt, eigene lassen sich dort eintragen. Jede Baumart hat dann zwei Felder: verbissen und unverbissen. Irgendwo auf das Feld tippen zählt eine Pflanze dazu, auch mit Handschuh.",
-          "„Verbiss mit erfassen“ über den Baumarten: Ist es aus, gibt es ein Zählfeld je Baumart. Umschalten geht nur, solange auf dem Blatt noch nichts gezählt ist.",
+          "Ein neues Blatt fragt zuerst, was du zählst: Baumarten oder auch anderes, etwa Sträucher. Angeboten wird, was du zuletzt gezählt hast (vorgewählt), alles andere trägst du dort ein. Jede Art hat dann zwei Felder: verbissen und unverbissen. Irgendwo auf das Feld tippen zählt eine Pflanze dazu, auch mit Handschuh.",
+          "„Verbiss mit erfassen“ über den Baumarten: Jedes neue Blatt startet ohne, zum Mitzählen anhaken. Ist es aus, gibt es ein Zählfeld je Art. Umschalten geht nur, solange auf dem Blatt noch nichts gezählt ist.",
           "Unten im Feld: „+5“ zählt fünf auf einmal, „−“ zieht eine ab, „✎“ öffnet ein Zahlenfeld zum Eintippen.",
-          "Fehlt eine Baumart: unten „+ Baumart“ antippen, dann eintragen oder einen Vorschlag antippen. Entfernen geht erst, wenn sie überall auf 0 steht.",
+          "Fehlt etwas: unten „+ Art“ antippen und eintragen. Entfernen geht erst, wenn es überall auf 0 steht.",
           "Das kurze Ticken beim Zählen lässt sich unter ⚙ ausschalten.",
         ],
       },
@@ -67,10 +67,10 @@ export const ANLEITUNG = {
       {
         titel: "Counting",
         punkte: [
-          "A new sheet first asks which species you are counting. Last time's choice is preselected, and you can add your own there. Each species then has two fields: browsed and unbrowsed. Tapping anywhere on a field adds one plant, gloves work too.",
-          "“Record browsing” above the species: when off, each species has one counter. You can only switch it while the sheet has no counts yet.",
+          "A new sheet first asks what you are counting: tree species or anything else, such as shrubs. What you counted last time is offered (preselected), anything else you enter there. Each type then has two fields: browsed and unbrowsed. Tapping anywhere on a field adds one plant, gloves work too.",
+          "“Record browsing” above the species: every new sheet starts with it off, tick it to include browsing. When off, each type has one counter. You can only switch it while the sheet has no counts yet.",
           "At the bottom of the field: “+5” adds five at once, “−” removes one, “✎” opens a box to type the number.",
-          "Missing a species: tap “+ Species” at the bottom, then type it or tap a suggestion. You can only remove it once it is 0 everywhere.",
+          "Missing something: tap “+ Type” at the bottom and enter it. You can only remove it once it is 0 everywhere.",
           "The short tick when counting can be switched off under ⚙.",
         ],
       },

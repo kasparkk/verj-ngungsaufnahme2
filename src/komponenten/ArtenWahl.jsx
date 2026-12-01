@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { farben } from "../konfiguration.js";
 import { useT } from "../sprache.js";
+import TippVorschlaege from "./TippVorschlaege.jsx";
 
 /* Baumarten fuer ein neues Blatt waehlen.
 
@@ -33,7 +34,19 @@ export function merkeArten(schluessel, namen) {
   }
 }
 
-export default function ArtenWahl({ vorschlaege, gemerkt, anzeigeName, onEigene, onFertig }) {
+/* allgemein: nicht nur Baeume - in der Verjuengung zaehlt mancher auch
+   Straeucher oder anderes. Dann heisst es „Art“ statt „Baumart“, und es
+   gibt keine Vorschlagsliste: Angeboten wird nur, was diese Person zuletzt
+   gezaehlt hat, alles andere traegt sie selbst ein. */
+export default function ArtenWahl({
+  vorschlaege,
+  gemerkt,
+  anzeigeName,
+  onEigene,
+  onFertig,
+  allgemein,
+  tippNamen = [],
+}) {
   const t = useT();
   const [gewaehlt, setGewaehlt] = useState(() => [...gemerkt]);
   const [eigene, setEigene] = useState([]);
@@ -45,19 +58,20 @@ export default function ArtenWahl({ vorschlaege, gemerkt, anzeigeName, onEigene,
   const einmal = (namen) => namen.filter((n, i) => namen.findIndex((m) => gleich(m, n)) === i);
 
   // Die Reihenfolge haengt nur davon ab, ob „alle“ offen ist - nicht von der Auswahl.
-  const vorne = einmal([...gemerkt, ...einmal(vorschlaege).slice(0, ZUERST_SICHTBAR)]);
-  const sichtbar = einmal([...(alleOffen ? [...vorne, ...vorschlaege] : vorne), ...eigene]);
-  const versteckt = einmal(vorschlaege).filter((n) => !vorne.some((m) => gleich(m, n))).length;
+  const liste = allgemein ? [] : vorschlaege;
+  const vorne = einmal([...gemerkt, ...einmal(liste).slice(0, ZUERST_SICHTBAR)]);
+  const sichtbar = einmal([...(alleOffen ? [...vorne, ...liste] : vorne), ...eigene]);
+  const versteckt = einmal(liste).filter((n) => !vorne.some((m) => gleich(m, n))).length;
 
   const umschalten = (name) =>
     setGewaehlt((alt) =>
       alt.some((n) => gleich(n, name)) ? alt.filter((n) => !gleich(n, name)) : [...alt, name],
     );
 
-  const eigeneDazu = () => {
-    const name = entwurf.trim();
+  const eigeneDazu = (gewaehlterName) => {
+    const name = (gewaehlterName ?? entwurf).trim();
     if (!name) return;
-    const vorhanden = sichtbar.find((n) => gleich(n, name)) ?? vorschlaege.find((n) => gleich(n, name));
+    const vorhanden = sichtbar.find((n) => gleich(n, name)) ?? liste.find((n) => gleich(n, name));
     if (vorhanden) {
       if (!gewaehlt.some((n) => gleich(n, vorhanden))) setGewaehlt((alt) => [...alt, vorhanden]);
       if (!sichtbar.some((n) => gleich(n, vorhanden))) setEigene((alt) => [...alt, vorhanden]);
@@ -115,11 +129,13 @@ export default function ArtenWahl({ vorschlaege, gemerkt, anzeigeName, onEigene,
         marginBottom: 14,
       }}
     >
-      <div style={{ fontSize: 15, fontWeight: 700 }}>{t("Welche Baumarten zählst du?")}</div>
+      <div style={{ fontSize: 15, fontWeight: 700 }}>{allgemein ? t("Was zählst du?") : t("Welche Baumarten zählst du?")}</div>
       <div style={{ fontSize: 12, color: farben.muted, margin: "2px 0 10px" }}>
         {gemerkt.length
           ? t("Vorgewählt: deine Auswahl vom letzten Mal")
-          : t("Antippen zum Auswählen, eigene unten eintragen")}
+          : allgemein
+            ? t("Unten eintragen, was du zählst")
+            : t("Antippen zum Auswählen, eigene unten eintragen")}
       </div>
 
       <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
@@ -147,8 +163,8 @@ export default function ArtenWahl({ vorschlaege, gemerkt, anzeigeName, onEigene,
           value={entwurf}
           onChange={(e) => setEntwurf(e.target.value)}
           onKeyDown={(e) => e.key === "Enter" && eigeneDazu()}
-          placeholder={t("eigene Baumart")}
-          aria-label={t("eigene Baumart")}
+          placeholder={allgemein ? t("eigene Art, z. B. Brombeere") : t("eigene Baumart")}
+          aria-label={allgemein ? t("eigene Art, z. B. Brombeere") : t("eigene Baumart")}
           enterKeyHint="done"
           style={{
             flex: 1,
@@ -163,7 +179,7 @@ export default function ArtenWahl({ vorschlaege, gemerkt, anzeigeName, onEigene,
           }}
         />
         <button
-          onClick={eigeneDazu}
+          onClick={() => eigeneDazu()}
           style={{
             background: farben.surfaceHi,
             border: `1px solid ${farben.line}`,
@@ -177,6 +193,13 @@ export default function ArtenWahl({ vorschlaege, gemerkt, anzeigeName, onEigene,
           {t("Hinzufügen")}
         </button>
       </div>
+      <TippVorschlaege
+        text={entwurf}
+        namen={tippNamen}
+        ausschliessen={gewaehlt}
+        anzeigeName={anzeigeName}
+        onWahl={(name) => eigeneDazu(name)}
+      />
       {/* Platz fuer den Fehlertext ist immer da, damit nichts springt. */}
       <div style={{ fontSize: 11, color: farben.verb, minHeight: 16, marginTop: 4 }}>{fehler}</div>
 
@@ -196,11 +219,19 @@ export default function ArtenWahl({ vorschlaege, gemerkt, anzeigeName, onEigene,
           cursor: gewaehlt.length ? "pointer" : "default",
         }}
       >
-        {gewaehlt.length === 1
-          ? t("1 Baumart zählen")
-          : gewaehlt.length
-            ? t("{n} Baumarten zählen", { n: gewaehlt.length })
-            : t("Erst Baumarten antippen")}
+        {allgemein
+          ? gewaehlt.length === 1
+            ? t("1 Art zählen")
+            : gewaehlt.length
+              ? t("{n} Arten zählen", { n: gewaehlt.length })
+              : sichtbar.length
+                ? t("Erst Arten antippen")
+                : t("Erst oben etwas eintragen")
+          : gewaehlt.length === 1
+            ? t("1 Baumart zählen")
+            : gewaehlt.length
+              ? t("{n} Baumarten zählen", { n: gewaehlt.length })
+              : t("Erst Baumarten antippen")}
       </button>
     </div>
   );
