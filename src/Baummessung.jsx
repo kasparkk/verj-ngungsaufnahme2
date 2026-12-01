@@ -601,9 +601,6 @@ export default function Baummessung() {
         />
       )}
 
-      {hinweis && (
-        <div style={{ marginTop: 14, fontSize: 13, color: farben.muted, textAlign: "center" }}>{hinweis}</div>
-      )}
 
       {/* „Mehr“ liegt ueber der Seite, damit Oeffnen nichts verschiebt. */}
       {mehrOffen && (
@@ -642,6 +639,42 @@ export default function Baummessung() {
                 style={{ background: "none", border: "none", color: farben.muted, fontSize: 22, padding: "8px 12px", marginRight: -12, cursor: "pointer" }}
               >
                 ×
+              </button>
+            </div>
+            <div style={{ fontSize: 10, color: farben.muted, letterSpacing: 0.6, margin: "4px 0 6px" }}>
+              {t("SPEICHERN")}
+            </div>
+            <div style={{ display: "flex", gap: 10, marginBottom: 14 }}>
+          <button
+                onClick={excelDatei}
+                style={{
+                  flex: 1,
+                  background: "none",
+                  border: `1px solid ${farben.line}`,
+                  color: farben.text,
+                  borderRadius: 12,
+                  padding: "12px 0",
+                  fontSize: 14,
+                  cursor: "pointer",
+                }}
+              >
+                {t("Excel")}
+              </button>
+              <button
+                onClick={geodaten}
+                style={{
+                  flex: 1,
+                  background: "none",
+                  border: `1px solid ${farben.line}`,
+                  color: farben.text,
+                  borderRadius: 12,
+                  padding: "12px 0",
+                  fontSize: 14,
+                  cursor: "pointer",
+                }}
+              >
+                {t("Geodaten")}
+                <div style={{ fontSize: 10, opacity: 0.6, marginTop: 1 }}>GeoJSON</div>
               </button>
             </div>
             {stand.modus === "wzp" && (
@@ -720,38 +753,24 @@ export default function Baummessung() {
           margin: "0 auto",
         }}
       >
-        <div style={{ display: "flex", gap: 10 }}>
-          <button
-            onClick={excelDatei}
+        <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+          {/* Links nur eine Statuszeile: Rueckmeldungen wie „gespeichert“
+              oder „kopiert“. Zwei Zeilen fest reserviert, damit die Leiste
+              beim Wechsel gleich hoch bleibt. Speichern steht unter „Mehr“. */}
+          <div
             style={{
               flex: 1,
-              background: "none",
-              border: `1px solid ${farben.line}`,
-              color: farben.text,
-              borderRadius: 12,
-              padding: "12px 0",
-              fontSize: 14,
-              cursor: "pointer",
+              minWidth: 0,
+              minHeight: 30,
+              display: "flex",
+              alignItems: "center",
+              fontSize: 11,
+              lineHeight: 1.35,
+              color: farben.muted,
             }}
           >
-            {t("Excel")}
-          </button>
-          <button
-            onClick={geodaten}
-            style={{
-              flex: 1,
-              background: "none",
-              border: `1px solid ${farben.line}`,
-              color: farben.text,
-              borderRadius: 12,
-              padding: "12px 0",
-              fontSize: 14,
-              cursor: "pointer",
-            }}
-          >
-            {t("Geodaten")}
-            <div style={{ fontSize: 10, opacity: 0.6, marginTop: 1 }}>GeoJSON</div>
-          </button>
+            {hinweis || t("Alles auf diesem Handy gespeichert")}
+          </div>
           <button
             onClick={() => setMehrOffen(true)}
             style={{

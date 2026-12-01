@@ -26,9 +26,19 @@ export function gemerkteArten(schluessel) {
   }
 }
 
-export function merkeArten(schluessel, namen) {
+/* dazu: true haengt Neues hinten an die bisherige Liste an, statt sie zu
+   ersetzen - wenn nicht vorgewaehlt wird, waehlt man oft nur einen Teil,
+   und der Rest soll trotzdem angeboten bleiben. Bekanntes behaelt seinen
+   Platz, damit die Knoepfe nicht umsortiert werden, waehrend man tippt.
+   Wird die Liste zu lang, fallen die aeltesten vorne weg. */
+const HOECHSTENS_GEMERKT = 24;
+export function merkeArten(schluessel, namen, dazu = false) {
+  const liste = dazu ? [...gemerkteArten(schluessel), ...namen] : namen;
+  const einmal = liste.filter(
+    (n, i) => liste.findIndex((m) => m.toLowerCase() === n.toLowerCase()) === i,
+  );
   try {
-    localStorage.setItem(schluessel, JSON.stringify(namen));
+    localStorage.setItem(schluessel, JSON.stringify(einmal.slice(-HOECHSTENS_GEMERKT)));
   } catch {
     // Nicht merken zu koennen kostet nur einen Tipp beim naechsten Blatt.
   }
@@ -46,9 +56,11 @@ export default function ArtenWahl({
   onFertig,
   allgemein,
   tippNamen = [],
+  // false: zuletzt Gezaehltes wird angeboten, aber nicht angehakt.
+  vorwaehlen = true,
 }) {
   const t = useT();
-  const [gewaehlt, setGewaehlt] = useState(() => [...gemerkt]);
+  const [gewaehlt, setGewaehlt] = useState(() => (vorwaehlen ? [...gemerkt] : []));
   const [eigene, setEigene] = useState([]);
   const [alleOffen, setAlleOffen] = useState(false);
   const [entwurf, setEntwurf] = useState("");
@@ -132,7 +144,9 @@ export default function ArtenWahl({
       <div style={{ fontSize: 15, fontWeight: 700 }}>{allgemein ? t("Was zählst du?") : t("Welche Baumarten zählst du?")}</div>
       <div style={{ fontSize: 12, color: farben.muted, margin: "2px 0 10px" }}>
         {gemerkt.length
-          ? t("Vorgewählt: deine Auswahl vom letzten Mal")
+          ? vorwaehlen
+            ? t("Vorgewählt: deine Auswahl vom letzten Mal")
+            : t("Zuletzt gezählt – antippen, oder unten Neues eintragen")
           : allgemein
             ? t("Unten eintragen, was du zählst")
             : t("Antippen zum Auswählen, eigene unten eintragen")}
@@ -158,13 +172,22 @@ export default function ArtenWahl({
         )}
       </div>
 
-      <div style={{ display: "flex", gap: 8, marginTop: 12 }}>
+      {/* Das Beispiel steht ueber dem Feld, nicht als Platzhalter darin: Ein
+          Platzhalter sieht aus wie ein schon eingetragener Wert (siehe
+          pruefungen/felder.mjs). Zwei Beispiele, damit klar ist, dass nicht
+          nur Baeume gemeint sind. */}
+      {allgemein && (
+        <div style={{ fontSize: 11, color: farben.muted, marginTop: 12 }}>
+          {t("Alles zählbar, z. B. Eiche oder Brombeere")}
+        </div>
+      )}
+      <div style={{ display: "flex", gap: 8, marginTop: allgemein ? 2 : 12 }}>
         <input
           value={entwurf}
           onChange={(e) => setEntwurf(e.target.value)}
           onKeyDown={(e) => e.key === "Enter" && eigeneDazu()}
-          placeholder={allgemein ? t("eigene Art, z. B. Brombeere") : t("eigene Baumart")}
-          aria-label={allgemein ? t("eigene Art, z. B. Brombeere") : t("eigene Baumart")}
+          placeholder={allgemein ? t("Art eintragen") : t("eigene Baumart")}
+          aria-label={allgemein ? t("Art eintragen") : t("eigene Baumart")}
           enterKeyHint="done"
           style={{
             flex: 1,

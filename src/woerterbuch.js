@@ -410,6 +410,16 @@ export const WOERTER = {
     "Copy the values, then enter them in the calculator",
   "Rechner ›":
     "Calculator ›",
+  "Alles auf diesem Handy gespeichert":
+    "Everything is saved on this phone",
+  "Zuletzt gezählt – antippen, oder unten Neues eintragen":
+    "Counted last time – tap, or enter something new below",
+  "Art eintragen":
+    "Enter a type",
+  "Alles zählbar, z. B. Eiche oder Brombeere":
+    "Anything countable, e.g. oak or bramble",
+  "ZULETZT GEZÄHLT":
+    "COUNTED LAST TIME",
   "Anleitung":
     "Manual",
   "Holt ...":

@@ -21,7 +21,7 @@ export const ANLEITUNG = {
       {
         titel: "Zählen",
         punkte: [
-          "Ein neues Blatt fragt zuerst, was du zählst: Baumarten oder auch anderes, etwa Sträucher. Angeboten wird, was du zuletzt gezählt hast (vorgewählt), alles andere trägst du dort ein. Jede Art hat dann zwei Felder: verbissen und unverbissen. Irgendwo auf das Feld tippen zählt eine Pflanze dazu, auch mit Handschuh.",
+          "Ein neues Blatt fragt zuerst, was du zählst: Baumarten oder auch anderes, etwa Sträucher. Angeboten wird zum Antippen, was du zuletzt gezählt hast, alles andere trägst du dort ein. Auch unter „+ Art“ steht das zuletzt Gezählte bereit. Jede Art hat dann zwei Felder: verbissen und unverbissen. Irgendwo auf das Feld tippen zählt eine Pflanze dazu, auch mit Handschuh.",
           "„Verbiss mit erfassen“ über den Baumarten: Jedes neue Blatt startet ohne, zum Mitzählen anhaken. Ist es aus, gibt es ein Zählfeld je Art. Umschalten geht nur, solange auf dem Blatt noch nichts gezählt ist.",
           "Unten im Feld: „+5“ zählt fünf auf einmal, „−“ zieht eine ab, „✎“ öffnet ein Zahlenfeld zum Eintippen.",
           "Fehlt etwas: unten „+ Art“ antippen und eintragen. Entfernen geht erst, wenn es überall auf 0 steht.",
@@ -67,7 +67,7 @@ export const ANLEITUNG = {
       {
         titel: "Counting",
         punkte: [
-          "A new sheet first asks what you are counting: tree species or anything else, such as shrubs. What you counted last time is offered (preselected), anything else you enter there. Each type then has two fields: browsed and unbrowsed. Tapping anywhere on a field adds one plant, gloves work too.",
+          "A new sheet first asks what you are counting: tree species or anything else, such as shrubs. What you counted last time is offered to tap, anything else you enter there. It is also offered under “+ Type”. Each type then has two fields: browsed and unbrowsed. Tapping anywhere on a field adds one plant, gloves work too.",
           "“Record browsing” above the species: every new sheet starts with it off, tick it to include browsing. When off, each type has one counter. You can only switch it while the sheet has no counts yet.",
           "At the bottom of the field: “+5” adds five at once, “−” removes one, “✎” opens a box to type the number.",
           "Missing something: tap “+ Type” at the bottom and enter it. You can only remove it once it is 0 everywhere.",
@@ -143,7 +143,7 @@ export const ANLEITUNG = {
         titel: "Formzahlen und Export",
         punkte: [
           "Unter „Mehr“: „Formzahlen anpassen“ ändert die Formzahl je Baumart, bei Bedarf nach Höhe gestaffelt. Dort lässt sich auch der Standort kopieren.",
-          "Ganz unten: „Excel“ speichert die Aufnahme, „Geodaten“ den Standort mit den Ergebnissen.",
+          "Unter „Mehr“: „Excel“ speichert die Aufnahme, „Geodaten“ den Standort mit den Ergebnissen.",
         ],
       },
     ],
@@ -186,7 +186,7 @@ export const ANLEITUNG = {
         titel: "Form factors and export",
         punkte: [
           "Under “More”: “Adjust form factors” changes the form factor per species, staggered by height if needed. You can also copy the location there.",
-          "At the very bottom: “Excel” saves the survey, “Geodata” the location.",
+          "Under “More”: “Excel” saves the survey, “Geodata” the location with the results.",
         ],
       },
     ],
