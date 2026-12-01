@@ -1115,6 +1115,20 @@ export const WOERTER = {
     "A short tick when a plant has been counted.",
   "Probe":
     "Test it",
+  "Bluetooth-Gerät testen (Vertex, GNSS) …":
+    "Test a Bluetooth device (Vertex, GNSS) …",
+  "Gerät einschalten und Bluetooth am Gerät aktivieren, verbinden, dann am Gerät messen. Den Bericht anschließend teilen.":
+    "Switch the device on and enable its Bluetooth, connect, then take a measurement on the device. Share the report afterwards.",
+  "Dieser Browser kann kein Bluetooth. Nötig ist Chrome auf Android.":
+    "This browser has no Bluetooth. Chrome on Android is needed.",
+  "Verbinden":
+    "Connect",
+  "Trennen":
+    "Disconnect",
+  "Bericht teilen":
+    "Share report",
+  "Bericht kopiert.":
+    "Report copied.",
   "Dieses Gerät kennt keine Vibration.":
     "This device has no vibration.",
   "Gesendet. War nichts zu spüren, ist die Vibration beim Berühren in den Einstellungen des Handys aus – oder der Energiesparmodus an.":

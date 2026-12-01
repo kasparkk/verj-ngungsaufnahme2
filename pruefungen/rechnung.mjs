@@ -193,8 +193,8 @@ const gerufen = [];
 setzeNavigator({ vibrate: (m) => (gerufen.push(m), true) });
 pruefe("mit vibrate() wird gestupst", stups(FESTGEHALTEN), true);
 pruefe("und zwar genau einmal", gerufen.length, 1);
-pruefe("kurz beim Festhalten", FESTGEHALTEN, 40);
-pruefe("zweimal beim Fertigwerden", FERTIG.join(","), "40,90,40");
+pruefe("kurz beim Festhalten", FESTGEHALTEN, 70);
+pruefe("zweimal beim Fertigwerden", FERTIG.join(","), "70,110,70");
 /* Aus dem Feldtest: "da ist kein Stups". Sehr kurze Impulse schluckt die
    Mechanik vieler Geraete - der Motor kommt gar nicht erst in Bewegung. */
 pruefe("nichts unter 20 ms, das spuert man nicht",

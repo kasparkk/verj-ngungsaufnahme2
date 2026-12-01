@@ -12,6 +12,7 @@ import Verjuengung from "./Verjuengung.jsx";
 import Baummessung from "./Baummessung.jsx";
 import Monitoring from "./Monitoring.jsx";
 import Anleitung from "./komponenten/Anleitung.jsx";
+import BluetoothTest from "./komponenten/BluetoothTest.jsx";
 
 /* Rahmen um die beiden Seiten.
 
@@ -428,6 +429,7 @@ export default function App() {
               </div>
             )}
           </div>
+          <BluetoothTest />
         </div>
       )}
 
