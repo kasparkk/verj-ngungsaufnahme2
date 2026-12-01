@@ -389,19 +389,19 @@ export const WOERTER = {
   "eigene Art, z. B. Brombeere":
     "your own, e.g. bramble",
   "1 Art zählen":
-    "Count 1 type",
+    "Count 1 species",
   "{n} Arten zählen":
-    "Count {n} types",
+    "Count {n} species",
   "Erst Arten antippen":
-    "Tap types first",
+    "Tap species first",
   "Je Art verbissen und unverbissen":
-    "Browsed and unbrowsed per type",
+    "Browsed and unbrowsed per species",
   "Ein Zählfeld je Art":
-    "One counter per type",
+    "One counter per species",
   "Art ergänzen":
-    "Add a type",
+    "Add a species",
   "+ Art":
-    "+ Type",
+    "+ Species",
   "Unten eintragen, was du zählst":
     "Enter below what you are counting",
   "Erst oben etwas eintragen":
@@ -415,7 +415,7 @@ export const WOERTER = {
   "Zuletzt gezählt – antippen, oder unten Neues eintragen":
     "Counted last time – tap, or enter something new below",
   "Art eintragen":
-    "Enter a type",
+    "Enter a species",
   "Alles zählbar, z. B. Eiche oder Brombeere":
     "Anything countable, e.g. oak or bramble",
   "ZULETZT GEZÄHLT":
