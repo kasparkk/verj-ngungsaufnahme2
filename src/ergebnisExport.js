@@ -196,7 +196,7 @@ export function baueErgebnisDatei(auswertung, zeilen, kopf) {
 export const ergebnisDateiname = (kopf) => {
   const teil = (kopf?.abteilung || "").trim().replace(/[^\wäöüÄÖÜß -]/g, "") || "Aufnahme";
   const datum = (kopf?.datum || "").trim();
-  return `${t("Verjüngung")}_${teil}${datum ? "_" + datum : ""}.xlsx`;
+  return `${t("Zählung")}_${teil}${datum ? "_" + datum : ""}.xlsx`;
 };
 
 /* Die Probekreise als GeoJSON.

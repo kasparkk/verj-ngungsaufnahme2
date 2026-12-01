@@ -53,7 +53,7 @@ export default function ErgebnisAnsicht({
      Excel, der Karten-App, Mail oder der Wolke. Klappt das nicht, wird sie
      heruntergeladen. Beide Ausgaben gehen denselben Weg. */
   const weitergeben = async (blob, name, erfolg) => {
-    if ((await weitergebenDatei(blob, name, t("Verjüngungsaufnahme"))) !== "gespeichert") return;
+    if ((await weitergebenDatei(blob, name, t("Zählung"))) !== "gespeichert") return;
     setMeldung(erfolg ?? t("{name} gespeichert", { name }));
   };
 
