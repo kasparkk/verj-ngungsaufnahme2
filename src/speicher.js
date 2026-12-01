@@ -32,6 +32,24 @@ export const heute = () => {
 export const startBaumarten = () => [];
 export const VERJ_ARTEN_SCHLUESSEL = "verjuengung:arten";
 
+/* Mit oder ohne Verbiss - das Handy merkt sich die letzte Wahl fuer das
+   naechste neue Blatt. Ohne gemerkte Wahl: mit Verbiss, wie bisher. */
+const MIT_VERBISS_SCHLUESSEL = "verjuengung:mitVerbiss";
+export function mitVerbissGemerkt() {
+  try {
+    return localStorage.getItem(MIT_VERBISS_SCHLUESSEL) !== "false";
+  } catch {
+    return true;
+  }
+}
+export function merkeMitVerbiss(an) {
+  try {
+    localStorage.setItem(MIT_VERBISS_SCHLUESSEL, an ? "true" : "false");
+  } catch {
+    // Nicht merken zu koennen kostet nur einen Tipp beim naechsten Blatt.
+  }
+}
+
 /* Der Schluessel eines Blattes: Person, Tag, Gebiet. Person und Gebiet
    werden getrimmt, damit "4138 b1" und "4138 b1 " nicht zwei Blaetter
    ergeben. Der senkrechte Strich trennt; er kommt in einem Buchstaben nicht
@@ -46,6 +64,8 @@ export const leeresBlatt = (arten) => ({
   aktiv: 0,
   // Schon hochgeladene Kombinationen aus Kreis und Baumart - siehe Abgleich.
   gesendet: [],
+  // Mit Verbissansprache gezaehlt? Gilt fuer das ganze Blatt.
+  mitVerbiss: mitVerbissGemerkt(),
 });
 
 const blattAus = (roh, arten) => ({
@@ -53,6 +73,8 @@ const blattAus = (roh, arten) => ({
   kreise: roh?.kreise?.length ? roh.kreise : [leererKreis(1)],
   aktiv: typeof roh?.aktiv === "number" ? roh.aktiv : 0,
   gesendet: Array.isArray(roh?.gesendet) ? roh.gesendet : [],
+  // Aeltere Blaetter kennen das Feld nicht - sie wurden alle mit Verbiss gezaehlt.
+  mitVerbiss: roh?.mitVerbiss !== false,
 });
 
 export function ladeAlles() {
