@@ -170,6 +170,7 @@ export default function Winkelzaehlprobe({
   setHinweis,
 }) {
   const [artenOffen, setArtenOffen] = useState(false);
+  const [faktorOffen, setFaktorOffen] = useState(false);
   const [messenOffen, setMessenOffen] = useState({});
   const t = useT();
   const [neueHoehe, setNeueHoehe] = useState({});
@@ -270,14 +271,42 @@ export default function Winkelzaehlprobe({
   return (
     <>
     <div>
-      {/* Zaehlfaktor */}
-      <div style={{ marginBottom: 14 }}>
-        <div style={{ ...beschriftung, marginBottom: 6 }}>{t("ZÄHLFAKTOR m²/ha")}</div>
-        <div style={{ display: "flex", gap: 8 }}>
+      {/* Zaehlfaktor: einmal je Aufnahme gewaehlt, also eingeklappt. Die
+          Zeile nennt den geltenden Faktor; aufklappen nur per Tipp. */}
+      <div style={{ marginBottom: 10 }}>
+        <button
+          onClick={() => setFaktorOffen(!faktorOffen)}
+          aria-expanded={faktorOffen}
+          style={{
+            width: "100%",
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "center",
+            background: "transparent",
+            border: `1px solid ${farben.line}`,
+            color: farben.text,
+            borderRadius: 10,
+            padding: "12px 12px",
+            fontSize: 13,
+            marginBottom: faktorOffen ? 8 : 0,
+            cursor: "pointer",
+          }}
+        >
+          <span>
+            {t("Zählfaktor")} <b>{wzp.zaehlfaktor}</b>{" "}
+            <span style={{ color: farben.muted }}>m²/ha</span>
+          </span>
+          <span style={{ color: farben.muted }}>{faktorOffen ? "▴" : "▾"}</span>
+        </button>
+        {faktorOffen && (
+  <div style={{ display: "flex", gap: 8 }}>
           {ZAEHLFAKTOREN.map((k) => (
             <button
               key={k}
-              onClick={() => setWzp((alt) => ({ ...alt, zaehlfaktor: k }))}
+              onClick={() => {
+                setWzp((alt) => ({ ...alt, zaehlfaktor: k }));
+                setFaktorOffen(false);
+              }}
               /* Welcher Faktor gilt, sagt bisher nur die Farbe. Eine
                  Vorlesehilfe sieht keine Farbe - und eine Pruefung auch
                  nicht. */
@@ -299,6 +328,7 @@ export default function Winkelzaehlprobe({
             </button>
           ))}
         </div>
+        )}
       </div>
 
       {/* Ergebnis */}

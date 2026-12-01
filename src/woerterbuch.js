@@ -354,6 +354,8 @@ export const WOERTER = {
     "LOCATION",
   "Höhen {h} · BHD {d}":
     "Heights {h} · DBH {d}",
+  "Zählfaktor":
+    "Basal area factor",
   "Anleitung":
     "Manual",
   "Holt ...":
