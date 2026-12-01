@@ -1,0 +1,263 @@
+/* Die Anleitung, je Arbeitsbereich und Sprache.
+
+   Eigene Datei statt Woerterbuch: Das sind ganze Absaetze, keine
+   Oberflaechentexte - einzeln uebersetzt wuerde das Woerterbuch
+   unlesbar. Deshalb steht jede Sprache hier vollstaendig nebeneinander;
+   pruefungen/anleitung.mjs prueft, dass beide gleich aufgebaut sind.
+
+   Knopfnamen in „…“ muessen so heissen wie in der App. */
+
+export const ANLEITUNG = {
+  verjuengung: {
+    de: [
+      {
+        titel: "Vor dem Zählen",
+        punkte: [
+          "Oben deine Person wählen. Ohne Person wird nichts mit der Datenbank abgeglichen.",
+          "Abteilung (Name oder Nummer) und die Fläche des Probekreises in m² eintragen.",
+          "Datum prüfen: Steht das Blatt nicht auf heute, erscheint ein gelber Hinweis. Zählst du für heute, „Auf heute umstellen“ antippen.",
+        ],
+      },
+      {
+        titel: "Zählen",
+        punkte: [
+          "Jede Baumart hat zwei Felder: verbissen und unverbissen. Irgendwo auf das Feld tippen zählt eine Pflanze dazu, auch mit Handschuh.",
+          "Unten im Feld: „+5“ zählt fünf auf einmal, „−“ zieht eine ab, „✎“ öffnet ein Zahlenfeld zum Eintippen.",
+          "Fehlt eine Baumart: unten bei „Baumart ergänzen“ eintragen oder einen Vorschlag antippen. Entfernen geht erst, wenn sie überall auf 0 steht.",
+          "Das kurze Ticken beim Zählen lässt sich unter ⚙ ausschalten.",
+        ],
+      },
+      {
+        titel: "Probekreise und Standort",
+        punkte: [
+          "„Neuer Kreis“ legt den nächsten Probekreis an. Mit ‹ und › blätterst du zwischen den Kreisen.",
+          "Im Kreis „📍 Standort erfassen“ antippen. Die Koordinate wird zum Kreis gespeichert und lässt sich kopieren.",
+          "„Übersicht anzeigen“ zeigt alle Kreise als Tabelle, „Standorte anzeigen“ zeigt sie auf einer Lageskizze, auch ohne Netz.",
+        ],
+      },
+      {
+        titel: "Abgleich und Ergebnis",
+        punkte: [
+          "Sobald eine Person gewählt ist, gleicht die App jede Zahl von selbst mit der Datenbank ab. Ohne Netz bleibt alles auf dem Handy und wird nachgetragen. Den Stand zeigt die Leiste ganz unten.",
+          "„Ergebnis aller Personen ansehen“ zeigt Pflanzen je Hektar und Verbiss, für alle zusammen oder nur eine Person.",
+          "Ganz unten: „Excel“ speichert die Aufnahme als Datei, „CSV“ kopiert sie zum Einfügen, „Geodaten“ speichert die Standorte für ein Kartenprogramm.",
+          "Neues Handy oder Blatt verloren: Bei leerem Blatt holt „Zählung aus der Datenbank holen“ die Zählung zurück.",
+        ],
+      },
+      {
+        titel: "Offline und als App",
+        punkte: [
+          "Die App einmal mit Netz öffnen, danach startet sie auch ohne Empfang.",
+          "Android: Menü (drei Punkte) > „App installieren“. iPhone: Teilen-Symbol > „Zum Home-Bildschirm“.",
+          "Auf dem iPhone unbedingt installieren: Sonst kann Safari die gespeicherten Zahlen nach einigen Tagen ohne Nutzung löschen.",
+        ],
+      },
+    ],
+    en: [
+      {
+        titel: "Before counting",
+        punkte: [
+          "Choose your person at the top. Without a person, nothing is synced with the database.",
+          "Enter the compartment (name or number) and the sample plot area in m².",
+          "Check the date: if the sheet is not set to today, a yellow notice appears. If you are counting for today, tap “Switch to today”.",
+        ],
+      },
+      {
+        titel: "Counting",
+        punkte: [
+          "Each tree species has two fields: browsed and unbrowsed. Tapping anywhere on a field adds one plant, gloves work too.",
+          "At the bottom of the field: “+5” adds five at once, “−” removes one, “✎” opens a box to type the number.",
+          "Missing a species: enter it under “Add a species” at the bottom or tap a suggestion. You can only remove it once it is 0 everywhere.",
+          "The short tick when counting can be switched off under ⚙.",
+        ],
+      },
+      {
+        titel: "Sample plots and location",
+        punkte: [
+          "“New plot” adds the next sample plot. Use ‹ and › to move between plots.",
+          "Tap “📍 Record location” in the plot. The coordinate is saved with the plot and can be copied.",
+          "“Show overview” lists all plots as a table, “Show locations” shows them on a sketch map, also offline.",
+        ],
+      },
+      {
+        titel: "Sync and results",
+        punkte: [
+          "Once a person is chosen, the app syncs every number with the database by itself. Without signal everything stays on the phone and is sent later. The bar at the very bottom shows the status.",
+          "“View the result for everyone” shows plants per hectare and browsing, for everyone together or one person.",
+          "At the very bottom: “Excel” saves the survey as a file, “CSV” copies it for pasting, “Geodata” saves the locations for a mapping program.",
+          "New phone or lost sheet: on an empty sheet, “Fetch the count from the database” brings the count back.",
+        ],
+      },
+      {
+        titel: "Offline and as an app",
+        punkte: [
+          "Open the app once with signal, after that it also starts without reception.",
+          "Android: menu (three dots) > “Install app”. iPhone: share icon > “Add to Home Screen”.",
+          "On iPhone, always install it: otherwise Safari may delete the saved counts after a few days without use.",
+        ],
+      },
+    ],
+  },
+
+  baum: {
+    de: [
+      {
+        titel: "Bestand und Verfahren",
+        punkte: [
+          "Ort bzw. Bestand und das Alter eintragen. Ein neuer Name fragt, ob eine neue Aufnahme beginnt oder nur umbenannt wird.",
+          "Oben das Verfahren wählen: „Winkelzählprobe“ oder „Einzelbäume“.",
+          "„📍 Standort erfassen“ speichert, wo gemessen wurde.",
+        ],
+      },
+      {
+        titel: "Winkelzählprobe",
+        punkte: [
+          "Zählfaktor einstellen, dann je Baumart die Bäume zählen, die mitzählen.",
+          "Unsicher bei einem Baum: „Grenzstamm prüfen“. BHD und Entfernung eintragen (oder mit AR messen), die App sagt „zählt mit“ oder „zählt nicht“.",
+          "Für den Vorrat mindestens eine Höhe messen.",
+          "Unten stehen Grundfläche, Vorrat und Stämme je Hektar. „FÜR DIE ERTRAGSTAFEL“ liefert Alter, Mittelhöhe und Grundfläche, „Ertragstafel-Rechner öffnen ›“ führt zur Landesforst.",
+        ],
+      },
+      {
+        titel: "Einzelbäume",
+        punkte: [
+          "Für jede Fläche die Größe in m² eintragen, sonst wird nicht auf Hektar hochgerechnet. „+ Fläche“ legt eine weitere an.",
+          "Baumart, BHD in cm und Höhe in m eintragen, dann „+ Baum aufnehmen“.",
+          "Das Ergebnis zeigt Vorrat, Grundfläche und Stämme je Hektar, je Fläche und für alle Flächen zusammen.",
+        ],
+      },
+      {
+        titel: "Höhe messen",
+        punkte: [
+          "„📐 Höhe messen“ öffnet den Sucher. Neigungssensor freigeben, wenn gefragt.",
+          "Fadenkreuz auf die Spitze, „Spitze“ antippen. Dann auf den Stammfuß, „Fuß“ antippen.",
+          "Die waagerechte Entfernung zum Baum eintragen. Ohne Maßband schätzt die App sie aus der Handyhöhe, das gilt aber nur auf ebenem Boden.",
+          "„Übernehmen“ trägt die Höhe ein.",
+        ],
+      },
+      {
+        titel: "Formzahlen und Export",
+        punkte: [
+          "„Formzahlen anpassen“: Formzahl je Baumart ändern und bei Bedarf nach Höhe staffeln.",
+          "Ganz unten: „Excel“ speichert die Aufnahme, „Geodaten“ den Standort.",
+        ],
+      },
+    ],
+    en: [
+      {
+        titel: "Stand and method",
+        punkte: [
+          "Enter the site or stand and the age. A new name asks whether to start a new survey or only rename it.",
+          "Choose the method at the top: “Angle count sampling” or “Individual trees”.",
+          "“📍 Record location” saves where you measured.",
+        ],
+      },
+      {
+        titel: "Angle count sampling",
+        punkte: [
+          "Set the basal area factor, then count the trees that are in for each species.",
+          "Unsure about a tree: “Check borderline tree”. Enter DBH and distance (or measure with AR), the app says “counts” or “does not count”.",
+          "For volume, measure at least one height.",
+          "Below are basal area, volume and stems per hectare. “FOR THE YIELD TABLE” gives age, mean height and basal area, “Open the yield table calculator ›” goes to the state forestry site.",
+        ],
+      },
+      {
+        titel: "Individual trees",
+        punkte: [
+          "Enter each plot’s size in m², otherwise nothing is scaled to hectares. “+ Plot” adds another one.",
+          "Enter species, DBH in cm and height in m, then “+ Record this tree”.",
+          "The result shows volume, basal area and stems per hectare, per plot and for all plots together.",
+        ],
+      },
+      {
+        titel: "Measuring height",
+        punkte: [
+          "“📐 Measure the height” opens the viewfinder. Allow the tilt sensor if asked.",
+          "Aim the crosshair at the top, tap “Top”. Then at the stem base, tap “Base”.",
+          "Enter the horizontal distance to the tree. Without a tape, the app estimates it from the phone height, but only on level ground.",
+          "“Use value” enters the height.",
+        ],
+      },
+      {
+        titel: "Form factors and export",
+        punkte: [
+          "“Adjust form factors”: change the form factor per species and stagger it by height if needed.",
+          "At the very bottom: “Excel” saves the survey, “Geodata” the location.",
+        ],
+      },
+    ],
+  },
+
+  monitoring: {
+    de: [
+      {
+        titel: "Aufbau",
+        punkte: [
+          "Drei Reiter: „Kopf“ für die Angaben zum Punkt, „Pflanzen“ für die Aufnahme, „Auswertung“ für das Ergebnis.",
+          "Sollpunkte aus dem Geoprogramm laden: GeoJSON, CSV, GPX oder KML. Mit „Neuer Punkt“ geht es auch von Hand.",
+          "Oben steht, wie viele Punkte abgeschlossen sind. Ein abgeschlossener Punkt wird grün.",
+        ],
+      },
+      {
+        titel: "Kopf (A bis D)",
+        punkte: [
+          "A: Name, Gebiet, Probekreis-Radius. Zum Sollpunkt führt „➤ Entfernung und Richtung zum Sollpunkt“. Die Ist-Position mit dem Handy erfassen oder vom Messstab (UTM 33N) eintragen.",
+          "Liegt der Punkt woanders als geplant: „Punkt als verlegt vermerken“. Einen Referenzbaum mit BHD, Winkel und Abstand eintragen.",
+          "B: Ziel-Profil und Verbissziele. C: Bestandesbeschreibung, daraus ergibt sich „Verjüngungsfreundlich“.",
+          "D: Zielbaumarten. Nur aktive Baumarten stehen bei der Pflanzenaufnahme zur Wahl.",
+        ],
+      },
+      {
+        titel: "Pflanzen",
+        punkte: [
+          "„+ Pflanze aufnehmen“: Baumart, Höhenklasse und Merkmale (z. B. verbissen) wählen, dann speichern.",
+          "Eine Pflanze antippen, um sie zu ändern oder zu löschen.",
+          "Ist alles vollständig: „Punkt abschließen“.",
+        ],
+      },
+      {
+        titel: "Auswertung und Export",
+        punkte: [
+          "Die Auswertung zeigt Pflanzen je Hektar und den Verbiss je Zielbaumartengruppe, mit Ampel: VZ1 tolerierbar, VZ2 kritisch, VZ3 nicht akzeptabel.",
+          "„Excel“, „CSV“ und „Geodaten“ speichern die Aufnahme.",
+          "Alles bleibt auf dem Handy gespeichert, auch ohne Netz.",
+        ],
+      },
+    ],
+    en: [
+      {
+        titel: "Layout",
+        punkte: [
+          "Three tabs: “General” for the point details, “Plants” for recording, “Summary” for the result.",
+          "Load target points from your GIS: GeoJSON, CSV, GPX or KML. “New point” also works by hand.",
+          "The top shows how many points are completed. A completed point turns green.",
+        ],
+      },
+      {
+        titel: "General (A to D)",
+        punkte: [
+          "A: name, area, sample plot radius. “➤ Distance and bearing to the target point” guides you there. Record the actual position with the phone or enter it from the GNSS pole (UTM 33N).",
+          "If the point lies elsewhere than planned: “Note the point as relocated”. Enter a reference tree with DBH, angle and distance.",
+          "B: target profile and browsing targets. C: stand description, which gives “Favourable for regeneration”.",
+          "D: target tree species. Only active species can be chosen when recording plants.",
+        ],
+      },
+      {
+        titel: "Plants",
+        punkte: [
+          "“+ Record plant”: choose species, height class and features (e.g. browsed), then save.",
+          "Tap a plant to change or delete it.",
+          "When everything is complete: “Complete the point”.",
+        ],
+      },
+      {
+        titel: "Summary and export",
+        punkte: [
+          "The summary shows plants per hectare and browsing per target species group, with a traffic light: VZ1 tolerable, VZ2 critical, VZ3 not acceptable.",
+          "“Excel”, “CSV” and “Geodata” save the survey.",
+          "Everything stays saved on the phone, even without signal.",
+        ],
+      },
+    ],
+  },
+};

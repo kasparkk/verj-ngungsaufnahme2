@@ -318,6 +318,8 @@ export const WOERTER = {
     "New plot",
   "Nächster Kreis":
     "Next plot",
+  "Anleitung":
+    "Manual",
   "Holt ...":
     "Fetching ...",
   "Zählung aus der Datenbank holen":

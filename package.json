@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "pruefen": "node pruefungen/rechnung.mjs && node pruefungen/sprache.mjs && node pruefungen/felder.mjs"
+    "pruefen": "node pruefungen/rechnung.mjs && node pruefungen/sprache.mjs && node pruefungen/felder.mjs && node pruefungen/anleitung.mjs"
   },
   "dependencies": {
     "bausteine": "https://codeload.github.com/kasparkk/bausteine/tar.gz/8977c44fbb4f4f5a267681e097ffc7369ad5e2b3",

@@ -11,6 +11,7 @@ import { stups, stupsMoeglich, FERTIG } from "./stups.js";
 import Verjuengung from "./Verjuengung.jsx";
 import Baummessung from "./Baummessung.jsx";
 import Monitoring from "./Monitoring.jsx";
+import Anleitung from "./komponenten/Anleitung.jsx";
 
 /* Rahmen um die beiden Seiten.
 
@@ -25,6 +26,7 @@ export default function App() {
   const [seite, setSeite] = useState("verjuengung");
   const [sprache, setSprache] = useState("de");
   const [einstellungenOffen, setEinstellungenOffen] = useState(false);
+  const [anleitungOffen, setAnleitungOffen] = useState(false);
   /* Was die Probe ergeben hat. Nicht gespeichert - sie gilt fuer den
      Augenblick, in dem jemand danebensteht und hinspuert. */
   const [probe, setProbe] = useState("");
@@ -129,7 +131,30 @@ export default function App() {
             </button>
           ))}
           <button
-            onClick={() => setEinstellungenOffen((o) => !o)}
+            onClick={() => {
+              setAnleitungOffen((o) => !o);
+              setEinstellungenOffen(false);
+            }}
+            aria-label={t("Anleitung")}
+            aria-pressed={anleitungOffen}
+            style={{
+              background: "transparent",
+              border: "none",
+              color: anleitungOffen ? farben.text : farben.muted,
+              fontSize: 15,
+              fontWeight: 700,
+              padding: "12px 5px",
+              cursor: "pointer",
+              WebkitTapHighlightColor: "transparent",
+            }}
+          >
+            ?
+          </button>
+          <button
+            onClick={() => {
+              setEinstellungenOffen((o) => !o);
+              setAnleitungOffen(false);
+            }}
             aria-label={t("Einstellungen")}
             aria-pressed={einstellungenOffen}
             style={{
@@ -265,6 +290,18 @@ export default function App() {
             )}
           </div>
         </div>
+      )}
+
+      {anleitungOffen && (
+        <Anleitung
+          seite={seite}
+          titel={
+            { verjuengung: t("Verjüngung"), baum: t("Baummessung"), monitoring: t("Monitoring") }[
+              seite
+            ]
+          }
+          onSchliessen={() => setAnleitungOffen(false)}
+        />
       )}
 
       {seite === "verjuengung" && <Verjuengung />}
