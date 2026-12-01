@@ -340,6 +340,22 @@ export const WOERTER = {
     "SAVE",
   "STANDORT DIESES KREISES":
     "LOCATION OF THIS PLOT",
+  "Kein Bestand":
+    "No stand",
+  "{n} Jahre":
+    "{n} years",
+  "Alter offen":
+    "Age not set",
+  "📍 erfasst":
+    "📍 recorded",
+  "ohne Standort":
+    "no location",
+  "STANDORT":
+    "LOCATION",
+  "Höhen {h} · BHD {d}":
+    "Heights {h} · DBH {d}",
+  "Zählfaktor":
+    "Basal area factor",
   "Anleitung":
     "Manual",
   "Holt ...":

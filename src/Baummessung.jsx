@@ -36,6 +36,8 @@ export default function Baummessung() {
   const [geladen, setGeladen] = useState(false);
   const [hinweis, setHinweis] = useState("");
   const [formzahlenOffen, setFormzahlenOffen] = useState(false);
+  const [einrichtenOffen, setEinrichtenOffen] = useState(true);
+  const [mehrOffen, setMehrOffen] = useState(false);
   /* Umbenennen des Bestandes.
 
      Gemeldet: "wenn man den Namen vom Feld ändert, stehen immer noch die
@@ -62,7 +64,10 @@ export default function Baummessung() {
   const [leisteHoehe, setLeisteHoehe] = useState(132);
 
   useEffect(() => {
-    setStand(laden());
+    const geladenerStand = laden();
+    setStand(geladenerStand);
+    // Wer schon einen Bestand eingetragen hat, faengt beim Messen an.
+    setEinrichtenOffen(!geladenerStand.ort?.trim());
     setGeladen(true);
   }, []);
 
@@ -333,6 +338,10 @@ export default function Baummessung() {
         margin: "0 auto",
       }}
     >
+      {/* Bestand, Alter und Standort einmal je Bestand setzen, danach nur
+          noch eine Zeile: Das Zaehlen soll auf dem ersten Bildschirm stehen. */}
+      {einrichtenOffen ? (
+        <div style={{ marginBottom: 12 }}>
       <div style={{ display: "flex", gap: 12, marginBottom: 14 }}>
         <div style={{ flex: 2 }}>
           <div style={{ fontSize: 10, color: farben.muted, letterSpacing: 0.6 }}>{t("ORT / BESTAND")}</div>
@@ -368,6 +377,112 @@ export default function Baummessung() {
           />
         </div>
       </div>
+
+      {/* Standort des Standpunktes bzw. der Flaeche. Oben beim Ort, weil er
+          wie der Ort zum Bestand gehoert und nicht zum Verfahren. */}
+      <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 6 }}>
+        <button
+          onClick={holeStandort}
+          disabled={gpsLaeuft}
+          style={{
+            background: "transparent",
+            border: `1px solid ${farben.line}`,
+            color: stand.lat == null ? farben.muted : farben.text,
+            borderRadius: 10,
+            padding: "11px 12px",
+            fontSize: 12,
+            cursor: gpsLaeuft ? "default" : "pointer",
+          }}
+        >
+          {gpsLaeuft
+            ? "📍 …"
+            : stand.lat == null
+              ? t("📍 Standort erfassen")
+              : `📍 ${stand.lat.toFixed(5)}, ${stand.lon.toFixed(5)}`}
+        </button>
+        {stand.genauigkeit != null && (
+          <span style={{ fontSize: 11, color: farben.muted }}>
+            ±{Math.round(stand.genauigkeit)} m
+          </span>
+        )}
+      </div>
+
+      {stand.modus === "wzp" && (
+        <div style={{ fontSize: 10, color: farben.muted, marginTop: 2, marginBottom: 12 }}>
+          {t(
+            "Das Alter gilt für alle Baumarten – bei jeder Baumart lässt es sich einzeln überschreiben.",
+          )}
+        </div>
+      )}
+
+          <button
+            onClick={() => setEinrichtenOffen(false)}
+            style={{
+              width: "100%",
+              background: farben.surfaceHi,
+              border: `1px solid ${farben.line}`,
+              color: farben.text,
+              borderRadius: 10,
+              padding: "12px 0",
+              fontSize: 14,
+              marginTop: 4,
+              cursor: "pointer",
+            }}
+          >
+            {t("Fertig")}
+          </button>
+        </div>
+      ) : (
+        <button
+          onClick={() => setEinrichtenOffen(true)}
+          style={{
+            width: "100%",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            gap: 10,
+            background: farben.surface,
+            border: "none",
+            borderRadius: 12,
+            color: farben.text,
+            padding: "10px 12px",
+            marginBottom: 12,
+            textAlign: "left",
+            cursor: "pointer",
+          }}
+        >
+          <span style={{ minWidth: 0 }}>
+            <span
+              style={{
+                display: "block",
+                fontSize: 14,
+                fontWeight: 600,
+                whiteSpace: "nowrap",
+                overflow: "hidden",
+                textOverflow: "ellipsis",
+              }}
+            >
+              {stand.ort.trim() || t("Kein Bestand")}
+            </span>
+            <span style={{ display: "block", fontSize: 12, color: farben.muted }}>
+              {stand.alter ? t("{n} Jahre", { n: stand.alter }) : t("Alter offen")} ·{" "}
+              {stand.lat != null ? t("📍 erfasst") : t("ohne Standort")}
+            </span>
+          </span>
+          <span
+            style={{
+              flex: "0 0 auto",
+              fontSize: 12,
+              color: farben.muted,
+              border: `1px solid ${farben.line}`,
+              borderRadius: 8,
+              padding: "10px 12px",
+            }}
+          >
+            {t("ändern")}
+          </span>
+        </button>
+      )}
 
       {/* Die Frage beim Umbenennen. Sie steht da, wo sie entsteht - unter
           dem Feld -, nennt beide Namen und leert nichts von selbst. */}
@@ -456,48 +571,6 @@ export default function Baummessung() {
         </div>
       )}
 
-      {/* Standort des Standpunktes bzw. der Flaeche. Oben beim Ort, weil er
-          wie der Ort zum Bestand gehoert und nicht zum Verfahren. */}
-      <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 6 }}>
-        <button
-          onClick={holeStandort}
-          disabled={gpsLaeuft}
-          style={{
-            background: "transparent",
-            border: `1px solid ${farben.line}`,
-            color: stand.lat == null ? farben.muted : farben.text,
-            borderRadius: 10,
-            padding: "11px 12px",
-            fontSize: 12,
-            cursor: gpsLaeuft ? "default" : "pointer",
-          }}
-        >
-          {gpsLaeuft
-            ? "📍 …"
-            : stand.lat == null
-              ? t("📍 Standort erfassen")
-              : `📍 ${stand.lat.toFixed(5)}, ${stand.lon.toFixed(5)}`}
-        </button>
-        {stand.genauigkeit != null && (
-          <span style={{ fontSize: 11, color: farben.muted }}>
-            ±{Math.round(stand.genauigkeit)} m
-          </span>
-        )}
-      </div>
-      {stand.lat != null && (
-        <div style={{ marginBottom: 10 }}>
-          <KoordinatenKopieren breite={stand.lat} laenge={stand.lon} />
-        </div>
-      )}
-
-      {stand.modus === "wzp" && (
-        <div style={{ fontSize: 10, color: farben.muted, marginTop: -8, marginBottom: 14 }}>
-          {t(
-            "Das Alter gilt für alle Baumarten – bei jeder Baumart lässt es sich einzeln überschreiben.",
-          )}
-        </div>
-      )}
-
       <div style={{ display: "flex", gap: 8, marginBottom: 16 }}>
         {verfahren("wzp", t("Winkelzählprobe"))}
         {verfahren("einzel", t("Einzelbäume"))}
@@ -528,6 +601,57 @@ export default function Baummessung() {
         />
       )}
 
+      {hinweis && (
+        <div style={{ marginTop: 14, fontSize: 13, color: farben.muted, textAlign: "center" }}>{hinweis}</div>
+      )}
+
+      {/* „Mehr“ liegt ueber der Seite, damit Oeffnen nichts verschiebt. */}
+      {mehrOffen && (
+        <div
+          onClick={() => setMehrOffen(false)}
+          style={{
+            position: "fixed",
+            inset: 0,
+            zIndex: 20,
+            background: "rgba(0,0,0,0.5)",
+            display: "flex",
+            alignItems: "flex-end",
+            justifyContent: "center",
+          }}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            style={{
+              width: "100%",
+              maxWidth: 560,
+              maxHeight: "85vh",
+              overflowY: "auto",
+              overscrollBehavior: "contain",
+              background: farben.bg,
+              borderTop: `1px solid ${farben.line}`,
+              borderRadius: "16px 16px 0 0",
+              padding: "12px 14px calc(16px + env(safe-area-inset-bottom, 0px))",
+              boxSizing: "border-box",
+            }}
+          >
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8 }}>
+              <div style={{ fontSize: 15, fontWeight: 700 }}>{t("Mehr")}</div>
+              <button
+                onClick={() => setMehrOffen(false)}
+                aria-label={t("Schließen")}
+                style={{ background: "none", border: "none", color: farben.muted, fontSize: 22, padding: "8px 12px", marginRight: -12, cursor: "pointer" }}
+              >
+                ×
+              </button>
+            </div>
+            {stand.lat != null && (
+              <div style={{ marginBottom: 12 }}>
+                <div style={{ fontSize: 10, color: farben.muted, letterSpacing: 0.6, marginBottom: 2 }}>
+                  {t("STANDORT")}
+                </div>
+                <KoordinatenKopieren breite={stand.lat} laenge={stand.lon} />
+              </div>
+            )}
       <button
         onClick={() => setFormzahlenOffen(!formzahlenOffen)}
         style={{
@@ -538,7 +662,7 @@ export default function Baummessung() {
           borderRadius: 10,
           padding: "11px 0",
           fontSize: 13,
-          marginTop: 18,
+          marginTop: 4,
           cursor: "pointer",
         }}
       >
@@ -566,8 +690,12 @@ export default function Baummessung() {
         />
       )}
 
-      {hinweis && (
-        <div style={{ marginTop: 14, fontSize: 13, color: farben.muted, textAlign: "center" }}>{hinweis}</div>
+        <div style={{ fontSize: 10, color: farben.muted, marginTop: 14, lineHeight: 1.5 }}>
+          {t(
+            "Geodaten: eine GeoJSON-Datei (.geojson) mit dem Standpunkt und den Ergebnissen – zum Öffnen in QGIS, OsmAnd, Organic Maps oder einem anderen Kartenprogramm.",
+          )}
+        </div>          </div>
+        </div>
       )}
 
       <div
@@ -580,7 +708,7 @@ export default function Baummessung() {
           background: farben.surface,
           borderTop: `1px solid ${farben.line}`,
           // Platz fuer die Gestenleiste des Geraets, siehe Verjuengung.jsx.
-          padding: "10px 14px calc(10px + env(safe-area-inset-bottom, 0px))",
+          padding: "8px 14px calc(8px + env(safe-area-inset-bottom, 0px))",
           maxWidth: 560,
           margin: "0 auto",
         }}
@@ -594,7 +722,7 @@ export default function Baummessung() {
               border: `1px solid ${farben.line}`,
               color: farben.text,
               borderRadius: 12,
-              padding: "14px 0",
+              padding: "12px 0",
               fontSize: 14,
               cursor: "pointer",
             }}
@@ -609,7 +737,7 @@ export default function Baummessung() {
               border: `1px solid ${farben.line}`,
               color: farben.text,
               borderRadius: 12,
-              padding: "14px 0",
+              padding: "12px 0",
               fontSize: 14,
               cursor: "pointer",
             }}
@@ -617,11 +745,21 @@ export default function Baummessung() {
             {t("Geodaten")}
             <div style={{ fontSize: 10, opacity: 0.6, marginTop: 1 }}>GeoJSON</div>
           </button>
-        </div>
-        <div style={{ fontSize: 10, color: farben.muted, marginTop: 8, lineHeight: 1.5 }}>
-          {t(
-            "Geodaten: eine GeoJSON-Datei (.geojson) mit dem Standpunkt und den Ergebnissen – zum Öffnen in QGIS, OsmAnd, Organic Maps oder einem anderen Kartenprogramm.",
-          )}
+          <button
+            onClick={() => setMehrOffen(true)}
+            style={{
+              flex: "0 0 auto",
+              background: "none",
+              border: `1px solid ${farben.line}`,
+              color: farben.text,
+              borderRadius: 12,
+              padding: "12px 16px",
+              fontSize: 14,
+              cursor: "pointer",
+            }}
+          >
+            {t("Mehr")} ▴
+          </button>
         </div>
       </div>
     </div>
