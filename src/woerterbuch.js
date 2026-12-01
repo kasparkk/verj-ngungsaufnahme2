@@ -424,6 +424,10 @@ export const WOERTER = {
     "m² missing",
   "+ eigene":
     "+ own",
+  "Zählen":
+    "Count",
+  "Zählung":
+    "Count",
   "Anleitung":
     "Manual",
   "Holt ...":

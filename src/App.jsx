@@ -96,11 +96,11 @@ export default function App() {
   }, [bereiche, seite]);
 
   const bereichName = {
-    verjuengung: t("Verjüngung"),
+    verjuengung: t("Zählen"),
     baum: t("Baummessung"),
     monitoring: t("Monitoring"),
   };
-  const kurzName = { verjuengung: t("Verjüngung"), baum: t("Bäume"), monitoring: t("Monitoring") };
+  const kurzName = { verjuengung: t("Zählen"), baum: t("Bäume"), monitoring: t("Monitoring") };
 
   /* Runde Knoepfe statt Reiter: Sie lassen sich ausblenden, ohne dass die
      uebrigen breiter werden und die Zeile anders aussieht. Feste Breite,
@@ -435,7 +435,7 @@ export default function App() {
         <Anleitung
           seite={seite}
           titel={
-            { verjuengung: t("Verjüngung"), baum: t("Baummessung"), monitoring: t("Monitoring") }[
+            { verjuengung: t("Zählen"), baum: t("Baummessung"), monitoring: t("Monitoring") }[
               seite
             ]
           }

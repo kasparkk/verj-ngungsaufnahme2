@@ -632,12 +632,12 @@ export default function Verjuengung() {
       return;
     }
 
-    const name = `${t("Verjüngung")}_${kopf.trupp || t("Aufnahme")}.xlsx`;
-    const blob = baueXlsx(zeilen, t("Verjüngung"));
+    const name = `${t("Zählung")}_${kopf.trupp || t("Aufnahme")}.xlsx`;
+    const blob = baueXlsx(zeilen, t("Zählung"));
 
     // Teilen-Dialog, falls das Geraet Dateien teilen kann.
     try {
-      if ((await weitergebenDatei(blob, name, t("Verjüngungsaufnahme"))) !== "gespeichert") return;
+      if ((await weitergebenDatei(blob, name, t("Zählung"))) !== "gespeichert") return;
       setHinweis(t("Excel-Datei gespeichert – in den Downloads antippen"));
     } catch {
       setCsvText(baueTabelle(kopf, arten, kreise, mitVerbiss, ";"));
@@ -702,7 +702,7 @@ export default function Verjuengung() {
       t("{n} Probekreise gespeichert", { n: fuerDatei.length }) +
       (ohne ? t(" – {n} ohne Standort weggelassen", { n: ohne }) : "");
 
-    if ((await weitergebenDatei(blob, name, t("Verjüngungsaufnahme"))) !== "gespeichert") return;
+    if ((await weitergebenDatei(blob, name, t("Zählung"))) !== "gespeichert") return;
     setHinweis(meldung);
   };
 
