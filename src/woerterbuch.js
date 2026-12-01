@@ -384,6 +384,24 @@ export const WOERTER = {
     "One counter per species",
   "{gesamt} gezählt · Verbiss nicht erfasst":
     "{gesamt} counted · browsing not recorded",
+  "Was zählst du?":
+    "What are you counting?",
+  "eigene Art, z. B. Brombeere":
+    "your own, e.g. bramble",
+  "1 Art zählen":
+    "Count 1 type",
+  "{n} Arten zählen":
+    "Count {n} types",
+  "Erst Arten antippen":
+    "Tap types first",
+  "Je Art verbissen und unverbissen":
+    "Browsed and unbrowsed per type",
+  "Ein Zählfeld je Art":
+    "One counter per type",
+  "Art ergänzen":
+    "Add a type",
+  "+ Art":
+    "+ Type",
   "Anleitung":
     "Manual",
   "Holt ...":

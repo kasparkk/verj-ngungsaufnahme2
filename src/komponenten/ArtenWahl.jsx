@@ -33,7 +33,9 @@ export function merkeArten(schluessel, namen) {
   }
 }
 
-export default function ArtenWahl({ vorschlaege, gemerkt, anzeigeName, onEigene, onFertig }) {
+/* allgemein: nicht nur Baeume - in der Verjuengung zaehlt mancher auch
+   Straeucher oder anderes. Dann heisst es „Art“ statt „Baumart“. */
+export default function ArtenWahl({ vorschlaege, gemerkt, anzeigeName, onEigene, onFertig, allgemein }) {
   const t = useT();
   const [gewaehlt, setGewaehlt] = useState(() => [...gemerkt]);
   const [eigene, setEigene] = useState([]);
@@ -115,7 +117,7 @@ export default function ArtenWahl({ vorschlaege, gemerkt, anzeigeName, onEigene,
         marginBottom: 14,
       }}
     >
-      <div style={{ fontSize: 15, fontWeight: 700 }}>{t("Welche Baumarten zählst du?")}</div>
+      <div style={{ fontSize: 15, fontWeight: 700 }}>{allgemein ? t("Was zählst du?") : t("Welche Baumarten zählst du?")}</div>
       <div style={{ fontSize: 12, color: farben.muted, margin: "2px 0 10px" }}>
         {gemerkt.length
           ? t("Vorgewählt: deine Auswahl vom letzten Mal")
@@ -147,8 +149,8 @@ export default function ArtenWahl({ vorschlaege, gemerkt, anzeigeName, onEigene,
           value={entwurf}
           onChange={(e) => setEntwurf(e.target.value)}
           onKeyDown={(e) => e.key === "Enter" && eigeneDazu()}
-          placeholder={t("eigene Baumart")}
-          aria-label={t("eigene Baumart")}
+          placeholder={allgemein ? t("eigene Art, z. B. Brombeere") : t("eigene Baumart")}
+          aria-label={allgemein ? t("eigene Art, z. B. Brombeere") : t("eigene Baumart")}
           enterKeyHint="done"
           style={{
             flex: 1,
@@ -196,11 +198,17 @@ export default function ArtenWahl({ vorschlaege, gemerkt, anzeigeName, onEigene,
           cursor: gewaehlt.length ? "pointer" : "default",
         }}
       >
-        {gewaehlt.length === 1
-          ? t("1 Baumart zählen")
-          : gewaehlt.length
-            ? t("{n} Baumarten zählen", { n: gewaehlt.length })
-            : t("Erst Baumarten antippen")}
+        {allgemein
+          ? gewaehlt.length === 1
+            ? t("1 Art zählen")
+            : gewaehlt.length
+              ? t("{n} Arten zählen", { n: gewaehlt.length })
+              : t("Erst Arten antippen")
+          : gewaehlt.length === 1
+            ? t("1 Baumart zählen")
+            : gewaehlt.length
+              ? t("{n} Baumarten zählen", { n: gewaehlt.length })
+              : t("Erst Baumarten antippen")}
       </button>
     </div>
   );

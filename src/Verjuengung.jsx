@@ -9,8 +9,6 @@ import {
   leeresBlatt,
   blattSchluessel,
   VERJ_ARTEN_SCHLUESSEL,
-  mitVerbissGemerkt,
-  merkeMitVerbiss,
 } from "./speicher.js";
 import { normDatum, zeigeDatum, wochentag } from "./datum.js";
 import { baueTabelle, baueZeilen } from "./tabelle.js";
@@ -195,7 +193,8 @@ export default function Verjuengung() {
       setGesendet(ziel.gesendet ?? []);
       setMitVerbiss(ziel.mitVerbiss !== false);
     } else {
-      setMitVerbiss(mitVerbissGemerkt());
+      // Jedes neue Blatt startet mit Verbiss - Ausschalten ist die Ausnahme.
+      setMitVerbiss(true);
       setKreise([leererKreis(1)]);
       setAktiv(0);
       setGesendet([]);
@@ -1259,7 +1258,6 @@ export default function Verjuengung() {
       <button
         onClick={() => {
           if (gezaehltHeute > 0) return;
-          merkeMitVerbiss(!mitVerbiss);
           setMitVerbiss(!mitVerbiss);
         }}
         role="switch"
@@ -1304,8 +1302,8 @@ export default function Verjuengung() {
             {gezaehltHeute > 0
               ? t("Gesperrt – auf diesem Blatt ist schon gezählt")
               : mitVerbiss
-                ? t("Je Baumart verbissen und unverbissen")
-                : t("Ein Zählfeld je Baumart")}
+                ? t("Je Art verbissen und unverbissen")
+                : t("Ein Zählfeld je Art")}
           </div>
         </div>
       </button>
@@ -1315,6 +1313,7 @@ export default function Verjuengung() {
           vorschlaege={[...START_BAUMARTEN, ...BAUMART_VORSCHLAEGE]}
           gemerkt={gemerkteArten(VERJ_ARTEN_SCHLUESSEL)}
           anzeigeName={artName}
+          allgemein
           onFertig={(namen) => {
             merkeArten(VERJ_ARTEN_SCHLUESSEL, namen);
             const jetzt = Date.now();
@@ -1411,7 +1410,7 @@ export default function Verjuengung() {
           value={neueArt}
           onChange={(e) => setNeueArt(e.target.value)}
           onKeyDown={(e) => e.key === "Enter" && artHinzufuegen()}
-          placeholder={t("Baumart ergänzen")}
+          placeholder={t("Art ergänzen")}
         />
         <button
           onClick={() => artHinzufuegen()}
@@ -1486,7 +1485,7 @@ export default function Verjuengung() {
             cursor: "pointer",
           }}
         >
-          {t("+ Baumart")}
+          {t("+ Art")}
         </button>
       )}
         </>
