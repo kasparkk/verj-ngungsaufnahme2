@@ -434,6 +434,14 @@ export const WOERTER = {
     "With name",
   "NAME":
     "NAME",
+  "{fertig} von {alle} Punkten abgeschlossen":
+    "{fertig} of {alle} points completed",
+  "{n} offen":
+    "{n} open",
+  "freiwillig":
+    "optional",
+  "{n} aktiv":
+    "{n} active",
   "Anleitung":
     "Manual",
   "Holt ...":

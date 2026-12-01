@@ -198,14 +198,14 @@ export const ANLEITUNG = {
         titel: "Aufbau",
         punkte: [
           "Drei Reiter: „Kopf“ für die Angaben zum Punkt, „Pflanzen“ für die Aufnahme, „Auswertung“ für das Ergebnis.",
-          "Sollpunkte aus dem Geoprogramm laden: GeoJSON, CSV, GPX oder KML. Mit „Neuer Punkt“ geht es auch von Hand.",
-          "Oben steht, wie viele Punkte abgeschlossen sind. Ein abgeschlossener Punkt wird grün.",
+          "Unter „Mehr“: „Sollpunkte aus dem Geoprogramm laden“ (GeoJSON, CSV, GPX oder KML). Mit „+“ neben den Punkten geht es auch von Hand.",
+          "Oben stehen die Punkte in einer Zeile, abgeschlossene mit ✓, darunter wie viele fertig sind. Am Reiter „Pflanzen“ steht gleich die Zahl.",
         ],
       },
       {
         titel: "Kopf (A bis D)",
         punkte: [
-          "A: Name, Gebiet, Probekreis-Radius. Zum Sollpunkt führt „➤ Entfernung und Richtung zum Sollpunkt“. Die Ist-Position mit dem Handy erfassen oder vom Messstab (UTM 33N) eintragen.",
+          "Die Abschnitte A bis D klappen per Tipp auf und zeigen zugeklappt, wie viele Angaben noch offen sind. A: Name, Gebiet, Probekreis-Radius. Zum Sollpunkt führt „➤ Entfernung und Richtung zum Sollpunkt“. Die Ist-Position mit dem Handy erfassen oder vom Messstab (UTM 33N) eintragen.",
           "Liegt der Punkt woanders als geplant: „Punkt als verlegt vermerken“. Einen Referenzbaum mit BHD, Winkel und Abstand eintragen.",
           "B: Ziel-Profil und Verbissziele. C: Bestandesbeschreibung, daraus ergibt sich „Verjüngungsfreundlich“.",
           "D: Zielbaumarten. Nur aktive Baumarten stehen bei der Pflanzenaufnahme zur Wahl.",
@@ -223,7 +223,7 @@ export const ANLEITUNG = {
         titel: "Auswertung und Export",
         punkte: [
           "Die Auswertung zeigt Pflanzen je Hektar und den Verbiss je Zielbaumartengruppe, mit Ampel: VZ1 tolerierbar, VZ2 kritisch, VZ3 nicht akzeptabel.",
-          "„Excel“, „CSV“ und „Geodaten“ speichern die Aufnahme.",
+          "Unter „Mehr“: „Excel“, „CSV“ und „Geodaten“ speichern die Aufnahme, dort lässt sich auch ein Punkt löschen.",
           "Alles bleibt auf dem Handy gespeichert, auch ohne Netz.",
         ],
       },
@@ -233,14 +233,14 @@ export const ANLEITUNG = {
         titel: "Layout",
         punkte: [
           "Three tabs: “General” for the point details, “Plants” for recording, “Summary” for the result.",
-          "Load target points from your GIS: GeoJSON, CSV, GPX or KML. “New point” also works by hand.",
-          "The top shows how many points are completed. A completed point turns green.",
+          "Under “More”: “Load target points from your GIS” (GeoJSON, CSV, GPX or KML). “+” next to the points also works by hand.",
+          "The points are shown in one row at the top, completed ones with ✓, and below how many are done. The “Plants” tab shows the count.",
         ],
       },
       {
         titel: "General (A to D)",
         punkte: [
-          "A: name, area, sample plot radius. “➤ Distance and bearing to the target point” guides you there. Record the actual position with the phone or enter it from the GNSS pole (UTM 33N).",
+          "Sections A to D open with a tap and, when closed, show how many entries are still open. A: name, area, sample plot radius. “➤ Distance and bearing to the target point” guides you there. Record the actual position with the phone or enter it from the GNSS pole (UTM 33N).",
           "If the point lies elsewhere than planned: “Note the point as relocated”. Enter a reference tree with DBH, angle and distance.",
           "B: target profile and browsing targets. C: stand description, which gives “Favourable for regeneration”.",
           "D: target tree species. Only active species can be chosen when recording plants.",
@@ -258,7 +258,7 @@ export const ANLEITUNG = {
         titel: "Summary and export",
         punkte: [
           "The summary shows plants per hectare and browsing per target species group, with a traffic light: VZ1 tolerable, VZ2 critical, VZ3 not acceptable.",
-          "“Excel”, “CSV” and “Geodata” save the survey.",
+          "Under “More”: “Excel”, “CSV” and “Geodata” save the survey, and you can delete a point there.",
           "Everything stays saved on the phone, even without signal.",
         ],
       },
