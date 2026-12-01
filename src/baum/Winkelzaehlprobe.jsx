@@ -171,6 +171,7 @@ export default function Winkelzaehlprobe({
 }) {
   const [artenOffen, setArtenOffen] = useState(false);
   const [faktorOffen, setFaktorOffen] = useState(false);
+  const [grenzOffen, setGrenzOffen] = useState(false);
   const [messenOffen, setMessenOffen] = useState({});
   const t = useT();
   const [neueHoehe, setNeueHoehe] = useState({});
@@ -274,11 +275,15 @@ export default function Winkelzaehlprobe({
       {/* Zaehlfaktor: einmal je Aufnahme gewaehlt, also eingeklappt. Die
           Zeile nennt den geltenden Faktor; aufklappen nur per Tipp. */}
       <div style={{ marginBottom: 10 }}>
+        {/* Grenzstamm klein daneben: selten gebraucht, aber mitten im
+            Zaehlen griffbereit - deshalb nicht unter „Mehr“. */}
+        <div style={{ display: "flex", gap: 8, marginBottom: faktorOffen || grenzOffen ? 8 : 0 }}>
         <button
           onClick={() => setFaktorOffen(!faktorOffen)}
           aria-expanded={faktorOffen}
           style={{
-            width: "100%",
+            flex: 1,
+            minWidth: 0,
             display: "flex",
             justifyContent: "space-between",
             alignItems: "center",
@@ -288,7 +293,6 @@ export default function Winkelzaehlprobe({
             borderRadius: 10,
             padding: "12px 12px",
             fontSize: 13,
-            marginBottom: faktorOffen ? 8 : 0,
             cursor: "pointer",
           }}
         >
@@ -298,6 +302,23 @@ export default function Winkelzaehlprobe({
           </span>
           <span style={{ color: farben.muted }}>{faktorOffen ? "▴" : "▾"}</span>
         </button>
+          <button
+            onClick={() => setGrenzOffen(!grenzOffen)}
+            aria-expanded={grenzOffen}
+            style={{
+              flex: "0 0 auto",
+              background: grenzOffen ? farben.surfaceHi : "transparent",
+              border: `1px solid ${farben.line}`,
+              color: grenzOffen ? farben.text : farben.muted,
+              borderRadius: 10,
+              padding: "12px 12px",
+              fontSize: 13,
+              cursor: "pointer",
+            }}
+          >
+            {t("Grenzstamm")} {grenzOffen ? "▴" : "▾"}
+          </button>
+        </div>
         {faktorOffen && (
   <div style={{ display: "flex", gap: 8 }}>
           {ZAEHLFAKTOREN.map((k) => (
@@ -332,7 +353,7 @@ export default function Winkelzaehlprobe({
       </div>
 
       {/* Ergebnis */}
-      <Grenzstamm zaehlfaktor={wzp.zaehlfaktor} />
+      <Grenzstamm zaehlfaktor={wzp.zaehlfaktor} offen={grenzOffen} ohneKnopf />
 
 
       {/* Je Baumart */}

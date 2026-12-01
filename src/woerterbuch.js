@@ -356,6 +356,8 @@ export const WOERTER = {
     "Heights {h} · DBH {d}",
   "Zählfaktor":
     "Basal area factor",
+  "Grenzstamm":
+    "Borderline tree",
   "Anleitung":
     "Manual",
   "Holt ...":
