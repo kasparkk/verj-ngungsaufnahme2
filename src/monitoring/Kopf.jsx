@@ -420,6 +420,7 @@ export default function Kopf({ punkt, aendere, setHinweis }) {
       <Abschnitt
         offen={!!offen.R}
         onUmschalten={umschalten("R")}
+        wozu={t("Wozu: damit man den Punkt nächstes Mal wiederfindet. Abstand geht auch per Vertex.")}
         stand={punkt.referenz.art ? "✓" : t("freiwillig")}
         standFarbe={punkt.referenz.art ? "ok" : undefined}
         titel={t("Referenzbaum zur Punktverortung")}

@@ -1185,6 +1185,8 @@ export const WOERTER = {
     "✎ GNSS pole",
   "📶 Bluetooth":
     "📶 Bluetooth",
+  "Wozu: damit man den Punkt nächstes Mal wiederfindet. Abstand geht auch per Vertex.":
+    "Why: so the point can be found again next time. Distance can come from the Vertex.",
   "Probe":
     "Test it",
   "Bluetooth-Gerät testen (Vertex, GNSS) …":
