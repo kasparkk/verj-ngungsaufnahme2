@@ -171,7 +171,11 @@ export default function Winkelzaehlprobe({
 }) {
   const [artenOffen, setArtenOffen] = useState(false);
   const [faktorOffen, setFaktorOffen] = useState(false);
+  const [grenzOffen, setGrenzOffen] = useState(false);
   const [messenOffen, setMessenOffen] = useState({});
+  /* Die erste Baumart zeigt Hoehen und BHD von Anfang an, damit man sieht,
+     wo sie hingehoeren. Alle weiteren starten eingeklappt. */
+  const istMessenOffen = (id) => messenOffen[id] ?? id === wzp.arten[0]?.id;
   const t = useT();
   const [neueHoehe, setNeueHoehe] = useState({});
   const [neuerDm, setNeuerDm] = useState({});
@@ -274,11 +278,15 @@ export default function Winkelzaehlprobe({
       {/* Zaehlfaktor: einmal je Aufnahme gewaehlt, also eingeklappt. Die
           Zeile nennt den geltenden Faktor; aufklappen nur per Tipp. */}
       <div style={{ marginBottom: 10 }}>
+        {/* Grenzstamm klein daneben: selten gebraucht, aber mitten im
+            Zaehlen griffbereit - deshalb nicht unter „Mehr“. */}
+        <div style={{ display: "flex", gap: 8, marginBottom: faktorOffen || grenzOffen ? 8 : 0 }}>
         <button
           onClick={() => setFaktorOffen(!faktorOffen)}
           aria-expanded={faktorOffen}
           style={{
-            width: "100%",
+            flex: 1,
+            minWidth: 0,
             display: "flex",
             justifyContent: "space-between",
             alignItems: "center",
@@ -288,7 +296,6 @@ export default function Winkelzaehlprobe({
             borderRadius: 10,
             padding: "12px 12px",
             fontSize: 13,
-            marginBottom: faktorOffen ? 8 : 0,
             cursor: "pointer",
           }}
         >
@@ -298,6 +305,23 @@ export default function Winkelzaehlprobe({
           </span>
           <span style={{ color: farben.muted }}>{faktorOffen ? "▴" : "▾"}</span>
         </button>
+          <button
+            onClick={() => setGrenzOffen(!grenzOffen)}
+            aria-expanded={grenzOffen}
+            style={{
+              flex: "0 0 auto",
+              background: grenzOffen ? farben.surfaceHi : "transparent",
+              border: `1px solid ${farben.line}`,
+              color: grenzOffen ? farben.text : farben.muted,
+              borderRadius: 10,
+              padding: "12px 12px",
+              fontSize: 13,
+              cursor: "pointer",
+            }}
+          >
+            {t("Grenzstamm")} {grenzOffen ? "▴" : "▾"}
+          </button>
+        </div>
         {faktorOffen && (
   <div style={{ display: "flex", gap: 8 }}>
           {ZAEHLFAKTOREN.map((k) => (
@@ -332,7 +356,7 @@ export default function Winkelzaehlprobe({
       </div>
 
       {/* Ergebnis */}
-      <Grenzstamm zaehlfaktor={wzp.zaehlfaktor} />
+      <Grenzstamm zaehlfaktor={wzp.zaehlfaktor} offen={grenzOffen} ohneKnopf />
 
 
       {/* Je Baumart */}
@@ -398,8 +422,8 @@ export default function Winkelzaehlprobe({
                   eingeklappt: So stehen drei Baumarten auf einem Bildschirm.
                   Auf- und Zuklappen nur per Tipp, nie von selbst. */}
               <button
-                onClick={() => setMessenOffen((alt) => ({ ...alt, [a.id]: !alt[a.id] }))}
-                aria-expanded={Boolean(messenOffen[a.id])}
+                onClick={() => setMessenOffen((alt) => ({ ...alt, [a.id]: !istMessenOffen(a.id) }))}
+                aria-expanded={istMessenOffen(a.id)}
                 style={{
                   width: "100%",
                   display: "flex",
@@ -426,9 +450,9 @@ export default function Winkelzaehlprobe({
                     </span>
                   )}
                 </span>
-                <span style={{ color: farben.muted }}>{messenOffen[a.id] ? "▴" : "▾"}</span>
+                <span style={{ color: farben.muted }}>{istMessenOffen(a.id) ? "▴" : "▾"}</span>
               </button>
-              {messenOffen[a.id] && (
+              {istMessenOffen(a.id) && (
               <div style={{ display: "flex", gap: 10 }}>
                 <WerteFeld
                   titel={t("HÖHEN")}

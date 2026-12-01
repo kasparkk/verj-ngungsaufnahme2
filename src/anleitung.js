@@ -115,7 +115,7 @@ export const ANLEITUNG = {
         titel: "Winkelzählprobe",
         punkte: [
           "Zählfaktor einstellen, dann je Baumart die Bäume zählen, die mitzählen.",
-          "Unsicher bei einem Baum: „Grenzstamm prüfen“. BHD und Entfernung eintragen (oder mit AR messen), die App sagt „zählt mit“ oder „zählt nicht“.",
+          "Unsicher bei einem Baum: „Grenzstamm“ neben dem Zählfaktor. BHD und Entfernung eintragen (oder mit AR messen), die App sagt „zählt mit“ oder „zählt nicht“.",
           "Für den Vorrat mindestens eine Höhe messen: unter der Baumart die Zeile mit Höhen und BHD aufklappen.",
           "Unten stehen Grundfläche, Vorrat und Stämme je Hektar. „FÜR DIE ERTRAGSTAFEL“ liefert Alter, Mittelhöhe und Grundfläche, „Ertragstafel-Rechner öffnen ›“ führt zur Landesforst.",
         ],
@@ -158,7 +158,7 @@ export const ANLEITUNG = {
         titel: "Angle count sampling",
         punkte: [
           "Set the basal area factor, then count the trees that are in for each species.",
-          "Unsure about a tree: “Check borderline tree”. Enter DBH and distance (or measure with AR), the app says “counts” or “does not count”.",
+          "Unsure about a tree: “Borderline tree” next to the basal area factor. Enter DBH and distance (or measure with AR), the app says “counts” or “does not count”.",
           "For volume, measure at least one height: open the row with heights and DBH under the species.",
           "Below are basal area, volume and stems per hectare. “FOR THE YIELD TABLE” gives age, mean height and basal area, “Open the yield table calculator ›” goes to the state forestry site.",
         ],

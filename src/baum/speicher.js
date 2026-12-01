@@ -8,7 +8,9 @@ import { BAUMARTEN } from "./berechnung.js";
    Verfahren. */
 const SCHLUESSEL = "baummessung:aufnahme";
 
-const WZP_START = ["Fichte", "Kiefer", "Buche", "Eiche"];
+/* Eine Beispielart statt vier: Weitere kommen mit „+ Baumart“ dazu. Die
+   Kiefer, weil sie in Brandenburg am haeufigsten vorkommt. */
+const WZP_START = ["Kiefer"];
 
 export const leereArt = (name) => ({
   id: `w${name}`,

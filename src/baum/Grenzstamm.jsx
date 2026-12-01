@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { farben } from "../konfiguration.js";
 import { grenzRadius, zaehltMit } from "./berechnung.js";
 import ArEntfernung, { arMoeglich } from "./ArEntfernung.jsx";
@@ -14,18 +14,21 @@ import { useT } from "../sprache.js";
 
    Deshalb: BHD kluppen, Entfernung messen, nachsehen. Mehr steckt nicht
    dahinter - r = 0,5 * BHD / Wurzel(k), hergeleitet in berechnung.js. */
-export default function Grenzstamm({ zaehlfaktor }) {
+/* offen + ohneKnopf: Der Aufrufer stellt den Knopf selbst (klein, neben dem
+   Zaehlfaktor) und reicht nur noch durch, ob die Pruefung offen ist. */
+export default function Grenzstamm({ zaehlfaktor, offen: offenVonAussen, ohneKnopf }) {
   const t = useT();
-  const [offen, setOffen] = useState(false);
+  const [offenIntern, setOffen] = useState(false);
+  const offen = offenVonAussen ?? offenIntern;
   const [bhd, setBhd] = useState("");
   const [weite, setWeite] = useState("");
   const [arKann, setArKann] = useState(false);
   const [arOffen, setArOffen] = useState(false);
 
-  const auf = () => {
-    setOffen((o) => !o);
-    arMoeglich().then(setArKann);
-  };
+  const auf = () => setOffen((o) => !o);
+  useEffect(() => {
+    if (offen) arMoeglich().then(setArKann);
+  }, [offen]);
 
   const radius = grenzRadius(bhd, zaehlfaktor);
   const zaehlt = zaehltMit(bhd, zaehlfaktor, weite);
@@ -49,6 +52,7 @@ export default function Grenzstamm({ zaehlfaktor }) {
 
   return (
     <>
+      {!ohneKnopf && (
       <button
         onClick={auf}
         style={{
@@ -65,6 +69,7 @@ export default function Grenzstamm({ zaehlfaktor }) {
       >
         {offen ? t("Grenzstamm schließen") : t("Grenzstamm prüfen")}
       </button>
+      )}
 
       {offen && (
         <div
