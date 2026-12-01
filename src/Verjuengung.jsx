@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from "react";
-import { farben, BAUMART_VORSCHLAEGE, START_BAUMARTEN, leererKreis } from "./konfiguration.js";
+import { farben, leererKreis } from "./konfiguration.js";
 import ArtenWahl, { gemerkteArten, merkeArten } from "./komponenten/ArtenWahl.jsx";
 import {
   ladeAlles,
@@ -38,7 +38,7 @@ export default function Verjuengung() {
   const [datum, setDatum] = useState(heute());
   const [abteilung, setAbteilung] = useState("");
   const [arten, setArten] = useState(startBaumarten);
-  const [mitVerbiss, setMitVerbiss] = useState(true);
+  const [mitVerbiss, setMitVerbiss] = useState(false);
   const [kreise, setKreise] = useState([leererKreis(1)]);
   const [aktiv, setAktiv] = useState(0);
 
@@ -193,8 +193,8 @@ export default function Verjuengung() {
       setGesendet(ziel.gesendet ?? []);
       setMitVerbiss(ziel.mitVerbiss !== false);
     } else {
-      // Jedes neue Blatt startet mit Verbiss - Ausschalten ist die Ausnahme.
-      setMitVerbiss(true);
+      // Jedes neue Blatt startet ohne Verbiss - wer ihn braucht, hakt ihn an.
+      setMitVerbiss(false);
       setKreise([leererKreis(1)]);
       setAktiv(0);
       setGesendet([]);
@@ -1310,7 +1310,7 @@ export default function Verjuengung() {
 
       {arten.length === 0 ? (
         <ArtenWahl
-          vorschlaege={[...START_BAUMARTEN, ...BAUMART_VORSCHLAEGE]}
+          vorschlaege={[]}
           gemerkt={gemerkteArten(VERJ_ARTEN_SCHLUESSEL)}
           anzeigeName={artName}
           allgemein
@@ -1427,41 +1427,6 @@ export default function Verjuengung() {
         </button>
       </div>
 
-      {(() => {
-        const offen = BAUMART_VORSCHLAEGE.filter(
-          (name) => !arten.some((art) => art.name.toLowerCase() === name.toLowerCase())
-        );
-        if (!offen.length) return null;
-        return (
-          <div style={{ marginTop: 10 }}>
-            <div
-              style={{ fontSize: 10, color: farben.muted, letterSpacing: 0.6, marginBottom: 6 }}
-            >
-              {t("VORSCHLÄGE")}
-            </div>
-            <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
-              {offen.map((name) => (
-                <button
-                  key={name}
-                  onClick={() => artHinzufuegen(name)}
-                  style={{
-                    background: "transparent",
-                    border: `1px solid ${farben.line}`,
-                    color: farben.muted,
-                    borderRadius: 999,
-                    padding: "9px 12px",
-                    fontSize: 13,
-                    cursor: "pointer",
-                    WebkitTapHighlightColor: "transparent",
-                  }}
-                >
-                  + {artName(name)}
-                </button>
-              ))}
-            </div>
-          </div>
-        );
-      })()}
 
           <button
             onClick={() => setArtenOffen(false)}

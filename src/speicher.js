@@ -46,8 +46,8 @@ export const leeresBlatt = (arten) => ({
   aktiv: 0,
   // Schon hochgeladene Kombinationen aus Kreis und Baumart - siehe Abgleich.
   gesendet: [],
-  // Mit Verbissansprache gezaehlt? Gilt fuer das ganze Blatt; neu immer an.
-  mitVerbiss: true,
+  // Mit Verbissansprache gezaehlt? Gilt fuer das ganze Blatt; neu immer aus.
+  mitVerbiss: false,
 });
 
 const blattAus = (roh, arten) => ({

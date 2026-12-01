@@ -402,6 +402,10 @@ export const WOERTER = {
     "Add a type",
   "+ Art":
     "+ Type",
+  "Unten eintragen, was du zählst":
+    "Enter below what you are counting",
+  "Erst oben etwas eintragen":
+    "Enter something above first",
   "Anleitung":
     "Manual",
   "Holt ...":

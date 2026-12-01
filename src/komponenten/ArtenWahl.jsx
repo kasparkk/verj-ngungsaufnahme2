@@ -34,7 +34,9 @@ export function merkeArten(schluessel, namen) {
 }
 
 /* allgemein: nicht nur Baeume - in der Verjuengung zaehlt mancher auch
-   Straeucher oder anderes. Dann heisst es „Art“ statt „Baumart“. */
+   Straeucher oder anderes. Dann heisst es „Art“ statt „Baumart“, und es
+   gibt keine Vorschlagsliste: Angeboten wird nur, was diese Person zuletzt
+   gezaehlt hat, alles andere traegt sie selbst ein. */
 export default function ArtenWahl({ vorschlaege, gemerkt, anzeigeName, onEigene, onFertig, allgemein }) {
   const t = useT();
   const [gewaehlt, setGewaehlt] = useState(() => [...gemerkt]);
@@ -47,9 +49,10 @@ export default function ArtenWahl({ vorschlaege, gemerkt, anzeigeName, onEigene,
   const einmal = (namen) => namen.filter((n, i) => namen.findIndex((m) => gleich(m, n)) === i);
 
   // Die Reihenfolge haengt nur davon ab, ob „alle“ offen ist - nicht von der Auswahl.
-  const vorne = einmal([...gemerkt, ...einmal(vorschlaege).slice(0, ZUERST_SICHTBAR)]);
-  const sichtbar = einmal([...(alleOffen ? [...vorne, ...vorschlaege] : vorne), ...eigene]);
-  const versteckt = einmal(vorschlaege).filter((n) => !vorne.some((m) => gleich(m, n))).length;
+  const liste = allgemein ? [] : vorschlaege;
+  const vorne = einmal([...gemerkt, ...einmal(liste).slice(0, ZUERST_SICHTBAR)]);
+  const sichtbar = einmal([...(alleOffen ? [...vorne, ...liste] : vorne), ...eigene]);
+  const versteckt = einmal(liste).filter((n) => !vorne.some((m) => gleich(m, n))).length;
 
   const umschalten = (name) =>
     setGewaehlt((alt) =>
@@ -59,7 +62,7 @@ export default function ArtenWahl({ vorschlaege, gemerkt, anzeigeName, onEigene,
   const eigeneDazu = () => {
     const name = entwurf.trim();
     if (!name) return;
-    const vorhanden = sichtbar.find((n) => gleich(n, name)) ?? vorschlaege.find((n) => gleich(n, name));
+    const vorhanden = sichtbar.find((n) => gleich(n, name)) ?? liste.find((n) => gleich(n, name));
     if (vorhanden) {
       if (!gewaehlt.some((n) => gleich(n, vorhanden))) setGewaehlt((alt) => [...alt, vorhanden]);
       if (!sichtbar.some((n) => gleich(n, vorhanden))) setEigene((alt) => [...alt, vorhanden]);
@@ -121,7 +124,9 @@ export default function ArtenWahl({ vorschlaege, gemerkt, anzeigeName, onEigene,
       <div style={{ fontSize: 12, color: farben.muted, margin: "2px 0 10px" }}>
         {gemerkt.length
           ? t("Vorgewählt: deine Auswahl vom letzten Mal")
-          : t("Antippen zum Auswählen, eigene unten eintragen")}
+          : allgemein
+            ? t("Unten eintragen, was du zählst")
+            : t("Antippen zum Auswählen, eigene unten eintragen")}
       </div>
 
       <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
@@ -203,7 +208,9 @@ export default function ArtenWahl({ vorschlaege, gemerkt, anzeigeName, onEigene,
             ? t("1 Art zählen")
             : gewaehlt.length
               ? t("{n} Arten zählen", { n: gewaehlt.length })
-              : t("Erst Arten antippen")
+              : sichtbar.length
+                ? t("Erst Arten antippen")
+                : t("Erst oben etwas eintragen")
           : gewaehlt.length === 1
             ? t("1 Baumart zählen")
             : gewaehlt.length
