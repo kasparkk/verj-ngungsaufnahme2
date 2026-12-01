@@ -644,6 +644,13 @@ export default function Baummessung() {
                 ×
               </button>
             </div>
+            {stand.modus === "wzp" && (
+              <div style={{ fontSize: 12, color: farben.muted, lineHeight: 1.5, marginBottom: 14 }}>
+                {t(
+                  "Am Standpunkt einmal im Kreis drehen und jeden Baum zählen, der in Brusthöhe breiter erscheint als der Spalt am Zählstab. Grundfläche je Hektar = gezählte Bäume × Zählfaktor; der Vorrat ergibt sich daraus mit der mittleren Höhe und der Formzahl. Trägt man auch Durchmesser ein, kommt der Mittelstamm dazu und daraus die Stammzahl je Hektar.",
+                )}
+              </div>
+            )}
             {stand.lat != null && (
               <div style={{ marginBottom: 12 }}>
                 <div style={{ fontSize: 10, color: farben.muted, letterSpacing: 0.6, marginBottom: 2 }}>

@@ -119,7 +119,7 @@ export const ANLEITUNG = {
           "Baumarten wählen (die vom letzten Mal sind vorgewählt, eigene lassen sich eintragen), Zählfaktor einstellen, dann je Baumart die Bäume zählen, die mitzählen.",
           "Unsicher bei einem Baum: „Grenzstamm“ neben dem Zählfaktor. BHD und Entfernung eintragen (oder mit AR messen), die App sagt „zählt mit“ oder „zählt nicht“.",
           "Für den Vorrat mindestens eine Höhe messen: unter der Baumart die Zeile mit Höhen und BHD aufklappen.",
-          "Unten stehen Grundfläche, Vorrat und Stämme je Hektar. „FÜR DIE ERTRAGSTAFEL“ liefert Alter, Mittelhöhe und Grundfläche, „Ertragstafel-Rechner öffnen ›“ führt zur Landesforst.",
+          "Unten stehen Grundfläche, Vorrat und Stämme je Hektar. Darunter „FÜR DIE ERTRAGSTAFEL“: je Baumart eine Zeile mit Alter, Mittelhöhe und Grundfläche, ⧉ kopiert sie, „Rechner ›“ führt zur Landesforst.",
         ],
       },
       {
@@ -162,7 +162,7 @@ export const ANLEITUNG = {
           "Choose the species (last time's are preselected, you can add your own), set the basal area factor, then count the trees that are in for each species.",
           "Unsure about a tree: “Borderline tree” next to the basal area factor. Enter DBH and distance (or measure with AR), the app says “counts” or “does not count”.",
           "For volume, measure at least one height: open the row with heights and DBH under the species.",
-          "Below are basal area, volume and stems per hectare. “FOR THE YIELD TABLE” gives age, mean height and basal area, “Open the yield table calculator ›” goes to the state forestry site.",
+          "Below are basal area, volume and stems per hectare. Below that, “FOR THE YIELD TABLE”: one row per species with age, mean height and basal area, ⧉ copies it, “Calculator ›” goes to the state forestry site.",
         ],
       },
       {

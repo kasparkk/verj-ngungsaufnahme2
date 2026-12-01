@@ -570,132 +570,137 @@ export default function Winkelzaehlprobe({
               {t("Für den Vorrat fehlt noch mindestens eine gemessene Höhe.")}
             </div>
           )}
+
+          {/* Die Werte fuer den Ertragstafel-Rechner der Landesforst: eine
+              Zeile je Baumart statt eines Kastens je Art. Das Alter ist je
+              Art eintragbar (im Mischbestand selten gleich alt), leer gilt
+              das Bestandesalter. Der Kopierknopf steht immer da und wird
+              erst mit einer Hoehe aktiv - so springt nichts. */}
+          <div
+            style={{
+              ...beschriftung,
+              borderTop: `1px solid ${farben.line}`,
+              paddingTop: 10,
+              marginTop: 12,
+            }}
+          >
+            {t("FÜR DIE ERTRAGSTAFEL")}
+          </div>
+          <div
+            style={{
+              display: "grid",
+              gridTemplateColumns: "minmax(0, 1.3fr) 52px minmax(56px, 0.9fr) minmax(0, 0.6fr) 40px",
+              gap: 6,
+              fontSize: 11,
+              color: farben.muted,
+              padding: "6px 0 4px",
+            }}
+          >
+            <span>{t("Art")}</span>
+            <span>{t("Alter")}</span>
+            <span>{t("Höhe")}</span>
+            <span>{t("G")}</span>
+            <span />
+          </div>
+          {wzp.arten.map((a) => {
+            const z = erg.jeArt.find((x) => x.id === a.id);
+            if (!z || z.anzahl === 0) return null;
+            const hatHoehe = z.mittelHoehe > 0;
+            return (
+              <div
+                key={a.id}
+                style={{
+                  display: "grid",
+                  gridTemplateColumns: "minmax(0, 1.3fr) 52px minmax(56px, 0.9fr) minmax(0, 0.6fr) 40px",
+                  gap: 6,
+                  alignItems: "center",
+                  padding: "4px 0",
+                  borderTop: `1px solid ${farben.line}`,
+                  fontSize: 13,
+                  fontVariantNumeric: "tabular-nums",
+                }}
+              >
+                <span
+                  style={{
+                    fontWeight: 600,
+                    whiteSpace: "nowrap",
+                    overflow: "hidden",
+                    textOverflow: "ellipsis",
+                  }}
+                >
+                  {artName(a.name)}
+                </span>
+                <input
+                  value={a.alter ?? ""}
+                  onChange={(e) => aendere(a.id, (x) => ({ ...x, alter: e.target.value }))}
+                  placeholder={String(zahl(alter) || "?")}
+                  inputMode="numeric"
+                  aria-label={t("Alter {art}", { art: artName(a.name) })}
+                  style={{
+                    width: "100%",
+                    minWidth: 0,
+                    background: "transparent",
+                    border: "none",
+                    borderBottom: `1px solid ${farben.line}`,
+                    color: z.alterJahre ? farben.text : farben.verb,
+                    // 16 px, sonst zoomt iOS beim Antippen hinein.
+                    fontSize: 16,
+                    padding: "6px 0",
+                    outline: "none",
+                  }}
+                />
+                <span style={{ color: hatHoehe ? farben.text : farben.verb, whiteSpace: "nowrap" }}>
+                  {hatHoehe ? `${nk(z.mittelHoehe, 1)} m` : "?"}
+                </span>
+                <span>{nk(z.gHa, 0)}</span>
+                <button
+                  onClick={() => hatHoehe && kopieren(z)}
+                  disabled={!hatHoehe}
+                  aria-label={t("Kopieren")}
+                  style={{
+                    height: 36,
+                    background: "transparent",
+                    border: `1px solid ${farben.line}`,
+                    color: hatHoehe ? farben.text : farben.line,
+                    borderRadius: 8,
+                    fontSize: 15,
+                    cursor: hatHoehe ? "pointer" : "default",
+                  }}
+                >
+                  ⧉
+                </button>
+              </div>
+            );
+          })}
+          <div
+            style={{
+              display: "flex",
+              justifyContent: "space-between",
+              alignItems: "center",
+              gap: 10,
+              marginTop: 6,
+            }}
+          >
+            <span style={{ fontSize: 11, color: farben.muted, lineHeight: 1.4 }}>
+              {t("Werte kopieren, dann im Rechner eintragen")}
+            </span>
+            <a
+              href="https://brandenburg-forst.de/ertragstafel/"
+              target="_blank"
+              rel="noopener noreferrer"
+              style={{
+                flex: "0 0 auto",
+                color: farben.unverb,
+                fontSize: 13,
+                padding: "10px 0 10px 8px",
+                textDecoration: "none",
+              }}
+            >
+              {t("Rechner ›")}
+            </a>
+          </div>
         </div>
       )}
-
-      {wzp.arten.map((a) => {
-        const z = erg.jeArt.find((x) => x.id === a.id);
-        if (!z || z.anzahl === 0) return null;
-        return (
-          <div key={a.id} style={{ marginBottom: 14 }}>
-            <div style={{ fontSize: 14, fontWeight: 600 }}>{artName(a.name)}</div>
-                <div
-                  style={{
-                    fontSize: 12,
-                    color: farben.muted,
-                    marginTop: 6,
-                    lineHeight: 1.5,
-                  }}
-                >
-                  {t("{g} m²/ha", { g: z.gHa })}
-                  {z.vHa > 0
-                    ? t(" · {v} fm/ha (Formzahl {f})", {
-                        v: nk(z.vHa, 0),
-                        f: nk(z.formzahl, 2),
-                      })
-                    : ""}
-                  {z.nHa > 0 && (
-                    <>
-                      <br />
-                      {t("{n} Stämme/ha · Mittelstamm {d} cm", {
-                        n: nk(z.nHa, 0),
-                        d: nk(z.dg, 1),
-                      })}
-                      {z.vMittelstamm > 0
-                        ? t(" mit {v} fm", { v: nk(z.vMittelstamm, 2) })
-                        : ""}
-                    </>
-                  )}
-                </div>
-
-                {/* Die drei Werte fuer den Ertragstafel-Rechner. Das Alter
-                    steht hier als eigenes Feld: im Mischbestand ist die Buche
-                    unter der Kiefer selten gleich alt. Bleibt es leer, gilt
-                    das Bestandesalter von oben. */}
-                <div
-                  style={{
-                    marginTop: 8,
-                    border: `1px solid ${farben.line}`,
-                    borderRadius: 10,
-                    padding: "8px 10px",
-                    display: "flex",
-                    alignItems: "center",
-                    gap: 10,
-                  }}
-                >
-                  <div style={{ flex: 1, minWidth: 0 }}>
-                    <div
-                      style={{
-                        fontSize: 9,
-                        color: farben.muted,
-                        letterSpacing: 0.6,
-                      }}
-                    >
-                      {t("FÜR DIE ERTRAGSTAFEL")}
-                    </div>
-                    <div
-                      style={{
-                        fontSize: 13,
-                        marginTop: 3,
-                        display: "flex",
-                        alignItems: "baseline",
-                        flexWrap: "wrap",
-                        gap: 4,
-                        fontVariantNumeric: "tabular-nums",
-                      }}
-                    >
-                      <span>{t("Alter")}</span>
-                      <input
-                        value={a.alter ?? ""}
-                        onChange={(e) =>
-                          aendere(a.id, (x) => ({ ...x, alter: e.target.value }))
-                        }
-                        placeholder={String(zahl(alter) || "?")}
-                        inputMode="numeric"
-                        aria-label={t("Alter {art}", { art: artName(a.name) })}
-                        style={{
-                          width: 52,
-                          background: "transparent",
-                          border: "none",
-                          borderBottom: `1px solid ${farben.line}`,
-                          color: z.alterJahre ? farben.text : farben.verb,
-                          // 16 px, sonst zoomt iOS beim Antippen hinein.
-                          fontSize: 16,
-                          fontWeight: 700,
-                          padding: "6px 0",
-                          outline: "none",
-                        }}
-                      />
-                      <span>
-                        · {t("Höhe")}{" "}
-                        <b style={{ color: z.mittelHoehe > 0 ? farben.text : farben.verb }}>
-                          {z.mittelHoehe > 0 ? `${nk(z.mittelHoehe, 1)} m` : "?"}
-                        </b>{" "}
-                        · {t("G")} <b>{nk(z.gHa, 0)} m²/ha</b>
-                      </span>
-                    </div>
-                  </div>
-                  {z.mittelHoehe > 0 && (
-                    <button
-                      onClick={() => kopieren(z)}
-                      style={{
-                        background: "transparent",
-                        border: `1px solid ${farben.line}`,
-                        color: farben.text,
-                        borderRadius: 10,
-                        padding: "9px 14px",
-                        fontSize: 13,
-                        cursor: "pointer",
-                        whiteSpace: "nowrap",
-                      }}
-                    >
-                      {t("Kopieren")}
-                    </button>
-                  )}
-                </div>
-          </div>
-        );
-      })}
 
       {/* Neue Baumarten selten, also eingeklappt - wie in der Verjuengung. */}
       {artenOffen ? (
@@ -774,47 +779,6 @@ export default function Winkelzaehlprobe({
         </>
       )}
 
-      <a
-        href="https://brandenburg-forst.de/ertragstafel/"
-        target="_blank"
-        rel="noopener noreferrer"
-        style={{
-          display: "block",
-          textAlign: "center",
-          marginTop: 18,
-          border: `1px solid ${farben.line}`,
-          borderRadius: 10,
-          padding: "11px 0",
-          fontSize: 13,
-          color: farben.text,
-          textDecoration: "none",
-        }}
-      >
-        {t("Ertragstafel-Rechner öffnen ›")}
-      </a>
-      <div
-        style={{
-          fontSize: 10,
-          color: farben.muted,
-          marginTop: 6,
-          textAlign: "center",
-        }}
-      >
-        {t("Landesforst Brandenburg – Alter, Mittelhöhe und Grundfläche dort eintragen")}
-      </div>
-
-      <div
-        style={{
-          fontSize: 11,
-          color: farben.muted,
-          marginTop: 16,
-          lineHeight: 1.5,
-        }}
-      >
-        {t(
-          "Am Standpunkt einmal im Kreis drehen und jeden Baum zählen, der in Brusthöhe breiter erscheint als der Spalt am Zählstab. Grundfläche je Hektar = gezählte Bäume × Zählfaktor; der Vorrat ergibt sich daraus mit der mittleren Höhe und der Formzahl. Trägt man auch Durchmesser ein, kommt der Mittelstamm dazu und daraus die Stammzahl je Hektar.",
-        )}
-      </div>
     </div>
 
       <Hoehenmesser
