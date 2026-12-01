@@ -1133,6 +1133,10 @@ export const WOERTER = {
     "Click sound too",
   "Für Handys, die bei Webseiten nicht vibrieren. Lautstärke = Medien.":
     "For phones that don't vibrate for websites. Uses media volume.",
+  "Blatt für {datum}":
+    "Sheet for {datum}",
+  "Ja, für den {datum}":
+    "Yes, for {datum}",
   "Probe":
     "Test it",
   "Bluetooth-Gerät testen (Vertex, GNSS) …":

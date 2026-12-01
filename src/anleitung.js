@@ -15,7 +15,7 @@ export const ANLEITUNG = {
         punkte: [
           "Beim ersten Öffnen deine Person wählen: „Anonym (A–Z)“ mit einem Buchstaben oder „Mit Namen“, gemerkte Namen stehen zum Antippen da. Ohne Person wird nichts mit der Datenbank abgeglichen.",
           "Abteilung (Name oder Nummer) und die Fläche des Probekreises in m² eintragen, dann „Fertig“. Danach steht alles als eine Zeile oben, „ändern“ öffnet es wieder.",
-          "Datum prüfen: Steht das Blatt nicht auf heute, erscheint ein gelber Hinweis. Zählst du für heute, „Auf heute umstellen“ antippen.",
+          "Datum prüfen: Steht das Blatt nicht auf heute, erscheint ein gelber Hinweis. Zählst du für heute, „Auf heute umstellen“ antippen. Trägst du bewusst einen anderen Tag nach, den Tag darunter mit Ja bestätigen – dann bleibt nur eine schmale Zeile.",
         ],
       },
       {
@@ -61,7 +61,7 @@ export const ANLEITUNG = {
         punkte: [
           "When you first open it, choose your person: “Anonymous (A–Z)” with a letter or “With name”, saved names are offered to tap. Without a person, nothing is synced with the database.",
           "Enter the compartment (name or number) and the sample plot area in m², then “Done”. After that it all shows as one line at the top, “change” opens it again.",
-          "Check the date: if the sheet is not set to today, a yellow notice appears. If you are counting for today, tap “Switch to today”.",
+          "Check the date: if the sheet is not set to today, a yellow notice appears. If you are counting for today, tap “Switch to today”. If you are deliberately entering another day, confirm the day with Yes below – then only a thin line remains.",
         ],
       },
       {
