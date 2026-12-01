@@ -410,6 +410,8 @@ export const WOERTER = {
     "Copy the values, then enter them in the calculator",
   "Rechner ›":
     "Calculator ›",
+  "Alles auf diesem Handy gespeichert":
+    "Everything is saved on this phone",
   "Anleitung":
     "Manual",
   "Holt ...":

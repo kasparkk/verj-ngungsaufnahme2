@@ -143,7 +143,7 @@ export const ANLEITUNG = {
         titel: "Formzahlen und Export",
         punkte: [
           "Unter „Mehr“: „Formzahlen anpassen“ ändert die Formzahl je Baumart, bei Bedarf nach Höhe gestaffelt. Dort lässt sich auch der Standort kopieren.",
-          "Ganz unten: „Excel“ speichert die Aufnahme, „Geodaten“ den Standort mit den Ergebnissen.",
+          "Unter „Mehr“: „Excel“ speichert die Aufnahme, „Geodaten“ den Standort mit den Ergebnissen.",
         ],
       },
     ],
@@ -186,7 +186,7 @@ export const ANLEITUNG = {
         titel: "Form factors and export",
         punkte: [
           "Under “More”: “Adjust form factors” changes the form factor per species, staggered by height if needed. You can also copy the location there.",
-          "At the very bottom: “Excel” saves the survey, “Geodata” the location.",
+          "Under “More”: “Excel” saves the survey, “Geodata” the location with the results.",
         ],
       },
     ],
