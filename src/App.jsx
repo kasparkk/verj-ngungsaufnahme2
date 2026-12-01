@@ -337,6 +337,11 @@ export default function App() {
               dazu: t("Kurzes Ticken, wenn eine Pflanze gezählt ist."),
               probe: true,
             },
+            {
+              name: "ton",
+              titel: t("Klick-Ton dazu"),
+              dazu: t("Für Handys, die bei Webseiten nicht vibrieren. Lautstärke = Medien."),
+            },
           ].map((s) => {
             const an = einstellungen[s.name];
             return (
@@ -400,6 +405,7 @@ export default function App() {
             <button
               onClick={() => {
                 if (!stupsMoeglich()) {
+                  stups(400); // Ton bzw. iPhone-Haptik kommen trotzdem
                   setProbe(t("Dieses Gerät kennt keine Vibration."));
                   return;
                 }

@@ -1129,6 +1129,10 @@ export const WOERTER = {
     "Device uses an unknown channel – use ⚙ Bluetooth test",
   "Verbindung fehlgeschlagen":
     "Connection failed",
+  "Klick-Ton dazu":
+    "Click sound too",
+  "Für Handys, die bei Webseiten nicht vibrieren. Lautstärke = Medien.":
+    "For phones that don't vibrate for websites. Uses media volume.",
   "Probe":
     "Test it",
   "Bluetooth-Gerät testen (Vertex, GNSS) …":
