@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from "react";
-import { farben, leererKreis } from "./konfiguration.js";
+import { farben, leererKreis, START_BAUMARTEN, BAUMART_VORSCHLAEGE } from "./konfiguration.js";
+import TippVorschlaege from "./komponenten/TippVorschlaege.jsx";
 import ArtenWahl, { gemerkteArten, merkeArten } from "./komponenten/ArtenWahl.jsx";
 import {
   ladeAlles,
@@ -1311,6 +1312,7 @@ export default function Verjuengung() {
       {arten.length === 0 ? (
         <ArtenWahl
           vorschlaege={[]}
+          tippNamen={[...START_BAUMARTEN, ...BAUMART_VORSCHLAEGE]}
           gemerkt={gemerkteArten(VERJ_ARTEN_SCHLUESSEL)}
           anzeigeName={artName}
           allgemein
@@ -1426,11 +1428,17 @@ export default function Verjuengung() {
           {t("Hinzufügen")}
         </button>
       </div>
-
+      <TippVorschlaege
+        text={neueArt}
+        namen={[...gemerkteArten(VERJ_ARTEN_SCHLUESSEL), ...START_BAUMARTEN, ...BAUMART_VORSCHLAEGE]}
+        ausschliessen={arten.map((art) => art.name)}
+        anzeigeName={artName}
+        onWahl={(name) => artHinzufuegen(name)}
+      />
 
           <button
             onClick={() => setArtenOffen(false)}
-            style={{ ...leisteKnopf, width: "100%", marginTop: 12, padding: "11px 0", fontSize: 13, color: farben.muted }}
+            style={{ ...leisteKnopf, width: "100%", marginTop: 4, padding: "11px 0", fontSize: 13, color: farben.muted }}
           >
             {t("Schließen")}
           </button>

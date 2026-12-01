@@ -369,6 +369,7 @@ export default function Winkelzaehlprobe({
       {wzp.arten.length === 0 ? (
         <ArtenWahl
           vorschlaege={arten.map((b) => b.name)}
+          tippNamen={arten.map((b) => b.name)}
           gemerkt={gemerkteArten(WZP_ARTEN_SCHLUESSEL)}
           anzeigeName={artName}
           onEigene={onArtHinzu}

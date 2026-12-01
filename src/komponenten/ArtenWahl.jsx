@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { farben } from "../konfiguration.js";
 import { useT } from "../sprache.js";
+import TippVorschlaege from "./TippVorschlaege.jsx";
 
 /* Baumarten fuer ein neues Blatt waehlen.
 
@@ -37,7 +38,15 @@ export function merkeArten(schluessel, namen) {
    Straeucher oder anderes. Dann heisst es „Art“ statt „Baumart“, und es
    gibt keine Vorschlagsliste: Angeboten wird nur, was diese Person zuletzt
    gezaehlt hat, alles andere traegt sie selbst ein. */
-export default function ArtenWahl({ vorschlaege, gemerkt, anzeigeName, onEigene, onFertig, allgemein }) {
+export default function ArtenWahl({
+  vorschlaege,
+  gemerkt,
+  anzeigeName,
+  onEigene,
+  onFertig,
+  allgemein,
+  tippNamen = [],
+}) {
   const t = useT();
   const [gewaehlt, setGewaehlt] = useState(() => [...gemerkt]);
   const [eigene, setEigene] = useState([]);
@@ -59,8 +68,8 @@ export default function ArtenWahl({ vorschlaege, gemerkt, anzeigeName, onEigene,
       alt.some((n) => gleich(n, name)) ? alt.filter((n) => !gleich(n, name)) : [...alt, name],
     );
 
-  const eigeneDazu = () => {
-    const name = entwurf.trim();
+  const eigeneDazu = (gewaehlterName) => {
+    const name = (gewaehlterName ?? entwurf).trim();
     if (!name) return;
     const vorhanden = sichtbar.find((n) => gleich(n, name)) ?? liste.find((n) => gleich(n, name));
     if (vorhanden) {
@@ -170,7 +179,7 @@ export default function ArtenWahl({ vorschlaege, gemerkt, anzeigeName, onEigene,
           }}
         />
         <button
-          onClick={eigeneDazu}
+          onClick={() => eigeneDazu()}
           style={{
             background: farben.surfaceHi,
             border: `1px solid ${farben.line}`,
@@ -184,6 +193,13 @@ export default function ArtenWahl({ vorschlaege, gemerkt, anzeigeName, onEigene,
           {t("Hinzufügen")}
         </button>
       </div>
+      <TippVorschlaege
+        text={entwurf}
+        namen={tippNamen}
+        ausschliessen={gewaehlt}
+        anzeigeName={anzeigeName}
+        onWahl={(name) => eigeneDazu(name)}
+      />
       {/* Platz fuer den Fehlertext ist immer da, damit nichts springt. */}
       <div style={{ fontSize: 11, color: farben.verb, minHeight: 16, marginTop: 4 }}>{fehler}</div>
 
