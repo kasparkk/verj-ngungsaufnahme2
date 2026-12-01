@@ -406,6 +406,10 @@ export const WOERTER = {
     "Enter below what you are counting",
   "Erst oben etwas eintragen":
     "Enter something above first",
+  "Werte kopieren, dann im Rechner eintragen":
+    "Copy the values, then enter them in the calculator",
+  "Rechner ›":
+    "Calculator ›",
   "Anleitung":
     "Manual",
   "Holt ...":
