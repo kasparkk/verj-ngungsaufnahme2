@@ -271,7 +271,7 @@ export const ANLEITUNG = {
         punkte: [
           "Hier steht alles, was auf diesem Handy aufgenommen ist: Zählblätter, Baummessungen und Monitoring-Punkte, nach Tag sortiert. Oben lässt sich nach Bereich filtern.",
           "Ein Tipp öffnet den Eintrag in seinem Bereich. Ein Zählblatt von einem anderen Tag geht direkt auf, ohne gelbe Rückfrage. Eine ältere Baummessung wird wieder zur laufenden, die bisherige kommt dafür in die Liste.",
-          "„⤓ Alles sichern (Datei)“ speichert alle Aufnahmen als eine Datei, z. B. vor einem Handywechsel.",
+          "„⤓ Alles sichern (Datei)“ speichert alle Aufnahmen als eine Datei, z. B. vor einem Handywechsel. Mit „Auswählen“ lassen sich Einträge ankreuzen und löschen, nur auf diesem Handy, die Datenbank bleibt unberührt.",
         ],
       },
     ],
@@ -281,7 +281,7 @@ export const ANLEITUNG = {
         punkte: [
           "Everything recorded on this phone is listed here: counting sheets, tree measurements and monitoring points, sorted by day. Filter by area at the top.",
           "A tap opens the entry in its area. A counting sheet from another day opens directly, without the yellow question. An older tree measurement becomes the current one again, and the current one moves into the list.",
-          "“⤓ Back up everything (file)” saves all recordings as one file, e.g. before switching phones.",
+          "“⤓ Back up everything (file)” saves all recordings as one file, e.g. before switching phones. With “Select” you can tick entries and delete them, only on this phone, the database stays untouched.",
         ],
       },
     ],

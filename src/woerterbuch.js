@@ -1169,6 +1169,16 @@ export const WOERTER = {
     "open",
   "Heute":
     "Today",
+  "Auswählen":
+    "Select",
+  "Alle wählen":
+    "Select all",
+  "Wirklich löschen ({n})":
+    "Really delete ({n})",
+  "🗑 Löschen ({n})":
+    "🗑 Delete ({n})",
+  "Löscht nur auf diesem Handy. Was schon in der Datenbank ist, bleibt dort.":
+    "Deletes only on this phone. Anything already in the database stays there.",
   "Probe":
     "Test it",
   "Bluetooth-Gerät testen (Vertex, GNSS) …":
