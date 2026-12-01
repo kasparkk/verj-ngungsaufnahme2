@@ -169,6 +169,8 @@ export default function Winkelzaehlprobe({
   formzahlStufen,
   setHinweis,
 }) {
+  const [artenOffen, setArtenOffen] = useState(false);
+  const [messenOffen, setMessenOffen] = useState({});
   const t = useT();
   const [neueHoehe, setNeueHoehe] = useState({});
   const [neuerDm, setNeuerDm] = useState({});
@@ -302,6 +304,140 @@ export default function Winkelzaehlprobe({
       {/* Ergebnis */}
       <Grenzstamm zaehlfaktor={wzp.zaehlfaktor} />
 
+
+      {/* Je Baumart */}
+      {wzp.arten.map((a) => {
+        const z = erg.jeArt.find((x) => x.id === a.id);
+        return (
+          <div key={a.id} style={{ marginBottom: 18 }}>
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "baseline",
+                marginBottom: 6,
+              }}
+            >
+              <div style={{ fontSize: 16, fontWeight: 600 }}>{artName(a.name)}</div>
+              <button
+                onClick={() => artWeg(a.id)}
+                style={{
+                  background: "none",
+                  border: "none",
+                  color:
+                    a.anzahl > 0 ||
+                    a.hoehen.length ||
+                    (a.durchmesser ?? []).length
+                      ? farben.line
+                      : farben.muted,
+                  fontSize: 12,
+                  padding: "9px 4px",
+                  cursor:
+                    a.anzahl > 0 ||
+                    a.hoehen.length ||
+                    (a.durchmesser ?? []).length
+                      ? "default"
+                      : "pointer",
+                }}
+              >
+                {t("entfernen")}
+              </button>
+            </div>
+
+            <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+              <ZaehlBox
+                label={t("gezählt")}
+                wert={a.anzahl}
+                farbe={farben.unverb}
+                onPlus={() =>
+                  aendere(a.id, (x) => ({ ...x, anzahl: x.anzahl + 1 }))
+                }
+                onMinus={() =>
+                  aendere(a.id, (x) => ({
+                    ...x,
+                    anzahl: Math.max(0, x.anzahl - 1),
+                  }))
+                }
+                onSet={(n) =>
+                  aendere(a.id, (x) => ({ ...x, anzahl: Math.max(0, n) }))
+                }
+                kompakt
+              />
+
+              {/* Hoehen und BHD braucht man nur fuer wenige Baeume, also
+                  eingeklappt: So stehen drei Baumarten auf einem Bildschirm.
+                  Auf- und Zuklappen nur per Tipp, nie von selbst. */}
+              <button
+                onClick={() => setMessenOffen((alt) => ({ ...alt, [a.id]: !alt[a.id] }))}
+                aria-expanded={Boolean(messenOffen[a.id])}
+                style={{
+                  width: "100%",
+                  display: "flex",
+                  justifyContent: "space-between",
+                  alignItems: "center",
+                  background: "transparent",
+                  border: `1px solid ${farben.line}`,
+                  color: farben.text,
+                  borderRadius: 10,
+                  padding: "12px 12px",
+                  fontSize: 13,
+                  cursor: "pointer",
+                }}
+              >
+                <span>
+                  {t("Höhen {h} · BHD {d}", {
+                    h: a.hoehen.length,
+                    d: (a.durchmesser ?? []).length,
+                  })}
+                  {z.mittelHoehe > 0 && (
+                    <span style={{ color: farben.muted }}>
+                      {" · "}
+                      {t("Mittel {h} m", { h: nk(z.mittelHoehe, 1) })}
+                    </span>
+                  )}
+                </span>
+                <span style={{ color: farben.muted }}>{messenOffen[a.id] ? "▴" : "▾"}</span>
+              </button>
+              {messenOffen[a.id] && (
+              <div style={{ display: "flex", gap: 10 }}>
+                <WerteFeld
+                  titel={t("HÖHEN")}
+                  einheit="m"
+                  werte={a.hoehen}
+                  entwurf={neueHoehe[a.id] ?? ""}
+                  setEntwurf={(w) =>
+                    setNeueHoehe((alt) => ({ ...alt, [a.id]: w }))
+                  }
+                  onHinzu={() => hoeheHinzu(a.id)}
+                  onWeg={(i) => hoeheWeg(a.id, i)}
+                  onMessen={() => setMessenFuer(a.id)}
+                  mittelwert={z.mittelHoehe}
+                  mittelText={t("Mittel {h} m", { h: nk(z.mittelHoehe, 1) })}
+                />
+                <WerteFeld
+                  titel={t("BHD")}
+                  einheit="cm"
+                  werte={a.durchmesser ?? []}
+                  entwurf={neuerDm[a.id] ?? ""}
+                  setEntwurf={(w) =>
+                    setNeuerDm((alt) => ({ ...alt, [a.id]: w }))
+                  }
+                  onHinzu={() => dmHinzu(a.id)}
+                  onWeg={(i) => dmWeg(a.id, i)}
+                  mittelwert={z.dg}
+                  mittelText={t("Mittelstamm {d} cm", { d: nk(z.dg, 1) })}
+                />
+              </div>
+              )}
+            </div>
+
+          </div>
+        );
+      })}
+
+      {/* Ergebnisse stehen unter den Zaehlfeldern, nicht darueber und nicht
+          dazwischen: Sie erscheinen mit der ersten gezaehlten Pflanze, und
+          oberhalb wuerden sie alle Zaehlfelder nach unten schieben. */}
       {erg.gesamt.anzahl > 0 && (
         <div
           style={{
@@ -362,98 +498,12 @@ export default function Winkelzaehlprobe({
         </div>
       )}
 
-      {/* Je Baumart */}
       {wzp.arten.map((a) => {
         const z = erg.jeArt.find((x) => x.id === a.id);
+        if (!z || z.anzahl === 0) return null;
         return (
-          <div key={a.id} style={{ marginBottom: 18 }}>
-            <div
-              style={{
-                display: "flex",
-                justifyContent: "space-between",
-                alignItems: "baseline",
-                marginBottom: 6,
-              }}
-            >
-              <div style={{ fontSize: 16, fontWeight: 600 }}>{artName(a.name)}</div>
-              <button
-                onClick={() => artWeg(a.id)}
-                style={{
-                  background: "none",
-                  border: "none",
-                  color:
-                    a.anzahl > 0 ||
-                    a.hoehen.length ||
-                    (a.durchmesser ?? []).length
-                      ? farben.line
-                      : farben.muted,
-                  fontSize: 12,
-                  padding: "9px 4px",
-                  cursor:
-                    a.anzahl > 0 ||
-                    a.hoehen.length ||
-                    (a.durchmesser ?? []).length
-                      ? "default"
-                      : "pointer",
-                }}
-              >
-                {t("entfernen")}
-              </button>
-            </div>
-
-            <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-              <ZaehlBox
-                label={t("gezählt")}
-                wert={a.anzahl}
-                farbe={farben.unverb}
-                onPlus={() =>
-                  aendere(a.id, (x) => ({ ...x, anzahl: x.anzahl + 1 }))
-                }
-                onMinus={() =>
-                  aendere(a.id, (x) => ({
-                    ...x,
-                    anzahl: Math.max(0, x.anzahl - 1),
-                  }))
-                }
-                onSet={(n) =>
-                  aendere(a.id, (x) => ({ ...x, anzahl: Math.max(0, n) }))
-                }
-                gross
-              />
-
-              <div style={{ display: "flex", gap: 10 }}>
-                <WerteFeld
-                  titel={t("HÖHEN")}
-                  einheit="m"
-                  werte={a.hoehen}
-                  entwurf={neueHoehe[a.id] ?? ""}
-                  setEntwurf={(w) =>
-                    setNeueHoehe((alt) => ({ ...alt, [a.id]: w }))
-                  }
-                  onHinzu={() => hoeheHinzu(a.id)}
-                  onWeg={(i) => hoeheWeg(a.id, i)}
-                  onMessen={() => setMessenFuer(a.id)}
-                  mittelwert={z.mittelHoehe}
-                  mittelText={t("Mittel {h} m", { h: nk(z.mittelHoehe, 1) })}
-                />
-                <WerteFeld
-                  titel={t("BHD")}
-                  einheit="cm"
-                  werte={a.durchmesser ?? []}
-                  entwurf={neuerDm[a.id] ?? ""}
-                  setEntwurf={(w) =>
-                    setNeuerDm((alt) => ({ ...alt, [a.id]: w }))
-                  }
-                  onHinzu={() => dmHinzu(a.id)}
-                  onWeg={(i) => dmWeg(a.id, i)}
-                  mittelwert={z.dg}
-                  mittelText={t("Mittelstamm {d} cm", { d: nk(z.dg, 1) })}
-                />
-              </div>
-            </div>
-
-            {z.anzahl > 0 && (
-              <>
+          <div key={a.id} style={{ marginBottom: 14 }}>
+            <div style={{ fontSize: 14, fontWeight: 600 }}>{artName(a.name)}</div>
                 <div
                   style={{
                     fontSize: 12,
@@ -568,13 +618,13 @@ export default function Winkelzaehlprobe({
                     </button>
                   )}
                 </div>
-              </>
-            )}
           </div>
         );
       })}
 
-      <div style={{ marginTop: 4 }}>
+      {/* Neue Baumarten selten, also eingeklappt - wie in der Verjuengung. */}
+      {artenOffen ? (
+      <div style={{ marginTop: 4, marginBottom: 14 }}>
         <div style={{ ...beschriftung, marginBottom: 6 }}>{t("BAUMART ERGÄNZEN")}</div>
         {offeneArten.length > 0 && (
           <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
@@ -611,7 +661,41 @@ export default function Winkelzaehlprobe({
           }}
           setHinweis={setHinweis}
         />
+        <button
+          onClick={() => setArtenOffen(false)}
+          style={{
+            width: "100%",
+            background: "transparent",
+            border: `1px solid ${farben.line}`,
+            color: farben.muted,
+            borderRadius: 10,
+            padding: "11px 0",
+            fontSize: 13,
+            marginTop: 12,
+            cursor: "pointer",
+          }}
+        >
+          {t("Schließen")}
+        </button>
       </div>
+      ) : (
+        <button
+          onClick={() => setArtenOffen(true)}
+          style={{
+            width: "100%",
+            background: "transparent",
+            border: `1px dashed ${farben.line}`,
+            color: farben.muted,
+            borderRadius: 12,
+            padding: "13px 0",
+            fontSize: 14,
+            marginBottom: 14,
+            cursor: "pointer",
+          }}
+        >
+          {t("+ Baumart")}
+        </button>
+      )}
 
       <a
         href="https://brandenburg-forst.de/ertragstafel/"

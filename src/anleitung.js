@@ -108,7 +108,7 @@ export const ANLEITUNG = {
         punkte: [
           "Ort bzw. Bestand und das Alter eintragen. Ein neuer Name fragt, ob eine neue Aufnahme beginnt oder nur umbenannt wird.",
           "Oben das Verfahren wählen: „Winkelzählprobe“ oder „Einzelbäume“.",
-          "„📍 Standort erfassen“ speichert, wo gemessen wurde.",
+          "„📍 Standort erfassen“ speichert, wo gemessen wurde. Dann „Fertig“: Alles steht als eine Zeile oben, „ändern“ öffnet es wieder.",
         ],
       },
       {
@@ -116,7 +116,7 @@ export const ANLEITUNG = {
         punkte: [
           "Zählfaktor einstellen, dann je Baumart die Bäume zählen, die mitzählen.",
           "Unsicher bei einem Baum: „Grenzstamm prüfen“. BHD und Entfernung eintragen (oder mit AR messen), die App sagt „zählt mit“ oder „zählt nicht“.",
-          "Für den Vorrat mindestens eine Höhe messen.",
+          "Für den Vorrat mindestens eine Höhe messen: unter der Baumart die Zeile mit Höhen und BHD aufklappen.",
           "Unten stehen Grundfläche, Vorrat und Stämme je Hektar. „FÜR DIE ERTRAGSTAFEL“ liefert Alter, Mittelhöhe und Grundfläche, „Ertragstafel-Rechner öffnen ›“ führt zur Landesforst.",
         ],
       },
@@ -140,8 +140,8 @@ export const ANLEITUNG = {
       {
         titel: "Formzahlen und Export",
         punkte: [
-          "„Formzahlen anpassen“: Formzahl je Baumart ändern und bei Bedarf nach Höhe staffeln.",
-          "Ganz unten: „Excel“ speichert die Aufnahme, „Geodaten“ den Standort.",
+          "Unter „Mehr“: „Formzahlen anpassen“ ändert die Formzahl je Baumart, bei Bedarf nach Höhe gestaffelt. Dort lässt sich auch der Standort kopieren.",
+          "Ganz unten: „Excel“ speichert die Aufnahme, „Geodaten“ den Standort mit den Ergebnissen.",
         ],
       },
     ],
@@ -151,7 +151,7 @@ export const ANLEITUNG = {
         punkte: [
           "Enter the site or stand and the age. A new name asks whether to start a new survey or only rename it.",
           "Choose the method at the top: “Angle count sampling” or “Individual trees”.",
-          "“📍 Record location” saves where you measured.",
+          "“📍 Record location” saves where you measured. Then “Done”: it all shows as one line at the top, “change” opens it again.",
         ],
       },
       {
@@ -159,7 +159,7 @@ export const ANLEITUNG = {
         punkte: [
           "Set the basal area factor, then count the trees that are in for each species.",
           "Unsure about a tree: “Check borderline tree”. Enter DBH and distance (or measure with AR), the app says “counts” or “does not count”.",
-          "For volume, measure at least one height.",
+          "For volume, measure at least one height: open the row with heights and DBH under the species.",
           "Below are basal area, volume and stems per hectare. “FOR THE YIELD TABLE” gives age, mean height and basal area, “Open the yield table calculator ›” goes to the state forestry site.",
         ],
       },
@@ -183,7 +183,7 @@ export const ANLEITUNG = {
       {
         titel: "Form factors and export",
         punkte: [
-          "“Adjust form factors”: change the form factor per species and stagger it by height if needed.",
+          "Under “More”: “Adjust form factors” changes the form factor per species, staggered by height if needed. You can also copy the location there.",
           "At the very bottom: “Excel” saves the survey, “Geodata” the location.",
         ],
       },
