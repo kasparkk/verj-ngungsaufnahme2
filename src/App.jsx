@@ -11,6 +11,7 @@ import { stups, stupsMoeglich } from "./stups.js";
 import Verjuengung from "./Verjuengung.jsx";
 import Baummessung from "./Baummessung.jsx";
 import Monitoring from "./Monitoring.jsx";
+import Daten from "./Daten.jsx";
 import Anleitung from "./komponenten/Anleitung.jsx";
 import BluetoothTest from "./komponenten/BluetoothTest.jsx";
 
@@ -25,13 +26,20 @@ const SEITE_SCHLUESSEL = "app:seite";
 /* Welche Bereiche oben stehen, je Handy gemerkt: Nicht jeder braucht alle
    drei. Ausgeblendet heisst nur nicht angezeigt - die Daten bleiben. */
 const BEREICHE_SCHLUESSEL = "app:bereiche";
-const ALLE_BEREICHE = ["verjuengung", "baum", "monitoring"];
-const ZEICHEN = { verjuengung: "🌱", baum: "🌲", monitoring: "📋" };
+const DATEN_GESEHEN = "app:bereiche-daten";
+const ALLE_BEREICHE = ["verjuengung", "baum", "monitoring", "daten"];
+const ZEICHEN = { verjuengung: "🌱", baum: "🌲", monitoring: "📋", daten: "🗂" };
 
 function bereicheLaden() {
   try {
     const gemerkt = JSON.parse(localStorage.getItem(BEREICHE_SCHLUESSEL));
     const gueltig = Array.isArray(gemerkt) ? gemerkt.filter((b) => ALLE_BEREICHE.includes(b)) : [];
+    /* „Daten“ kam spaeter dazu: Wer seine Bereiche gemerkt hat, bevor es
+       ihn gab, bekommt ihn einmal dazu - ausgeblendet hat er ihn ja nie. */
+    if (gueltig.length && !localStorage.getItem(DATEN_GESEHEN)) {
+      localStorage.setItem(DATEN_GESEHEN, "1");
+      if (!gueltig.includes("daten")) gueltig.push("daten");
+    }
     if (gueltig.length) return gueltig;
   } catch {
     // Nichts oder Unlesbares gemerkt: alle zeigen.
@@ -100,8 +108,9 @@ export default function App() {
     verjuengung: t("Zählen"),
     baum: t("Baummessung"),
     monitoring: t("Monitoring"),
+    daten: t("Daten"),
   };
-  const kurzName = { verjuengung: t("Zählen"), baum: t("Bäume"), monitoring: t("Monitoring") };
+  const kurzName = { verjuengung: t("Zählen"), baum: t("Bäume"), monitoring: t("Monitoring"), daten: t("Daten") };
 
   /* Runde Knoepfe statt Reiter: Sie lassen sich ausblenden, ohne dass die
      uebrigen breiter werden und die Zeile anders aussieht. Feste Breite,
@@ -445,7 +454,7 @@ export default function App() {
         <Anleitung
           seite={seite}
           titel={
-            { verjuengung: t("Zählen"), baum: t("Baummessung"), monitoring: t("Monitoring") }[
+            { verjuengung: t("Zählen"), baum: t("Baummessung"), monitoring: t("Monitoring"), daten: t("Daten") }[
               seite
             ]
           }
@@ -456,6 +465,7 @@ export default function App() {
       {seite === "verjuengung" && <Verjuengung />}
       {seite === "baum" && <Baummessung />}
       {seite === "monitoring" && <Monitoring />}
+      {seite === "daten" && <Daten oeffne={wechseln} />}
     </div>
   );
 }

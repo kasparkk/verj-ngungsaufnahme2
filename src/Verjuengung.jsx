@@ -12,6 +12,7 @@ import {
   VERJ_ARTEN_SCHLUESSEL,
 } from "./speicher.js";
 import { normDatum, zeigeDatum, wochentag } from "./datum.js";
+import { OEFFNEN_SCHLUESSEL } from "./Daten.jsx";
 import { baueTabelle, baueZeilen } from "./tabelle.js";
 import { baueXlsx } from "bausteine/export";
 import PersonWahl, {
@@ -109,6 +110,19 @@ export default function Verjuengung() {
   // Aufnahmen beim Start vom Geraet laden (aelterer Stand wird mit uebernommen).
   useEffect(() => {
     const stand = ladeAlles();
+    /* Aus „Daten“ geoeffnet: dann genau dieses Blatt, auch wenn es nicht
+       von heute ist - und der Tag gilt als bewusst gewaehlt. */
+    let ziel = null;
+    try {
+      ziel = JSON.parse(localStorage.getItem(OEFFNEN_SCHLUESSEL) ?? "null");
+      localStorage.removeItem(OEFFNEN_SCHLUESSEL);
+    } catch {
+      ziel = null;
+    }
+    if (ziel) {
+      stand.trupp = ziel.trupp ?? stand.trupp;
+      stand.abteilung = ziel.abteilung ?? stand.abteilung;
+    }
     /* Alte Speicherstaende koennen freien Text enthalten. "c" wird zu "C",
        alles andere faellt weg - lieber einmal neu waehlen als unbemerkt
        unter einem falschen Namen weiterzaehlen. */
@@ -128,8 +142,9 @@ export default function Verjuengung() {
        einen alten Zettel nachtraegt, stellt das Datum von Hand zurueck und
        bekommt sein Blatt samt allem, was darauf steht, wieder hervor -
        verloren geht nichts, es faengt nur nicht mehr von selbst dort an. */
-    const tag = heute();
+    const tag = ziel?.datum || heute();
     setDatum(tag);
+    if (ziel?.datum && ziel.datum !== heute()) setTagBestaetigt(ziel.datum);
 
     const schluessel = blattSchluessel(stand.trupp, tag, stand.abteilung);
     const { [schluessel]: offenes, ...uebrige } = stand.blaetter;
