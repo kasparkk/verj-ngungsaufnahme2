@@ -20,7 +20,7 @@ export const beschriftung = {
    er nur Titel und Stand (z. B. „✓“ oder „2 offen“), damit man auf einen
    Blick sieht, was noch fehlt - statt durch fuenf Bildschirme zu scrollen.
    Auf- und zuklappen nur per Tipp, nie von selbst. */
-export function Abschnitt({ titel, hinweis, children, offen, onUmschalten, stand, standFarbe }) {
+export function Abschnitt({ titel, hinweis, wozu, children, offen, onUmschalten, stand, standFarbe }) {
   if (onUmschalten) {
     return (
       <div
@@ -51,7 +51,17 @@ export function Abschnitt({ titel, hinweis, children, offen, onUmschalten, stand
             WebkitTapHighlightColor: "transparent",
           }}
         >
-          <span style={{ minWidth: 0 }}>{titel}</span>
+          {/* wozu: eine Zeile unter dem Titel, die sagt, warum man den
+              (freiwilligen) Abschnitt aufmachen sollte. Steht immer da,
+              auf- wie zugeklappt - so springt beim Umschalten nichts. */}
+          <span style={{ minWidth: 0 }}>
+            {titel}
+            {wozu && (
+              <span style={{ display: "block", fontSize: 11, fontWeight: 400, color: farben.muted, lineHeight: 1.4, marginTop: 3 }}>
+                {wozu}
+              </span>
+            )}
+          </span>
           <span
             style={{
               flex: "0 0 auto",

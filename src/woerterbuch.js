@@ -1179,6 +1179,16 @@ export const WOERTER = {
     "🗑 Delete ({n})",
   "Löscht nur auf diesem Handy. Was schon in der Datenbank ist, bleibt dort.":
     "Deletes only on this phone. Anything already in the database stays there.",
+  "📍 Handy":
+    "📍 Phone",
+  "✎ Messstab":
+    "✎ GNSS pole",
+  "📶 Bluetooth":
+    "📶 Bluetooth",
+  "Wozu: damit man den Punkt nächstes Mal wiederfindet. Abstand geht auch per Vertex.":
+    "Why: so the point can be found again next time. Distance can come from the Vertex.",
+  "Nötig für Vorrat und Ertragstafel – ein paar Bäume je Art reichen.":
+    "Needed for volume and the yield table – a few trees per species are enough.",
   "Probe":
     "Test it",
   "Bluetooth-Gerät testen (Vertex, GNSS) …":

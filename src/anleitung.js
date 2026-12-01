@@ -205,7 +205,7 @@ export const ANLEITUNG = {
       {
         titel: "Kopf (A bis D)",
         punkte: [
-          "Die Abschnitte A bis D klappen per Tipp auf und zeigen zugeklappt, wie viele Angaben noch offen sind. A: Name, Gebiet, Probekreis-Radius. Zum Sollpunkt führt „➤ Entfernung und Richtung zum Sollpunkt“. Die Ist-Position mit dem Handy erfassen: die App mittelt bis zu 30 Sekunden lang, erneutes Tippen übernimmt sofort. Oder vom Messstab (UTM 33N) eintragen.",
+          "Die Abschnitte A bis D klappen per Tipp auf und zeigen zugeklappt, wie viele Angaben noch offen sind. A: Name, Gebiet, Probekreis-Radius. Zum Sollpunkt führt „➤ Entfernung und Richtung zum Sollpunkt“. Bei der Ist-Position oben die Quelle wählen: „📍 Handy“ mittelt bis zu 30 Sekunden (erneutes Tippen übernimmt sofort), „✎ Messstab“ zum Eintippen von Rechts- und Hochwert (UTM 33N), „📶 Bluetooth“ übernimmt die Position direkt vom Messstab. Beim Referenzbaum holt „📶 Abstand vom Vertex übernehmen“ die nächste Vertex-Messung.",
           "Liegt der Punkt woanders als geplant: „Punkt als verlegt vermerken“. Einen Referenzbaum mit BHD, Winkel und Abstand eintragen.",
           "B: Ziel-Profil und Verbissziele. C: Bestandesbeschreibung, daraus ergibt sich „Verjüngungsfreundlich“.",
           "D: Zielbaumarten. Nur aktive Baumarten stehen bei der Pflanzenaufnahme zur Wahl.",
@@ -240,7 +240,7 @@ export const ANLEITUNG = {
       {
         titel: "General (A to D)",
         punkte: [
-          "Sections A to D open with a tap and, when closed, show how many entries are still open. A: name, area, sample plot radius. “➤ Distance and bearing to the target point” guides you there. Record the actual position with the phone: the app averages for up to 30 seconds, tapping again takes the position right away. Or enter it from the GNSS pole (UTM 33N).",
+          "Sections A to D open with a tap and, when closed, show how many entries are still open. A: name, area, sample plot radius. “➤ Distance and bearing to the target point” guides you there. For the actual position, pick the source at the top: “📍 Phone” averages for up to 30 seconds (tapping again takes it right away), “✎ GNSS pole” to type in easting and northing (UTM 33N), “📶 Bluetooth” takes the position straight from the pole. For the reference tree, “📶 Take distance from the Vertex” fills in the next Vertex measurement.",
           "If the point lies elsewhere than planned: “Note the point as relocated”. Enter a reference tree with DBH, angle and distance.",
           "B: target profile and browsing targets. C: stand description, which gives “Favourable for regeneration”.",
           "D: target tree species. Only active species can be chosen when recording plants.",
