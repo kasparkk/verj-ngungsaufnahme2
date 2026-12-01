@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
 import { farben } from "../konfiguration.js";
 import {
   BAUMARTEN, BZT_LISTE, MISCHUNG, SCHICHTUNG, STRUKTUR, VERBISSZIEL_STUFEN,
@@ -13,7 +13,7 @@ import { Abschnitt, Feld, TextFeld, AuswahlFeld, KnopfWahl, JaNein, beschriftung
 import { useT, artName, t, zahlOrt } from "../sprache.js";
 import KoordinatenKopieren from "../komponenten/KoordinatenKopieren.jsx";
 import { nk as nkBaustein } from "bausteine/zahlen";
-import { ortung } from "bausteine/gps";
+import { starteMittelung, MITTEL_ZEIT_MS } from "./mitteln.js";
 
 const nk = (wert, stellen = 1) => nkBaustein(wert, stellen, zahlOrt());
 
@@ -83,24 +83,40 @@ export default function Kopf({ punkt, aendere, setHinweis }) {
     aendere((p) => ({ ...p, referenz: { ...p.referenz, [feld]: wert } }));
   const setzeFeld = (feld) => (wert) => aendere((p) => ({ ...p, [feld]: wert }));
 
-  const orten = async () => {
+  /* Ist-Position: sammelt bis zu 30 s lang Fixe und mittelt sie (mitteln.js).
+     Erneutes Tippen waehrend des Mittelns uebernimmt den Stand sofort -
+     wer nicht warten will, tippt zweimal und hat den ersten Fix. */
+  const [mittel, setMittel] = useState(null);
+  const beenden = useRef(null);
+  useEffect(() => () => beenden.current?.(), []);
+  const orten = () => {
+    if (beenden.current) return beenden.current();
     setGpsLaeuft(true);
-    try {
-      const { breite, laenge, genauigkeit } = await ortung();
-      aendere((p) => ({
-        ...p,
-        lat: breite,
-        lon: laenge,
-        genauigkeit,
-        quelle: "geraet",
-        verlegt:
-          giltAlsVerlegt(p.sollLat, p.sollLon, breite, laenge, p.radius, genauigkeit) ?? p.verlegt,
-      }));
-    } catch (fehler) {
-      setHinweis(t(fehler.grund === "kein-gps" ? "Kein GPS auf diesem Gerät" : "Standort nicht verfügbar"));
-    } finally {
-      setGpsLaeuft(false);
-    }
+    setMittel(null);
+    beenden.current = starteMittelung({
+      beiFix: setMittel,
+      fertig: ({ breite, laenge, genauigkeit, anzahl }) => {
+        beenden.current = null;
+        setGpsLaeuft(false);
+        setMittel(null);
+        aendere((p) => ({
+          ...p,
+          lat: breite,
+          lon: laenge,
+          genauigkeit,
+          messungen: anzahl,
+          quelle: "geraet",
+          verlegt:
+            giltAlsVerlegt(p.sollLat, p.sollLon, breite, laenge, p.radius, genauigkeit) ?? p.verlegt,
+        }));
+      },
+      fehler: (grund) => {
+        beenden.current = null;
+        setGpsLaeuft(false);
+        setMittel(null);
+        setHinweis(t(grund === "kein-gps" ? "Kein GPS auf diesem Gerät" : "Standort nicht verfügbar"));
+      },
+    });
   };
 
   /* Uebernimmt die am Messstab abgelesene Koordinate. Gerechnet wird
@@ -243,10 +259,13 @@ export default function Kopf({ punkt, aendere, setHinweis }) {
               width: "100%", background: farben.surfaceHi, border: `1px solid ${farben.line}`,
               borderRadius: 10, color: farben.text, padding: "13px 11px", fontSize: 15,
               cursor: "pointer", textAlign: "left",
+              whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis",
             }}
           >
             {gpsLaeuft
-              ? t("📍 Position wird gesucht …")
+              ? mittel
+                ? `📍 ${t("Mitteln")} ${mittel.sekunden}/${MITTEL_ZEIT_MS / 1000} s · ±${nk(mittel.genauigkeit, 1)} m`
+                : t("📍 Position wird gesucht …")
               : punkt.lat != null
                 ? `📍 ${punkt.lat.toFixed(6)}, ${punkt.lon.toFixed(6)}` +
                   (punkt.genauigkeit != null ? `  ±${nk(punkt.genauigkeit, 2)} m` : "")
@@ -257,7 +276,9 @@ export default function Kopf({ punkt, aendere, setHinweis }) {
             <div style={{ marginTop: 4 }}>
               <KoordinatenKopieren breite={punkt.lat} laenge={punkt.lon} />
               <div style={{ fontSize: 10, color: farben.muted }}>
-                {punkt.quelle === "stab" ? t("vom Messstab") : punkt.quelle === "geraet" ? t("vom Handy") : ""}
+                {punkt.quelle === "stab" ? t("vom Messstab") : punkt.quelle === "geraet"
+                  ? t("vom Handy") + (punkt.messungen > 1 ? ` · ${t("Mittel aus")} ${punkt.messungen} ${t("Messungen")}` : "")
+                  : ""}
               </div>
             </div>
           )}

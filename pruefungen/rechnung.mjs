@@ -12,6 +12,7 @@ import {
   entfernungAusNeigung, NEIGUNG_GRENZE_M,
 } from "../src/baum/hoehe.js";
 import { grenzRadius, zaehltMit, grundflaeche, volumen, formzahlFuer, wzpAuswerten } from "../src/baum/berechnung.js";
+import { mittle } from "../src/monitoring/mitteln.js";
 import { stups, stupsMoeglich, FESTGEHALTEN, FERTIG, GEZAEHLT } from "../src/stups.js";
 
 let ok = 0;
@@ -245,6 +246,20 @@ titel("EINSTELLUNGEN");
   setzeEinstellung("unbekannt", true);
   pruefe("ein unbekannter Schalter wird nicht angelegt",
     "unbekannt" in holeEinstellungen(), false);
+}
+
+titel("POSITION MITTELN (Monitoring)");
+{
+  const m = mittle([
+    { breite: 52.0, laenge: 14.0, genauigkeit: 3 },
+    { breite: 52.0001, laenge: 14.0001, genauigkeit: 6 },
+  ]);
+  // Gewichte 1/9 und 1/36 -> 4:1, also 1/5 des Abstands Richtung zweitem Fix
+  pruefe("genauer Fix zählt 4× so viel (Breite)", r(m.breite, 6), 52.00002);
+  pruefe("Genauigkeit = bester Einzelfix", m.genauigkeit, 3);
+  pruefe("Anzahl", m.anzahl, 2);
+  pruefe("ohne Fix: nichts", mittle([]), null);
+  pruefe("kaputter Fix wird übergangen", mittle([{ breite: NaN, laenge: 1, genauigkeit: 2 }, { breite: 1, laenge: 2, genauigkeit: 0 }]), null);
 }
 
 console.log(`\nERGEBNIS: ${ok} in Ordnung, ${schlecht} Fehler`);

@@ -205,7 +205,7 @@ export const ANLEITUNG = {
       {
         titel: "Kopf (A bis D)",
         punkte: [
-          "Die Abschnitte A bis D klappen per Tipp auf und zeigen zugeklappt, wie viele Angaben noch offen sind. A: Name, Gebiet, Probekreis-Radius. Zum Sollpunkt führt „➤ Entfernung und Richtung zum Sollpunkt“. Die Ist-Position mit dem Handy erfassen oder vom Messstab (UTM 33N) eintragen.",
+          "Die Abschnitte A bis D klappen per Tipp auf und zeigen zugeklappt, wie viele Angaben noch offen sind. A: Name, Gebiet, Probekreis-Radius. Zum Sollpunkt führt „➤ Entfernung und Richtung zum Sollpunkt“. Die Ist-Position mit dem Handy erfassen: die App mittelt bis zu 30 Sekunden lang, erneutes Tippen übernimmt sofort. Oder vom Messstab (UTM 33N) eintragen.",
           "Liegt der Punkt woanders als geplant: „Punkt als verlegt vermerken“. Einen Referenzbaum mit BHD, Winkel und Abstand eintragen.",
           "B: Ziel-Profil und Verbissziele. C: Bestandesbeschreibung, daraus ergibt sich „Verjüngungsfreundlich“.",
           "D: Zielbaumarten. Nur aktive Baumarten stehen bei der Pflanzenaufnahme zur Wahl.",
@@ -240,7 +240,7 @@ export const ANLEITUNG = {
       {
         titel: "General (A to D)",
         punkte: [
-          "Sections A to D open with a tap and, when closed, show how many entries are still open. A: name, area, sample plot radius. “➤ Distance and bearing to the target point” guides you there. Record the actual position with the phone or enter it from the GNSS pole (UTM 33N).",
+          "Sections A to D open with a tap and, when closed, show how many entries are still open. A: name, area, sample plot radius. “➤ Distance and bearing to the target point” guides you there. Record the actual position with the phone: the app averages for up to 30 seconds, tapping again takes the position right away. Or enter it from the GNSS pole (UTM 33N).",
           "If the point lies elsewhere than planned: “Note the point as relocated”. Enter a reference tree with DBH, angle and distance.",
           "B: target profile and browsing targets. C: stand description, which gives “Favourable for regeneration”.",
           "D: target tree species. Only active species can be chosen when recording plants.",

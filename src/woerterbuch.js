@@ -870,6 +870,12 @@ export const WOERTER = {
     "📍 Looking for the position …",
   "📍 Mit dem Handy erfassen":
     "📍 Record with the phone",
+  "Mitteln":
+    "Averaging",
+  "Mittel aus":
+    "mean of",
+  "Messungen":
+    "fixes",
   "vom Messstab":
     "from the survey pole",
   "vom Handy":
