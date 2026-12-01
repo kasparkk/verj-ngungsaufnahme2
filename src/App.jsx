@@ -7,7 +7,7 @@ import {
   useEinstellungen,
   useWachhalten,
 } from "./einstellungen.js";
-import { stups, stupsMoeglich, FERTIG } from "./stups.js";
+import { stups, stupsMoeglich } from "./stups.js";
 import Verjuengung from "./Verjuengung.jsx";
 import Baummessung from "./Baummessung.jsx";
 import Monitoring from "./Monitoring.jsx";
@@ -404,7 +404,9 @@ export default function App() {
                   return;
                 }
                 setProbe(
-                  stups(FERTIG)
+                  // Probe bewusst lang (0,4 s): ist selbst das nicht zu spueren,
+                  // liegt es am Geraet/System und nicht an der Impulslaenge.
+                  stups(400)
                     ? t(
                         "Gesendet. War nichts zu spüren, ist die Vibration beim Berühren in den Einstellungen des Handys aus – oder der Energiesparmodus an.",
                       )
