@@ -428,6 +428,12 @@ export const WOERTER = {
     "Count",
   "Zählung":
     "Count",
+  "Anonym (A–Z)":
+    "Anonymous (A–Z)",
+  "Mit Namen":
+    "With name",
+  "NAME":
+    "NAME",
   "Anleitung":
     "Manual",
   "Holt ...":

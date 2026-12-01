@@ -14,7 +14,14 @@ import {
 import { normDatum, zeigeDatum, wochentag } from "./datum.js";
 import { baueTabelle, baueZeilen } from "./tabelle.js";
 import { baueXlsx } from "bausteine/export";
-import PersonWahl, { alsBuchstabe } from "./komponenten/PersonWahl.jsx";
+import PersonWahl, {
+  NamenWahl,
+  personWert,
+  gemerkteNamen,
+  nameUebernehmen,
+  personModusGemerkt,
+  merkePersonModus,
+} from "./komponenten/PersonWahl.jsx";
 import KoordinatenKopieren from "./komponenten/KoordinatenKopieren.jsx";
 import { zeilenHochladen, ergebnisAllePersonen, ergebnisEinePerson, istSchlafend } from "./datenbank.js";
 import { baueGeoJsonKreise, geoDateiname } from "./ergebnisExport.js";
@@ -69,6 +76,7 @@ export default function Verjuengung() {
   const [uebersichtOffen, setUebersichtOffen] = useState(false);
   const [standorteOffen, setStandorteOffen] = useState(false);
   const [einrichtenOffen, setEinrichtenOffen] = useState(true);
+  const [personModus, setPersonModus] = useState(personModusGemerkt);
   const [artenOffen, setArtenOffen] = useState(false);
   const [mehrOffen, setMehrOffen] = useState(false);
   const [gpsLaeuft, setGpsLaeuft] = useState(false);
@@ -104,9 +112,9 @@ export default function Verjuengung() {
     /* Alte Speicherstaende koennen freien Text enthalten. "c" wird zu "C",
        alles andere faellt weg - lieber einmal neu waehlen als unbemerkt
        unter einem falschen Namen weiterzaehlen. */
-    setTrupp(alsBuchstabe(stand.trupp));
+    setTrupp(personWert(stand.trupp));
     // Wer schon eine Person hat, faengt beim Zaehlen an, nicht beim Einrichten.
-    setEinrichtenOffen(!alsBuchstabe(stand.trupp));
+    setEinrichtenOffen(!personWert(stand.trupp));
     setRadius(stand.radius);
 
     /* Der Tag faengt beim Oeffnen immer bei heute an.
@@ -978,9 +986,43 @@ export default function Verjuengung() {
           ohne Scrollen auf dem ersten Bildschirm stehen. */}
       {einrichtenOffen ? (
         <div style={{ marginBottom: 12 }}>
+      {/* Anonym mit Buchstaben oder mit Namen - je Handy gemerkt. */}
+      <div role="radiogroup" aria-label={t("PERSON")} style={{ display: "flex", gap: 6, marginBottom: 10 }}>
+        {[
+          ["anonym", t("Anonym (A–Z)")],
+          ["name", t("Mit Namen")],
+        ].map(([id, text]) => (
+          <button
+            key={id}
+            role="radio"
+            aria-checked={personModus === id}
+            onClick={() => {
+              setPersonModus(id);
+              merkePersonModus(id);
+            }}
+            style={{
+              flex: 1,
+              background: personModus === id ? farben.surfaceHi : "transparent",
+              border: `1px solid ${personModus === id ? farben.text : farben.line}`,
+              color: personModus === id ? farben.text : farben.muted,
+              borderRadius: 10,
+              padding: "10px 0",
+              fontSize: 13,
+              fontWeight: 600,
+              cursor: "pointer",
+            }}
+          >
+            {text}
+          </button>
+        ))}
+      </div>
       <div style={{ display: "flex", gap: 12, marginBottom: 10 }}>
         <div style={{ flex: 1, minWidth: 0 }}>
-          <PersonWahl wert={kopf.trupp} setWert={personWechseln} warnen={personWarnung} />
+          {personModus === "name" ? (
+            <NamenWahl wert={kopf.trupp} setWert={personWechseln} warnen={personWarnung} />
+          ) : (
+            <PersonWahl wert={kopf.trupp} setWert={personWechseln} warnen={personWarnung} />
+          )}
         </div>
         <div style={{ flex: 1, minWidth: 0 }}>
           <div style={{ fontSize: 10, color: farben.muted, letterSpacing: 0.6 }}>{t("DATUM")}</div>
@@ -997,6 +1039,40 @@ export default function Verjuengung() {
         </div>
       </div>
 
+      {/* Gemerkte Namen zum Antippen - so wird ein Name nicht jedes Mal neu
+          (und womoeglich anders) getippt. */}
+      {personModus === "name" && gemerkteNamen().length > 0 && (
+        <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginBottom: 10 }}>
+          {gemerkteNamen().map((name) => {
+            const an = name === kopf.trupp;
+            return (
+              <button
+                key={name}
+                onClick={() => {
+                  if (an) return;
+                  const ziel = nameUebernehmen(name);
+                  const hinweis = kopf.trupp ? personWarnung(kopf.trupp, ziel) : "";
+                  if (hinweis && !window.confirm(hinweis)) return;
+                  personWechseln(ziel);
+                }}
+                aria-pressed={an}
+                style={{
+                  background: an ? farben.text : "transparent",
+                  border: `1px solid ${an ? farben.text : farben.line}`,
+                  color: an ? farben.bg : farben.text,
+                  borderRadius: 999,
+                  padding: "9px 12px",
+                  fontSize: 13,
+                  fontWeight: 600,
+                  cursor: "pointer",
+                }}
+              >
+                {name}
+              </button>
+            );
+          })}
+        </div>
+      )}
       {!kopf.trupp && (
         <div style={{ fontSize: 10, color: farben.muted, marginTop: -4, marginBottom: 10 }}>
           {t("Person wählen – ohne Person wird nichts abgeglichen.")}
