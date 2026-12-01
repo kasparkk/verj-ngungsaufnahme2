@@ -3,7 +3,8 @@ import { farben } from "../konfiguration.js";
 import Hoehenmesser from "./Hoehenmesser.jsx";
 import Grenzstamm from "./Grenzstamm.jsx";
 import { ZAEHLFAKTOREN, zahl, wzpAuswerten } from "./berechnung.js";
-import { leereArt } from "./speicher.js";
+import { leereArt, WZP_ARTEN_SCHLUESSEL } from "./speicher.js";
+import ArtenWahl, { gemerkteArten, merkeArten } from "../komponenten/ArtenWahl.jsx";
 import ZaehlBox from "../komponenten/ZaehlBox.jsx";
 import { useT, artName, zahlOrt } from "../sprache.js";
 import ArtErgaenzen from "./ArtErgaenzen.jsx";
@@ -365,6 +366,19 @@ export default function Winkelzaehlprobe({
       <Grenzstamm zaehlfaktor={wzp.zaehlfaktor} offen={grenzOffen} ohneKnopf />
 
 
+      {wzp.arten.length === 0 ? (
+        <ArtenWahl
+          vorschlaege={arten.map((b) => b.name)}
+          gemerkt={gemerkteArten(WZP_ARTEN_SCHLUESSEL)}
+          anzeigeName={artName}
+          onEigene={onArtHinzu}
+          onFertig={(namen) => {
+            merkeArten(WZP_ARTEN_SCHLUESSEL, namen);
+            setWzp((alt) => ({ ...alt, arten: namen.map(leereArt) }));
+          }}
+        />
+      ) : (
+        <>
       {/* Je Baumart */}
       {wzp.arten.map((a) => {
         const z = erg.jeArt.find((x) => x.id === a.id);
@@ -755,6 +769,8 @@ export default function Winkelzaehlprobe({
         >
           {t("+ Baumart")}
         </button>
+      )}
+        </>
       )}
 
       <a

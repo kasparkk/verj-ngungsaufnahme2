@@ -1,6 +1,15 @@
 import { useState, useEffect, useRef } from "react";
-import { farben, BAUMART_VORSCHLAEGE, leererKreis } from "./konfiguration.js";
-import { ladeAlles, speichereAlles, heute, startBaumarten, leeresBlatt, blattSchluessel } from "./speicher.js";
+import { farben, BAUMART_VORSCHLAEGE, START_BAUMARTEN, leererKreis } from "./konfiguration.js";
+import ArtenWahl, { gemerkteArten, merkeArten } from "./komponenten/ArtenWahl.jsx";
+import {
+  ladeAlles,
+  speichereAlles,
+  heute,
+  startBaumarten,
+  leeresBlatt,
+  blattSchluessel,
+  VERJ_ARTEN_SCHLUESSEL,
+} from "./speicher.js";
 import { normDatum, zeigeDatum, wochentag } from "./datum.js";
 import { baueTabelle, baueZeilen } from "./tabelle.js";
 import { baueXlsx } from "bausteine/export";
@@ -581,6 +590,8 @@ export default function Verjuengung() {
       return;
     }
     setArten((alle) => [...alle, { id: `a${Date.now()}`, name: sauber }]);
+    // Wer eine Art dazunimmt, will sie beim naechsten Blatt meist wieder.
+    merkeArten(VERJ_ARTEN_SCHLUESSEL, [...arten.map((art) => art.name), sauber]);
     setNeueArt("");
   };
 
@@ -1233,6 +1244,19 @@ export default function Verjuengung() {
         </div>
       </div>
 
+      {arten.length === 0 ? (
+        <ArtenWahl
+          vorschlaege={[...START_BAUMARTEN, ...BAUMART_VORSCHLAEGE]}
+          gemerkt={gemerkteArten(VERJ_ARTEN_SCHLUESSEL)}
+          anzeigeName={artName}
+          onFertig={(namen) => {
+            merkeArten(VERJ_ARTEN_SCHLUESSEL, namen);
+            const jetzt = Date.now();
+            setArten(namen.map((name, i) => ({ id: `a${jetzt}${i}`, name })));
+          }}
+        />
+      ) : (
+        <>
       {arten.map((art) => (
         <div key={art.id} style={{ marginBottom: 10 }}>
           <div
@@ -1377,6 +1401,8 @@ export default function Verjuengung() {
         >
           {t("+ Baumart")}
         </button>
+      )}
+        </>
       )}
 
       {csvText && (

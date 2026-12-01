@@ -360,6 +360,20 @@ export const WOERTER = {
     "Borderline tree",
   "+ aufnehmen":
     "+ add",
+  "Welche Baumarten zählst du?":
+    "Which tree species are you counting?",
+  "Vorgewählt: deine Auswahl vom letzten Mal":
+    "Preselected: your choice from last time",
+  "Antippen zum Auswählen, eigene unten eintragen":
+    "Tap to select, add your own below",
+  "alle …":
+    "all …",
+  "1 Baumart zählen":
+    "Count 1 species",
+  "{n} Baumarten zählen":
+    "Count {n} species",
+  "Erst Baumarten antippen":
+    "Tap species first",
   "Anleitung":
     "Manual",
   "Holt ...":

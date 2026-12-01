@@ -21,7 +21,7 @@ export const ANLEITUNG = {
       {
         titel: "Zählen",
         punkte: [
-          "Jede Baumart hat zwei Felder: verbissen und unverbissen. Irgendwo auf das Feld tippen zählt eine Pflanze dazu, auch mit Handschuh.",
+          "Ein neues Blatt fragt zuerst, welche Baumarten du zählst. Die vom letzten Mal sind vorgewählt, eigene lassen sich dort eintragen. Jede Baumart hat dann zwei Felder: verbissen und unverbissen. Irgendwo auf das Feld tippen zählt eine Pflanze dazu, auch mit Handschuh.",
           "Unten im Feld: „+5“ zählt fünf auf einmal, „−“ zieht eine ab, „✎“ öffnet ein Zahlenfeld zum Eintippen.",
           "Fehlt eine Baumart: unten „+ Baumart“ antippen, dann eintragen oder einen Vorschlag antippen. Entfernen geht erst, wenn sie überall auf 0 steht.",
           "Das kurze Ticken beim Zählen lässt sich unter ⚙ ausschalten.",
@@ -66,7 +66,7 @@ export const ANLEITUNG = {
       {
         titel: "Counting",
         punkte: [
-          "Each tree species has two fields: browsed and unbrowsed. Tapping anywhere on a field adds one plant, gloves work too.",
+          "A new sheet first asks which species you are counting. Last time's choice is preselected, and you can add your own there. Each species then has two fields: browsed and unbrowsed. Tapping anywhere on a field adds one plant, gloves work too.",
           "At the bottom of the field: “+5” adds five at once, “−” removes one, “✎” opens a box to type the number.",
           "Missing a species: tap “+ Species” at the bottom, then type it or tap a suggestion. You can only remove it once it is 0 everywhere.",
           "The short tick when counting can be switched off under ⚙.",
@@ -114,7 +114,7 @@ export const ANLEITUNG = {
       {
         titel: "Winkelzählprobe",
         punkte: [
-          "Zählfaktor einstellen, dann je Baumart die Bäume zählen, die mitzählen.",
+          "Baumarten wählen (die vom letzten Mal sind vorgewählt, eigene lassen sich eintragen), Zählfaktor einstellen, dann je Baumart die Bäume zählen, die mitzählen.",
           "Unsicher bei einem Baum: „Grenzstamm“ neben dem Zählfaktor. BHD und Entfernung eintragen (oder mit AR messen), die App sagt „zählt mit“ oder „zählt nicht“.",
           "Für den Vorrat mindestens eine Höhe messen: unter der Baumart die Zeile mit Höhen und BHD aufklappen.",
           "Unten stehen Grundfläche, Vorrat und Stämme je Hektar. „FÜR DIE ERTRAGSTAFEL“ liefert Alter, Mittelhöhe und Grundfläche, „Ertragstafel-Rechner öffnen ›“ führt zur Landesforst.",
@@ -157,7 +157,7 @@ export const ANLEITUNG = {
       {
         titel: "Angle count sampling",
         punkte: [
-          "Set the basal area factor, then count the trees that are in for each species.",
+          "Choose the species (last time's are preselected, you can add your own), set the basal area factor, then count the trees that are in for each species.",
           "Unsure about a tree: “Borderline tree” next to the basal area factor. Enter DBH and distance (or measure with AR), the app says “counts” or “does not count”.",
           "For volume, measure at least one height: open the row with heights and DBH under the species.",
           "Below are basal area, volume and stems per hectare. “FOR THE YIELD TABLE” gives age, mean height and basal area, “Open the yield table calculator ›” goes to the state forestry site.",

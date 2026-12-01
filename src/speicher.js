@@ -1,4 +1,4 @@
-import { SPEICHER_SCHLUESSEL, START_BAUMARTEN, leererKreis } from "./konfiguration.js";
+import { SPEICHER_SCHLUESSEL, leererKreis } from "./konfiguration.js";
 import { normDatum } from "./datum.js";
 
 /* Die Aufnahme liegt auf dem Geraet, getrennt nach Person, Tag und Gebiet.
@@ -26,7 +26,11 @@ export const heute = () => {
   return `${jetzt.getFullYear()}-${zweistellig(jetzt.getMonth() + 1)}-${zweistellig(jetzt.getDate())}`;
 };
 
-export const startBaumarten = () => START_BAUMARTEN.map((name, i) => ({ id: `a${i}`, name }));
+/* Ein neues Blatt startet ohne Baumarten: Die fest vorgegebenen sahen aus
+   wie echte Daten, waren aber nur Beispiele. Gewaehlt wird in ArtenWahl,
+   vorgewaehlt ist die Auswahl vom letzten Mal (VERJ_ARTEN_SCHLUESSEL). */
+export const startBaumarten = () => [];
+export const VERJ_ARTEN_SCHLUESSEL = "verjuengung:arten";
 
 /* Der Schluessel eines Blattes: Person, Tag, Gebiet. Person und Gebiet
    werden getrimmt, damit "4138 b1" und "4138 b1 " nicht zwei Blaetter

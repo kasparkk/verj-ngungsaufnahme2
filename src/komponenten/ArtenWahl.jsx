@@ -1,0 +1,207 @@
+import { useState } from "react";
+import { farben } from "../konfiguration.js";
+import { useT } from "../sprache.js";
+
+/* Baumarten fuer ein neues Blatt waehlen.
+
+   Fest vorgegebene Arten sahen aus wie echte Daten, waren aber nur
+   Beispiele. Stattdessen waehlt man hier, vorgewaehlt ist die Auswahl vom
+   letzten Mal - meist reicht also ein Tipp.
+
+   Antippen aendert nur das Aussehen eines Knopfes, nie die Reihenfolge:
+   Sonst spraenge der naechste Knopf unter dem Finger weg. Eigene Arten
+   kommen hinten dazu und sind gleich angehakt.
+
+   vorschlaege: Namen, haeufigste zuerst. gemerkt: Auswahl vom letzten Mal.
+   onEigene(name) darf einen Fehlertext liefern; "" heisst in Ordnung. */
+const ZUERST_SICHTBAR = 8;
+
+export function gemerkteArten(schluessel) {
+  try {
+    const roh = JSON.parse(localStorage.getItem(schluessel));
+    return Array.isArray(roh) ? roh.filter((n) => typeof n === "string" && n.trim()) : [];
+  } catch {
+    return [];
+  }
+}
+
+export function merkeArten(schluessel, namen) {
+  try {
+    localStorage.setItem(schluessel, JSON.stringify(namen));
+  } catch {
+    // Nicht merken zu koennen kostet nur einen Tipp beim naechsten Blatt.
+  }
+}
+
+export default function ArtenWahl({ vorschlaege, gemerkt, anzeigeName, onEigene, onFertig }) {
+  const t = useT();
+  const [gewaehlt, setGewaehlt] = useState(() => [...gemerkt]);
+  const [eigene, setEigene] = useState([]);
+  const [alleOffen, setAlleOffen] = useState(false);
+  const [entwurf, setEntwurf] = useState("");
+  const [fehler, setFehler] = useState("");
+
+  const gleich = (a, b) => a.toLowerCase() === b.toLowerCase();
+  const einmal = (namen) => namen.filter((n, i) => namen.findIndex((m) => gleich(m, n)) === i);
+
+  // Die Reihenfolge haengt nur davon ab, ob „alle“ offen ist - nicht von der Auswahl.
+  const vorne = einmal([...gemerkt, ...einmal(vorschlaege).slice(0, ZUERST_SICHTBAR)]);
+  const sichtbar = einmal([...(alleOffen ? [...vorne, ...vorschlaege] : vorne), ...eigene]);
+  const versteckt = einmal(vorschlaege).filter((n) => !vorne.some((m) => gleich(m, n))).length;
+
+  const umschalten = (name) =>
+    setGewaehlt((alt) =>
+      alt.some((n) => gleich(n, name)) ? alt.filter((n) => !gleich(n, name)) : [...alt, name],
+    );
+
+  const eigeneDazu = () => {
+    const name = entwurf.trim();
+    if (!name) return;
+    const vorhanden = sichtbar.find((n) => gleich(n, name)) ?? vorschlaege.find((n) => gleich(n, name));
+    if (vorhanden) {
+      if (!gewaehlt.some((n) => gleich(n, vorhanden))) setGewaehlt((alt) => [...alt, vorhanden]);
+      if (!sichtbar.some((n) => gleich(n, vorhanden))) setEigene((alt) => [...alt, vorhanden]);
+      setEntwurf("");
+      setFehler("");
+      return;
+    }
+    const grund = onEigene ? onEigene(name) : "";
+    if (grund) {
+      setFehler(grund);
+      return;
+    }
+    setEigene((alt) => [...alt, name]);
+    setGewaehlt((alt) => [...alt, name]);
+    setEntwurf("");
+    setFehler("");
+  };
+
+  const chip = (name) => {
+    const an = gewaehlt.some((n) => gleich(n, name));
+    return (
+      <button
+        key={name}
+        onClick={() => umschalten(name)}
+        aria-pressed={an}
+        style={{
+          background: an ? farben.unverb : "transparent",
+          border: `1px solid ${an ? farben.unverb : farben.line}`,
+          color: an ? farben.bg : farben.muted,
+          fontWeight: 600,
+          borderRadius: 999,
+          padding: "9px 12px",
+          fontSize: 13,
+          cursor: "pointer",
+          WebkitTapHighlightColor: "transparent",
+        }}
+      >
+        {/* Feste Breite fuer + bzw. Haken, damit der Knopf beim Antippen
+            nicht breiter wird und die Zeile umbricht. */}
+        <span style={{ display: "inline-block", width: "1.1em", textAlign: "left" }}>
+          {an ? "✓" : "+"}
+        </span>
+        {anzeigeName(name)}
+      </button>
+    );
+  };
+
+  return (
+    <div
+      style={{
+        background: farben.surface,
+        border: `1px solid ${farben.line}`,
+        borderRadius: 14,
+        padding: "12px 12px 14px",
+        marginBottom: 14,
+      }}
+    >
+      <div style={{ fontSize: 15, fontWeight: 700 }}>{t("Welche Baumarten zählst du?")}</div>
+      <div style={{ fontSize: 12, color: farben.muted, margin: "2px 0 10px" }}>
+        {gemerkt.length
+          ? t("Vorgewählt: deine Auswahl vom letzten Mal")
+          : t("Antippen zum Auswählen, eigene unten eintragen")}
+      </div>
+
+      <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
+        {sichtbar.map(chip)}
+        {!alleOffen && versteckt > 0 && (
+          <button
+            onClick={() => setAlleOffen(true)}
+            style={{
+              background: "transparent",
+              border: `1px dashed ${farben.line}`,
+              color: farben.muted,
+              borderRadius: 999,
+              padding: "9px 12px",
+              fontSize: 13,
+              cursor: "pointer",
+            }}
+          >
+            {t("alle …")}
+          </button>
+        )}
+      </div>
+
+      <div style={{ display: "flex", gap: 8, marginTop: 12 }}>
+        <input
+          value={entwurf}
+          onChange={(e) => setEntwurf(e.target.value)}
+          onKeyDown={(e) => e.key === "Enter" && eigeneDazu()}
+          placeholder={t("eigene Baumart")}
+          aria-label={t("eigene Baumart")}
+          enterKeyHint="done"
+          style={{
+            flex: 1,
+            minWidth: 0,
+            background: "transparent",
+            border: "none",
+            borderBottom: `1px solid ${farben.line}`,
+            color: farben.text,
+            padding: "9px 0",
+            fontSize: 16,
+            outline: "none",
+          }}
+        />
+        <button
+          onClick={eigeneDazu}
+          style={{
+            background: farben.surfaceHi,
+            border: `1px solid ${farben.line}`,
+            color: farben.text,
+            borderRadius: 10,
+            padding: "6px 14px",
+            fontSize: 13,
+            cursor: "pointer",
+          }}
+        >
+          {t("Hinzufügen")}
+        </button>
+      </div>
+      {/* Platz fuer den Fehlertext ist immer da, damit nichts springt. */}
+      <div style={{ fontSize: 11, color: farben.verb, minHeight: 16, marginTop: 4 }}>{fehler}</div>
+
+      <button
+        onClick={() => onFertig(gewaehlt)}
+        disabled={!gewaehlt.length}
+        style={{
+          width: "100%",
+          marginTop: 6,
+          background: gewaehlt.length ? farben.unverb : "transparent",
+          border: `1px solid ${gewaehlt.length ? farben.unverb : farben.line}`,
+          color: gewaehlt.length ? farben.bg : farben.muted,
+          borderRadius: 10,
+          padding: "13px 0",
+          fontSize: 15,
+          fontWeight: 700,
+          cursor: gewaehlt.length ? "pointer" : "default",
+        }}
+      >
+        {gewaehlt.length === 1
+          ? t("1 Baumart zählen")
+          : gewaehlt.length
+            ? t("{n} Baumarten zählen", { n: gewaehlt.length })
+            : t("Erst Baumarten antippen")}
+      </button>
+    </div>
+  );
+}
