@@ -209,7 +209,7 @@ export default function ErgebnisAnsicht({
           </div>
 
           {ergebnis.map((zeile) => {
-            const prozent = Number(zeile.verbiss_prozent);
+            const prozent = zeile.verbiss_prozent == null ? NaN : Number(zeile.verbiss_prozent);
             return (
               <div
                 key={zeile.baumart}
@@ -226,10 +226,12 @@ export default function ErgebnisAnsicht({
                   </div>
                 </div>
                 <div style={{ fontSize: 12, color: farben.muted, marginTop: 3 }}>
-                  {t("{gesamt} gezählt · {verbissen} verbissen", {
-                    gesamt: zeile.gesamt,
-                    verbissen: zeile.verbissen,
-                  })}
+                  {Number.isFinite(prozent)
+                    ? t("{gesamt} gezählt · {verbissen} verbissen", {
+                        gesamt: zeile.gesamt,
+                        verbissen: zeile.verbissen,
+                      })
+                    : t("{gesamt} gezählt · Verbiss nicht erfasst", { gesamt: zeile.gesamt })}
                   {Number.isFinite(prozent) ? ` (${prozent.toLocaleString(zahlOrt())} %)` : ""}
                 </div>
                 <div
@@ -288,7 +290,7 @@ export default function ErgebnisAnsicht({
                           {artName(zeile.baumart)}
                         </td>
                         <td style={{ padding: "6px 8px", textAlign: "center", color: farben.verb }}>
-                          {zeile.verbissen}
+                          {zeile.ohne_verbiss ? "–" : zeile.verbissen}
                         </td>
                         <td style={{ padding: "6px 8px", textAlign: "center", color: farben.unverb }}>
                           {zeile.unverbissen}

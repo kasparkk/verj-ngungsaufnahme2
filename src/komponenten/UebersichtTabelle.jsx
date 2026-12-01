@@ -4,7 +4,7 @@ import { useT, artName } from "../sprache.js";
 /* Alle Kreise dieser Aufnahme auf einen Blick: eine Zeile je Kreis, eine
    Spalte je Baumart, Werte als "verbissen / unverbissen".
    Rein lokal - zeigt auch, was noch nicht abgeglichen ist. */
-export default function UebersichtTabelle({ arten, kreise }) {
+export default function UebersichtTabelle({ arten, kreise, mitVerbiss = true }) {
   const t = useT();
 
   return (
@@ -68,9 +68,15 @@ export default function UebersichtTabelle({ arten, kreise }) {
                     key={art.id}
                     style={{ padding: "6px 8px", textAlign: "center", whiteSpace: "nowrap" }}
                   >
-                    <span style={{ color: farben.verb }}>{zahl.v || 0}</span>
-                    <span style={{ color: farben.muted }}>/</span>
-                    <span style={{ color: farben.unverb }}>{zahl.u || 0}</span>
+                    {mitVerbiss ? (
+                      <>
+                        <span style={{ color: farben.verb }}>{zahl.v || 0}</span>
+                        <span style={{ color: farben.muted }}>/</span>
+                        <span style={{ color: farben.unverb }}>{zahl.u || 0}</span>
+                      </>
+                    ) : (
+                      <span style={{ color: farben.unverb }}>{(zahl.v || 0) + (zahl.u || 0)}</span>
+                    )}
                   </td>
                 );
               })}

@@ -374,6 +374,16 @@ export const WOERTER = {
     "Count {n} species",
   "Erst Baumarten antippen":
     "Tap species first",
+  "Verbiss mit erfassen":
+    "Record browsing",
+  "Gesperrt – auf diesem Blatt ist schon gezählt":
+    "Locked – this sheet already has counts",
+  "Je Baumart verbissen und unverbissen":
+    "Browsed and unbrowsed per species",
+  "Ein Zählfeld je Baumart":
+    "One counter per species",
+  "{gesamt} gezählt · Verbiss nicht erfasst":
+    "{gesamt} counted · browsing not recorded",
   "Anleitung":
     "Manual",
   "Holt ...":

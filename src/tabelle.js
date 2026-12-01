@@ -6,7 +6,7 @@ import { t, artName } from "./sprache.js";
 
 // Zeilen als Arrays - Zahlen bleiben Zahlen, damit Excel damit rechnen kann.
 // Rueckgabe null heisst: noch nichts gezaehlt.
-export function baueZeilen(kopf, arten, kreise) {
+export function baueZeilen(kopf, arten, kreise, mitVerbiss = true) {
   /* Ueberschriften in der eingestellten Sprache - die Datei geht aus der
      App heraus und wird von jemandem gelesen, nicht von der App. Die
      Zahlen darunter bleiben Zahlen. */
@@ -22,8 +22,11 @@ export function baueZeilen(kopf, arten, kreise) {
     t("UTM_33N"),
     t("Grad"),
   ];
+  // Ohne Verbissansprache eine Spalte je Art statt zwei.
   arten.forEach((art) =>
-    kopfzeile.push(`${artName(art.name)} ${t("verbissen")}`, `${artName(art.name)} ${t("unverbissen")}`),
+    mitVerbiss
+      ? kopfzeile.push(`${artName(art.name)} ${t("verbissen")}`, `${artName(art.name)} ${t("unverbissen")}`)
+      : kopfzeile.push(`${artName(art.name)} ${t("gezählt")}`),
   );
 
   const zeilen = [kopfzeile];
@@ -49,7 +52,8 @@ export function baueZeilen(kopf, arten, kreise) {
     ];
     arten.forEach((art) => {
       const zahl = kreis.counts[art.id] || { v: 0, u: 0 };
-      zeile.push(zahl.v || 0, zahl.u || 0);
+      if (mitVerbiss) zeile.push(zahl.v || 0, zahl.u || 0);
+      else zeile.push((zahl.v || 0) + (zahl.u || 0));
     });
     zeilen.push(zeile);
   });
@@ -60,8 +64,8 @@ export function baueZeilen(kopf, arten, kreise) {
 /* Dieselben Zeilen als Text.
    trenner ";" -> CSV-Datei, trenner "\t" -> Zwischenablage (faellt in Excel
    direkt in die Spalten). */
-export function baueTabelle(kopf, arten, kreise, trenner = ";") {
-  const zeilen = baueZeilen(kopf, arten, kreise);
+export function baueTabelle(kopf, arten, kreise, mitVerbiss = true, trenner = ";") {
+  const zeilen = baueZeilen(kopf, arten, kreise, mitVerbiss);
   if (!zeilen) return null;
   return zeilen.map((zeile) => zeile.join(trenner)).join("\n");
 }

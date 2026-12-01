@@ -92,7 +92,7 @@ export async function ergebnisAllePersonen(abteilung, datum) {
        Abfrage auch die Probekreisliste und der Export bauen lassen. */
     fetch(
       `${SUPABASE_URL}/rest/v1/verjuengung` +
-        `?select=trupp,abteilung,aufnahmedatum,kreis,kreisflaeche,baumart,verbissen,unverbissen,lat,lon,genauigkeit_m` +
+        `?select=trupp,abteilung,aufnahmedatum,kreis,kreisflaeche,baumart,verbissen,unverbissen,ohne_verbiss,lat,lon,genauigkeit_m` +
         `&${wo}`,
       { headers: kopfzeilen }
     ),
@@ -113,7 +113,7 @@ export async function ergebnisAllePersonen(abteilung, datum) {
 export async function ergebnisEinePerson(person, abteilung, datum) {
   const antwort = await fetch(
     `${SUPABASE_URL}/rest/v1/verjuengung` +
-      `?select=trupp,abteilung,aufnahmedatum,kreis,kreisflaeche,baumart,verbissen,unverbissen,lat,lon,genauigkeit_m` +
+      `?select=trupp,abteilung,aufnahmedatum,kreis,kreisflaeche,baumart,verbissen,unverbissen,ohne_verbiss,lat,lon,genauigkeit_m` +
       `&trupp=eq.${encodeURIComponent(person)}&${filter(abteilung, datum)}`,
     { headers: kopfzeilen }
   );
@@ -132,18 +132,28 @@ export async function ergebnisEinePerson(person, abteilung, datum) {
 
   const jeBaumart = new Map();
   zeilen.forEach((z) => {
-    const eintrag = jeBaumart.get(z.baumart) || { baumart: z.baumart, verbissen: 0, unverbissen: 0 };
-    eintrag.verbissen += z.verbissen;
-    eintrag.unverbissen += z.unverbissen;
+    const eintrag = jeBaumart.get(z.baumart) || {
+      baumart: z.baumart,
+      verbissen: 0,
+      unverbissen: 0,
+      ohneVerbiss: 0,
+    };
+    // Ohne Verbissansprache gezaehlt: zaehlt in gesamt, nicht im Verbiss-Anteil.
+    if (z.ohne_verbiss) eintrag.ohneVerbiss += z.verbissen + z.unverbissen;
+    else {
+      eintrag.verbissen += z.verbissen;
+      eintrag.unverbissen += z.unverbissen;
+    }
     jeBaumart.set(z.baumart, eintrag);
   });
 
-  const auswertung = [...jeBaumart.values()].map((eintrag) => {
-    const gesamt = eintrag.verbissen + eintrag.unverbissen;
+  const auswertung = [...jeBaumart.values()].map(({ ohneVerbiss, ...eintrag }) => {
+    const angesprochen = eintrag.verbissen + eintrag.unverbissen;
+    const gesamt = angesprochen + ohneVerbiss;
     return {
       ...eintrag,
       gesamt,
-      verbiss_prozent: gesamt ? Math.round((eintrag.verbissen / gesamt) * 1000) / 10 : null,
+      verbiss_prozent: angesprochen ? Math.round((eintrag.verbissen / angesprochen) * 1000) / 10 : null,
       kreise_gesamt: kreiseGesamt,
       stueck_je_ha: kreiseGesamt && flaeche ? Math.round((gesamt * 10000) / (kreiseGesamt * flaeche)) : null,
     };

@@ -9,6 +9,8 @@ import {
   leeresBlatt,
   blattSchluessel,
   VERJ_ARTEN_SCHLUESSEL,
+  mitVerbissGemerkt,
+  merkeMitVerbiss,
 } from "./speicher.js";
 import { normDatum, zeigeDatum, wochentag } from "./datum.js";
 import { baueTabelle, baueZeilen } from "./tabelle.js";
@@ -38,6 +40,7 @@ export default function Verjuengung() {
   const [datum, setDatum] = useState(heute());
   const [abteilung, setAbteilung] = useState("");
   const [arten, setArten] = useState(startBaumarten);
+  const [mitVerbiss, setMitVerbiss] = useState(true);
   const [kreise, setKreise] = useState([leererKreis(1)]);
   const [aktiv, setAktiv] = useState(0);
 
@@ -130,6 +133,7 @@ export default function Verjuengung() {
     setKreise(blatt.kreise?.length ? blatt.kreise : [leererKreis(1)]);
     setAktiv(blatt.aktiv ?? 0);
     setGesendet(blatt.gesendet ?? []);
+    setMitVerbiss(blatt.mitVerbiss !== false);
     setAndereBlaetter(uebrige);
 
     setGeladen(true);
@@ -156,13 +160,13 @@ export default function Verjuengung() {
         abteilung,
         blaetter: {
           ...andereBlaetter,
-          [blattSchluessel(trupp, datum, abteilung)]: { arten, kreise, aktiv, gesendet },
+          [blattSchluessel(trupp, datum, abteilung)]: { arten, kreise, aktiv, gesendet, mitVerbiss },
         },
       });
     } catch {
       setHinweis(t("Speichern fehlgeschlagen"));
     }
-  }, [trupp, radius, datum, abteilung, arten, kreise, aktiv, gesendet, andereBlaetter, geladen]);
+  }, [trupp, radius, datum, abteilung, arten, kreise, aktiv, gesendet, mitVerbiss, andereBlaetter, geladen]);
 
   /* Blatt wechseln - ausgeloest vom Datum oder vom Gebiet.
 
@@ -180,7 +184,7 @@ export default function Verjuengung() {
 
     setAndereBlaetter((alle) => {
       const { [nach]: _weg, ...rest } = alle;
-      return { ...rest, [von]: { arten, kreise, aktiv, gesendet } };
+      return { ...rest, [von]: { arten, kreise, aktiv, gesendet, mitVerbiss } };
     });
 
     const ziel = andereBlaetter[nach];
@@ -189,7 +193,9 @@ export default function Verjuengung() {
       setKreise(ziel.kreise?.length ? ziel.kreise : [leererKreis(1)]);
       setAktiv(ziel.aktiv ?? 0);
       setGesendet(ziel.gesendet ?? []);
+      setMitVerbiss(ziel.mitVerbiss !== false);
     } else {
+      setMitVerbiss(mitVerbissGemerkt());
       setKreise([leererKreis(1)]);
       setAktiv(0);
       setGesendet([]);
@@ -256,6 +262,7 @@ export default function Verjuengung() {
           baumart: art.name.trim(),
           verbissen: zahl.v,
           unverbissen: zahl.u,
+          ohne_verbiss: !mitVerbiss,
           /* Standort IMMER mitgeben, notfalls als null. Beim Sammel-Einfuegen
              verlangt PostgREST, dass alle Objekte dieselben Felder haben -
              sonst lehnt es das ganze Paket ab ("All object keys must match").
@@ -298,6 +305,7 @@ export default function Verjuengung() {
           baumart: e.baumart,
           verbissen: 0,
           unverbissen: 0,
+          ohne_verbiss: !mitVerbiss,
           lat: kreis?.lat ?? null,
           lon: kreis?.lon ?? null,
           genauigkeit_m: kreis?.acc ?? null,
@@ -596,12 +604,12 @@ export default function Verjuengung() {
   };
 
   const csvKopieren = async () => {
-    const alsTabulator = baueTabelle(kopf, arten, kreise, "\t");
+    const alsTabulator = baueTabelle(kopf, arten, kreise, mitVerbiss, "\t");
     if (!alsTabulator) {
       setHinweis(t("Noch nichts gezählt"));
       return;
     }
-    setCsvText(baueTabelle(kopf, arten, kreise, ";"));
+    setCsvText(baueTabelle(kopf, arten, kreise, mitVerbiss, ";"));
     try {
       await navigator.clipboard.writeText(alsTabulator);
       setHinweis(t("Kopiert – in Excel-Zelle A2 einfügen, fällt direkt in die Spalten"));
@@ -618,7 +626,7 @@ export default function Verjuengung() {
      am Rechner), wird die Datei heruntergeladen; ein Doppelklick oeffnet sie
      dann in Excel. Klappt beides nicht, bleibt der Text zum Kopieren. */
   const excelDatei = async () => {
-    const zeilen = baueZeilen(kopf, arten, kreise);
+    const zeilen = baueZeilen(kopf, arten, kreise, mitVerbiss);
     if (!zeilen) {
       setHinweis(t("Noch nichts gezählt"));
       return;
@@ -632,7 +640,7 @@ export default function Verjuengung() {
       if ((await weitergebenDatei(blob, name, t("Verjüngungsaufnahme"))) !== "gespeichert") return;
       setHinweis(t("Excel-Datei gespeichert – in den Downloads antippen"));
     } catch {
-      setCsvText(baueTabelle(kopf, arten, kreise, ";"));
+      setCsvText(baueTabelle(kopf, arten, kreise, mitVerbiss, ";"));
       setHinweis(t("Datei hier nicht möglich – Text unten markieren und kopieren"));
     }
   };
@@ -1244,6 +1252,64 @@ export default function Verjuengung() {
         </div>
       </div>
 
+      {/* Mit oder ohne Verbiss. Steht immer an derselben Stelle, damit man
+          sofort sieht, was gilt. Umschalten nur bei leerem Blatt: sonst
+          staenden auf einem Blatt Zaehlungen mit und ohne Verbissansprache,
+          und der Verbiss-Anteil waere falsch. */}
+      <button
+        onClick={() => {
+          if (gezaehltHeute > 0) return;
+          merkeMitVerbiss(!mitVerbiss);
+          setMitVerbiss(!mitVerbiss);
+        }}
+        role="switch"
+        aria-checked={mitVerbiss}
+        aria-disabled={gezaehltHeute > 0}
+        style={{
+          width: "100%",
+          display: "flex",
+          alignItems: "center",
+          gap: 12,
+          background: "transparent",
+          border: "none",
+          color: farben.text,
+          padding: "6px 2px 10px",
+          cursor: gezaehltHeute > 0 ? "default" : "pointer",
+          textAlign: "left",
+        }}
+      >
+        <div
+          style={{
+            width: 26,
+            height: 26,
+            flex: "0 0 auto",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            borderRadius: 8,
+            border: `1px solid ${mitVerbiss ? farben.verb : farben.line}`,
+            background: mitVerbiss ? farben.verb : "transparent",
+            color: farben.bg,
+            fontSize: 15,
+            fontWeight: 700,
+            opacity: gezaehltHeute > 0 ? 0.5 : 1,
+          }}
+        >
+          {mitVerbiss ? "✓" : ""}
+        </div>
+        <div style={{ minWidth: 0 }}>
+          <div style={{ fontSize: 14 }}>{t("Verbiss mit erfassen")}</div>
+          {/* Immer eine Zeile Erklaerung, nur der Text wechselt - nichts springt. */}
+          <div style={{ fontSize: 11, color: farben.muted, lineHeight: 1.4 }}>
+            {gezaehltHeute > 0
+              ? t("Gesperrt – auf diesem Blatt ist schon gezählt")
+              : mitVerbiss
+                ? t("Je Baumart verbissen und unverbissen")
+                : t("Ein Zählfeld je Baumart")}
+          </div>
+        </div>
+      </button>
+
       {arten.length === 0 ? (
         <ArtenWahl
           vorschlaege={[...START_BAUMARTEN, ...BAUMART_VORSCHLAEGE]}
@@ -1257,6 +1323,14 @@ export default function Verjuengung() {
         />
       ) : (
         <>
+      {/* Ohne Verbiss nur ein Feld je Art - dann passen zwei nebeneinander. */}
+      <div
+        style={
+          mitVerbiss
+            ? undefined
+            : { display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", columnGap: 8 }
+        }
+      >
       {arten.map((art) => (
         <div key={art.id} style={{ marginBottom: 10 }}>
           <div
@@ -1290,6 +1364,7 @@ export default function Verjuengung() {
               {t("entfernen")}
             </button>
           </div>
+          {mitVerbiss ? (
           <div style={{ display: "flex", gap: 8 }}>
             <ZaehlBox
               label={t("verbissen")}
@@ -1311,8 +1386,20 @@ export default function Verjuengung() {
               gross
             />
           </div>
+          ) : (
+            <ZaehlBox
+              label={t("gezählt")}
+              wert={wert(art.id, "u")}
+              farbe={farben.unverb}
+              onPlus={() => plus(art.id, "u")}
+              onMinus={() => minus(art.id, "u")}
+              onSet={(zahl) => setzen(art.id, "u", zahl)}
+              kompakt
+            />
+          )}
         </div>
       ))}
+      </div>
 
       {/* Neue Baumarten selten, also eingeklappt: Die Vorschlaege allein
           waren hoeher als ein Bildschirm. */}
@@ -1575,7 +1662,7 @@ export default function Verjuengung() {
         {uebersichtOffen ? t("Übersicht ausblenden") : t("Übersicht anzeigen")}
       </button>
 
-      {uebersichtOffen && <UebersichtTabelle arten={arten} kreise={kreise} />}
+      {uebersichtOffen && <UebersichtTabelle arten={arten} kreise={kreise} mitVerbiss={mitVerbiss} />}
 
       <button
         onClick={() => setStandorteOffen(!standorteOffen)}

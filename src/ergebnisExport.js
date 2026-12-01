@@ -44,12 +44,18 @@ export function probekreise(zeilen) {
         baumarten: 0,
         verbissen: 0,
         unverbissen: 0,
+        // Ohne Verbissansprache gezaehlt: nur in gesamt, nicht im Verbiss-Anteil.
+        ohneVerbiss: 0,
       });
     }
     const k = kreise.get(schluessel);
     k.baumarten += 1;
-    k.verbissen += Number(z.verbissen) || 0;
-    k.unverbissen += Number(z.unverbissen) || 0;
+    if (z.ohne_verbiss) {
+      k.ohneVerbiss += (Number(z.verbissen) || 0) + (Number(z.unverbissen) || 0);
+    } else {
+      k.verbissen += Number(z.verbissen) || 0;
+      k.unverbissen += Number(z.unverbissen) || 0;
+    }
     // Die erste vorhandene Koordinate gilt; leere Zeilen ueberschreiben nichts.
     if (k.lat == null && z.lat != null && z.lon != null) {
       k.lat = Number(z.lat);
@@ -103,10 +109,10 @@ export function baueErgebnisDatei(auswertung, zeilen, kopf) {
       a.abteilung ?? "",
       a.aufnahmedatum ?? "",
       artName(a.baumart),
-      Number(a.verbissen) || 0,
-      Number(a.unverbissen) || 0,
+      a.verbiss_prozent == null ? "" : Number(a.verbissen) || 0,
+      a.verbiss_prozent == null ? "" : Number(a.unverbissen) || 0,
       Number(a.gesamt) || 0,
-      rund(a.verbiss_prozent, 1),
+      a.verbiss_prozent == null ? "" : rund(a.verbiss_prozent, 1),
       Number(a.kreise_gesamt) || "",
       Number(a.stueck_je_ha) || "",
     ]),
@@ -124,6 +130,7 @@ export function baueErgebnisDatei(auswertung, zeilen, kopf) {
       const verbissen = Number(z.verbissen) || 0;
       const unverbissen = Number(z.unverbissen) || 0;
       const gesamt = verbissen + unverbissen;
+      const ohne = Boolean(z.ohne_verbiss);
       return [
         z.trupp ?? "",
         z.abteilung ?? "",
@@ -131,10 +138,10 @@ export function baueErgebnisDatei(auswertung, zeilen, kopf) {
         z.kreis,
         Number(z.kreisflaeche) || "",
         artName(z.baumart),
-        verbissen,
-        unverbissen,
+        ohne ? "" : verbissen,
+        ohne ? "" : unverbissen,
         gesamt,
-        gesamt > 0 ? rund((verbissen / gesamt) * 100, 1) : "",
+        !ohne && gesamt > 0 ? rund((verbissen / gesamt) * 100, 1) : "",
         z.lat == null ? "" : rund(z.lat, 7),
         z.lon == null ? "" : rund(z.lon, 7),
         z.genauigkeit_m == null ? "" : rund(z.genauigkeit_m, 1),
@@ -160,9 +167,9 @@ export function baueErgebnisDatei(auswertung, zeilen, kopf) {
         k.kreis,
         k.flaeche ?? "",
         k.baumarten,
-        k.verbissen,
-        k.unverbissen,
-        k.verbissen + k.unverbissen,
+        k.verbissen + k.unverbissen > 0 ? k.verbissen : "",
+        k.verbissen + k.unverbissen > 0 ? k.unverbissen : "",
+        k.verbissen + k.unverbissen + k.ohneVerbiss,
         k.verbissen + k.unverbissen > 0
           ? rund((k.verbissen / (k.verbissen + k.unverbissen)) * 100, 1)
           : "",
@@ -210,7 +217,8 @@ export function baueGeoJsonKreise(kreise) {
   const merkmale = kreise
     .filter((k) => k.lat != null && k.lon != null)
     .map((k) => {
-      const gesamt = k.verbissen + k.unverbissen;
+      const gesamt = k.verbissen + k.unverbissen + k.ohneVerbiss;
+      const angesprochen = k.verbissen + k.unverbissen;
       const utm = nachUtm33(k.lat, k.lon);
       return {
         type: "Feature",
@@ -225,7 +233,7 @@ export function baueGeoJsonKreise(kreise) {
           verbissen: k.verbissen,
           unverbissen: k.unverbissen,
           gesamt,
-          verbiss_prozent: gesamt ? Math.round((k.verbissen / gesamt) * 1000) / 10 : null,
+          verbiss_prozent: angesprochen ? Math.round((k.verbissen / angesprochen) * 1000) / 10 : null,
           stueck_je_ha: k.flaeche ? Math.round((gesamt * 10000) / k.flaeche) : null,
           genauigkeit_m: k.genauigkeit,
           x_utm33: utm ? Math.round(utm.x * 100) / 100 : null,
