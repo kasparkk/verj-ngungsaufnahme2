@@ -1,4 +1,4 @@
-import { utmPaar, gradPaar } from "bausteine/geo";
+import { utmPaar, gradPaar } from "./werkzeuge/geo.js";
 import { t, artName } from "./sprache.js";
 
 /* Baut die Aufnahme als Tabelle: eine Zeile je Probekreis, je Baumart zwei

@@ -9,7 +9,7 @@ import {
   geoDateiname,
 } from "../ergebnisExport.js";
 import { useT, artName, zahlOrt } from "../sprache.js";
-import { weitergeben as weitergebenDatei } from "bausteine/export";
+import { weitergeben as weitergebenDatei } from "../werkzeuge/export.js";
 
 const kopfZelle = {
   padding: "6px 8px",

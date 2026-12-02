@@ -13,7 +13,7 @@
    standort"), laeuft das genauso - dann sind die Fixe einfach genauer. */
 
 export const MITTEL_ZEIT_MS = 30000;
-// Kommt so lange gar kein Fix, wird aufgegeben (wie bausteine/gps).
+// Kommt so lange gar kein Fix, wird aufgegeben (wie werkzeuge/gps.js).
 export const ERSTER_FIX_MS = 12000;
 
 export function mittle(fixe) {

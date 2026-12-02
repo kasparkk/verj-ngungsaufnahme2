@@ -7,7 +7,7 @@ import ArtErgaenzen from "./ArtErgaenzen.jsx";
 import { leereFlaeche } from "./speicher.js";
 import { useEinstellungen } from "../einstellungen.js";
 import { stups, FESTGEHALTEN } from "../stups.js";
-import { nk as nkBaustein } from "bausteine/zahlen";
+import { nk as nkBaustein } from "../werkzeuge/zahlen.js";
 
 const nk = (wert, stellen = 2) => nkBaustein(wert, stellen, zahlOrt());
 

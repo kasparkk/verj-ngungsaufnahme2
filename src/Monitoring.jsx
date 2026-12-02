@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { farben } from "./konfiguration.js";
-import { baueXlsx } from "bausteine/export";
+import { baueXlsx } from "./werkzeuge/export.js";
 import Kopf from "./monitoring/Kopf.jsx";
 import Pflanzen from "./monitoring/Pflanzen.jsx";
 import Auswertung from "./monitoring/Auswertung.jsx";
@@ -8,7 +8,7 @@ import { laden, speichern, neuerPunkt, naechsteNummer, VORLAGE_FELDER } from "./
 import { masterZeilen, baueCsv, baueGeoJson } from "./monitoring/export.js";
 import { sollpunkteLesen } from "./monitoring/einlesen.js";
 import { useT, t } from "./sprache.js";
-import { weitergeben as weitergebenDatei } from "bausteine/export";
+import { weitergeben as weitergebenDatei } from "./werkzeuge/export.js";
 
 /* Verjuengungszustandsmonitoring - die Aufnahmemaske der Landesforst
    Brandenburg als App.

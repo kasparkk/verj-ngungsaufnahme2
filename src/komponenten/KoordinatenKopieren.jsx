@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { farben } from "../konfiguration.js";
-import { nachUtm33 } from "bausteine/geo";
+import { nachUtm33 } from "../werkzeuge/geo.js";
 import { useT } from "../sprache.js";
 
 /* Koordinate zum Antippen und Weitergeben.

@@ -10,7 +10,7 @@ import { useT, artName, zahlOrt } from "../sprache.js";
 import ArtErgaenzen from "./ArtErgaenzen.jsx";
 import { useEinstellungen } from "../einstellungen.js";
 import { stups, FESTGEHALTEN, GEZAEHLT } from "../stups.js";
-import { nk as nkBaustein } from "bausteine/zahlen";
+import { nk as nkBaustein } from "../werkzeuge/zahlen.js";
 
 const nk = (wert, stellen = 1) => nkBaustein(wert, stellen, zahlOrt());
 
