@@ -161,20 +161,18 @@ export default function Hoehenmesser({ offen, onSchliessen, onUebernehmen, ueber
       setSensor("nein");
       return;
     }
-    /* Auf dem iPhone muss die Erlaubnis aus einer Nutzergeste heraus
-       erfragt werden - dafuer gibt es den Knopf unten. Android liefert
-       ohne Nachfrage. */
-    if (typeof DeviceOrientationEvent.requestPermission === "function") {
-      setSensor("gesperrt");
-      return;
-    }
+    /* Seit Chrome 152 gibt es requestPermission() auch auf Android (vorher
+       nur iPhone). Darum nicht mehr: "Funktion da = gesperrt". Sondern:
+       erst einfach lauschen - Android liefert meist ohne Nachfrage. Nur
+       wenn nichts kommt UND es eine Nachfrage gibt, den Freigabe-Knopf
+       zeigen; ohne Nachfrage-Moeglichkeit ehrlich auf Eintippen. */
+    kamAn.current = false;
+    setSensor("unbekannt");
     window.addEventListener("deviceorientation", lesen, true);
-    /* Kommt binnen zwei Sekunden nichts, hat das Geraet keinen brauchbaren
-       Sensor - dann lieber ehrlich auf Eintippen umstellen, als auf ein
-       Ereignis zu warten, das nie kommt. */
     const frist = setTimeout(() => {
-      if (!kamAn.current) setSensor("nein");
-    }, 2000);
+      if (kamAn.current) return;
+      setSensor(typeof DeviceOrientationEvent.requestPermission === "function" ? "gesperrt" : "nein");
+    }, 1500);
     return () => {
       window.removeEventListener("deviceorientation", lesen, true);
       clearTimeout(frist);
@@ -220,6 +218,8 @@ export default function Hoehenmesser({ offen, onSchliessen, onUebernehmen, ueber
   useEffect(() => {
     if (offen) return;
     setKamera("unbekannt");
+    kamAn.current = false;
+    setSensorAbgelehnt(false);
     rohwerte.current = [];
     letzteAnzeige.current = 0;
     setWinkel(null);
@@ -230,20 +230,28 @@ export default function Hoehenmesser({ offen, onSchliessen, onUebernehmen, ueber
     setObenText("");
   }, [offen]);
 
+  const [sensorAbgelehnt, setSensorAbgelehnt] = useState(false);
   const erlaubnisHolen = async () => {
+    let antwort = "denied";
     try {
-      const antwort = await DeviceOrientationEvent.requestPermission();
-      if (antwort === "granted") {
-        window.addEventListener("deviceorientation", lesen, true);
-        setSensor("laeuft");
-      } else {
-        setSensor("nein");
-      }
+      antwort = await DeviceOrientationEvent.requestPermission();
     } catch {
-      setSensor("nein");
+      antwort = "denied";
     }
+    if (antwort !== "granted") {
+      /* Abgelehnt - meist weil Chrome den Sensor fuer die Seite blockiert.
+         Dann hilft nur die Einstellung in Chrome; das sagen wir auch. */
+      setSensorAbgelehnt(true);
+      setSensor("nein");
+      return;
+    }
+    // Der Lauscher haengt schon seit dem Oeffnen (Effekt oben); nach der
+    // Freigabe kommen die Ereignisse einfach dort an.
+    setSensorAbgelehnt(false);
+    setTimeout(() => {
+      if (!kamAn.current) setSensor("nein");
+    }, 1500);
   };
-
 
   /* Zwei Stuepse, sobald die Hoehe zum ersten Mal dasteht - egal, was
      zuletzt gefehlt hat: der zweite Winkel oder die Entfernung. Als
@@ -503,6 +511,11 @@ export default function Hoehenmesser({ offen, onSchliessen, onUebernehmen, ueber
         >
           {t("Neigungssensor freigeben")}
         </button>
+      )}
+      {sensorAbgelehnt && (
+        <div style={{ fontSize: 12, color: farben.warn, lineHeight: 1.5, marginBottom: 16 }}>
+          {t("Chrome hat den Neigungssensor blockiert. Freigeben: auf das Schloss links neben der Adresse tippen → Berechtigungen → Bewegungssensoren → Zulassen, dann die Seite neu laden. Bis dahin Winkel eintippen.")}
+        </div>
       )}
 
       {eintippen ? (

@@ -1189,6 +1189,8 @@ export const WOERTER = {
     "Why: so the point can be found again next time. Distance can come from the Vertex.",
   "Nötig für Vorrat und Ertragstafel – ein paar Bäume je Art reichen.":
     "Needed for volume and the yield table – a few trees per species are enough.",
+  "Chrome hat den Neigungssensor blockiert. Freigeben: auf das Schloss links neben der Adresse tippen → Berechtigungen → Bewegungssensoren → Zulassen, dann die Seite neu laden. Bis dahin Winkel eintippen.":
+    "Chrome has blocked the tilt sensor. To allow it: tap the lock left of the address → Permissions → Motion sensors → Allow, then reload the page. Until then, type in the angles.",
   "Probe":
     "Test it",
   "Bluetooth-Gerät testen (Vertex, GNSS) …":
