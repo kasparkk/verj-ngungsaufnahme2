@@ -67,6 +67,10 @@ export default function Hoehenmesser({ offen, onSchliessen, onUebernehmen, ueber
   /* Die Handyhoehe und die Begruendung liegen hinter einer Zeile: im
      Bestand braucht man beides einmal, nicht bei jedem Baum. */
   const [schaetzungDetails, setSchaetzungDetails] = useState(false);
+  /* Die Schaetzung aus der Neigung erscheint erst, wenn man sie haben
+     will - vorher stand ungefragt eine Zahl da, die man fuer eine Messung
+     halten konnte. */
+  const [schaetzenAn, setSchaetzenAn] = useState(false);
   const [unten, setUnten] = useState(null);
   const [oben, setOben] = useState(null);
   const [sensor, setSensor] = useState("unbekannt"); // unbekannt|laeuft|nein|gesperrt
@@ -103,12 +107,6 @@ export default function Hoehenmesser({ offen, onSchliessen, onUebernehmen, ueber
   /* Diagnose (voruebergehend): zeigt im Kopf, was wirklich ankommt -
      damit wir auf dem echten Handy sehen statt raten. */
   const diag = useRef({ n: 0, beta: null, antwort: "–", o: 0, m: 0, g: 0, gFehler: "" });
-  const [, setDiagTakt] = useState(0);
-  useEffect(() => {
-    if (!offen) return;
-    const id = setInterval(() => setDiagTakt((x) => x + 1), 500);
-    return () => clearInterval(id);
-  }, [offen]);
 
   const lesen = (e) => {
     diag.current.n += 1;
@@ -315,6 +313,7 @@ export default function Hoehenmesser({ offen, onSchliessen, onUebernehmen, ueber
   useEffect(() => {
     if (offen) return;
     setKamera("unbekannt");
+    setSchaetzenAn(false);
     kamAn.current = false;
     setSensorAbgelehnt(false);
     rohwerte.current = [];
@@ -408,7 +407,7 @@ export default function Hoehenmesser({ offen, onSchliessen, onUebernehmen, ueber
      Boden - dann bleibt der Platz leer, aber er bleibt. */
   const peilWinkel = u != null ? u : winkel != null && winkel < 0 ? winkel : null;
   const schaetzungFest = u != null;
-  const schaetzung = entfernungAusNeigung(handyhoehe.replace(",", "."), peilWinkel);
+  const schaetzung = schaetzenAn ? entfernungAusNeigung(handyhoehe.replace(",", "."), peilWinkel) : null;
   const nk1 = (x) =>
     Number(x).toLocaleString(zahlOrt(), { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 
@@ -461,17 +460,6 @@ export default function Hoehenmesser({ offen, onSchliessen, onUebernehmen, ueber
         zIndex: 30,
       }}
     >
-      <div style={{ fontFamily: "monospace", fontSize: 10, color: farben.muted, marginBottom: 6, minHeight: 14 }}>
-        {`Diagnose: ${typeof window !== "undefined" && window.isAndroidShell ? `APK (Hülle-Sensor: ${
-          window.AndroidShell && window.AndroidShell.sensorAn ? (window.AndroidShell.sensorAn() ? "an" : "aus") : "fehlt – alte APK"
-        })` : "Browser"} · Freigabe-Fkt: ${
-          typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function" ? "ja" : "nein"
-        } · Antwort: ${diag.current.antwort} · Sensor: ${sensor} · O/M/G: ${diag.current.o}/${diag.current.m}/${diag.current.g}${
-          diag.current.gFehler ? ` (G: ${diag.current.gFehler})` : ""
-        } · beta: ${
-          diag.current.beta == null ? "–" : Math.round(diag.current.beta)
-        }${typeof window !== "undefined" && window.__shellSensorStatus ? ` · Hülle: ${window.__shellSensorStatus}` : ""}`}
-      </div>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
         <div style={{ fontSize: 18, fontWeight: 700, color: farben.text }}>
           {t("Höhe messen")}
@@ -571,7 +559,7 @@ export default function Hoehenmesser({ offen, onSchliessen, onUebernehmen, ueber
             <br />
             <Markiert
               text={t(
-                "*Bei kleinen Bäumen* – bis etwa {grenze} m Entfernung – schätzt die App die Entfernung von selbst aus der Neigung, sobald das Fadenkreuz auf dem Stammfuß liegt. Dafür muss die Handyhöhe stimmen – einmal messen, 10 cm daneben sind 6 % Fehler – und der Boden zwischen dir und dem Stammfuß waagerecht sein; am Hang ist diese Rechnung nicht ungenau, sondern falsch. Weiter weg peilt man zu flach: dort macht ein Grad Sensorfehler aus 25 m alles zwischen 20 und 34 m, und die App bietet deshalb gar keine Zahl mehr an.",
+                "*Bei kleinen Bäumen* – bis etwa {grenze} m Entfernung – schätzt die App auf Wunsch (Knopf „schätzen“) die Entfernung aus der Neigung, sobald das Fadenkreuz auf dem Stammfuß liegt. Dafür muss die Handyhöhe stimmen – einmal messen, 10 cm daneben sind 6 % Fehler – und der Boden zwischen dir und dem Stammfuß waagerecht sein; am Hang ist diese Rechnung nicht ungenau, sondern falsch. Weiter weg peilt man zu flach: dort macht ein Grad Sensorfehler aus 25 m alles zwischen 20 und 34 m, und die App bietet deshalb gar keine Zahl mehr an.",
                 { grenze: NEIGUNG_GRENZE_M },
               )}
             />
@@ -937,13 +925,30 @@ export default function Hoehenmesser({ offen, onSchliessen, onUebernehmen, ueber
                 </div>
               ) : (
                 <div style={{ fontSize: 11, color: farben.muted, lineHeight: 1.4, padding: "6px 0" }}>
-                  {t("Kein Maßband? Fadenkreuz auf den Stammfuß halten.")}
+                  {schaetzenAn ? t("Kein Maßband? Fadenkreuz auf den Stammfuß halten.") : t("Kein Maßband? Entfernung aus der Neigung schätzen.")}
                 </div>
               )}
             </div>
             {/* Steht immer da, nur gesperrt, wenn es nichts zu
                 uebernehmen gibt: ein Knopf, der kommt und geht,
                 verschiebt die Zeile. */}
+            {!schaetzenAn ? (
+              <button
+                onClick={() => setSchaetzenAn(true)}
+                style={{
+                  flexShrink: 0,
+                  background: "transparent",
+                  border: `1px solid ${farben.line}`,
+                  color: farben.text,
+                  borderRadius: 9,
+                  padding: "9px 11px",
+                  fontSize: 12,
+                  cursor: "pointer",
+                }}
+              >
+                {t("schätzen")}
+              </button>
+            ) : (
             <button
               onClick={() => schaetzung?.brauchbar && setEntfernung(nk1(schaetzung.d))}
               disabled={!schaetzung?.brauchbar}
@@ -965,6 +970,7 @@ export default function Hoehenmesser({ offen, onSchliessen, onUebernehmen, ueber
             >
               {t("übernehmen")}
             </button>
+            )}
           </div>
 
           {/* Eine Zeile, die beides tut: Sie nennt die Handyhoehe, mit
