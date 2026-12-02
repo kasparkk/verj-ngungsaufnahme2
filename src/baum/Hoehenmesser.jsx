@@ -18,7 +18,9 @@ import ArEntfernung, { arMoeglich } from "./ArEntfernung.jsx";
 import { useT, zahlOrt } from "../sprache.js";
 import { stups, FESTGEHALTEN, FERTIG } from "../stups.js";
 import Markiert from "../komponenten/Markiert.jsx";
-import { kamera } from "bausteine/kamera";
+// Als starteKamera: "kamera" heisst unten schon der Zustand (unbekannt|laeuft|nein)
+// - mit gleichem Namen ueberdeckte er die Funktion, der Hoehenmesser stuerzte ab.
+import { kamera as starteKamera } from "bausteine/kamera";
 
 /* Hoehenmessung mit dem Neigungssensor des Handys.
 
@@ -199,7 +201,7 @@ export default function Hoehenmesser({ offen, onSchliessen, onUebernehmen, ueber
     // Start, Groessenbitte, Ausschalten und Neustart nach dem Hintergrund
     // uebernimmt der Baustein "kamera". Der Strom MUSS beim Schliessen
     // angehalten werden, sonst laeuft die Kamera im Hintergrund weiter.
-    const sucher = kamera(() => videoRef.current, { aenderung: setKamera });
+    const sucher = starteKamera(() => videoRef.current, { aenderung: setKamera });
     return () => sucher.stop();
   }, [offen, kameraVersuch, messungSteht]);
 
