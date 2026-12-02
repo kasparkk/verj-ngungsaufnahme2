@@ -611,7 +611,7 @@ export default function Hoehenmesser({ offen, onSchliessen, onUebernehmen, ueber
               cursor: "pointer",
             }}
           >
-            {t("Entfernung mit AR messen")}
+            {t("Entfernung mit AR messen (genau)")}
           </button>
         )}
 
@@ -925,7 +925,7 @@ export default function Hoehenmesser({ offen, onSchliessen, onUebernehmen, ueber
                 </div>
               ) : (
                 <div style={{ fontSize: 11, color: farben.muted, lineHeight: 1.4, padding: "6px 0" }}>
-                  {schaetzenAn ? t("Kein Maßband? Fadenkreuz auf den Stammfuß halten.") : t("Kein Maßband? Entfernung aus der Neigung schätzen.")}
+                  {schaetzenAn ? t("Grobe Schätzung: Fadenkreuz auf den Stammfuß halten.") : t("Ohne AR: grob schätzen aus Neigung und Handyhöhe, nur auf ebenem Boden.")}
                 </div>
               )}
             </div>

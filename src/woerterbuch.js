@@ -1195,6 +1195,12 @@ export const WOERTER = {
     "estimate",
   "Kein Maßband? Entfernung aus der Neigung schätzen.":
     "No tape measure? Estimate the distance from the tilt.",
+  "Entfernung mit AR messen (genau)":
+    "Measure the distance with AR (accurate)",
+  "Ohne AR: grob schätzen aus Neigung und Handyhöhe, nur auf ebenem Boden.":
+    "Without AR: rough estimate from tilt and phone height, level ground only.",
+  "Grobe Schätzung: Fadenkreuz auf den Stammfuß halten.":
+    "Rough estimate: hold the crosshair on the base of the trunk.",
   "Probe":
     "Test it",
   "Bluetooth-Gerät testen (Vertex, GNSS) …":
