@@ -165,33 +165,50 @@ export default function Hoehenmesser({ offen, onSchliessen, onUebernehmen, ueber
     const a = e.accelerationIncludingGravity;
     if (a) ausSchwerkraft(a.x, a.y, a.z, "m");
   }).current;
-  const genericRef = useRef(null);
+  /* Beide starten: GravitySensor ist "virtuell" (braucht Gyroskop) und
+     kann stumm bleiben; Accelerometer ist echte Hardware. Der rohe Wert
+     wird geglaettet. Wer liefert, zaehlt (G). */
+  const genericRef = useRef([]);
+  const glatt = useRef(null);
   const genericStarten = () => {
-    if (genericRef.current) return;
-    const Klasse = window.GravitySensor || window.Accelerometer;
-    if (!Klasse) {
-      diag.current.gFehler = "fehlt";
-      return;
+    if (genericRef.current.length) return;
+    const fehler = [];
+    for (const [name, roh] of [["GravitySensor", false], ["Accelerometer", true]]) {
+      const Klasse = window[name];
+      if (!Klasse) {
+        fehler.push(`${name}: fehlt`);
+        continue;
+      }
+      try {
+        const sens = new Klasse({ frequency: 30 });
+        sens.addEventListener("reading", () => {
+          if (!roh) return ausSchwerkraft(sens.x, sens.y, sens.z, "g");
+          const g = glatt.current ?? [sens.x, sens.y, sens.z];
+          const a = 0.2;
+          glatt.current = [g[0] + a * (sens.x - g[0]), g[1] + a * (sens.y - g[1]), g[2] + a * (sens.z - g[2])];
+          ausSchwerkraft(...glatt.current, "g");
+        });
+        sens.addEventListener("error", (ev) => {
+          diag.current.gFehler += ` ${name}: ${ev?.error?.name || "Fehler"}`;
+        });
+        sens.start();
+        genericRef.current.push(sens);
+      } catch (err) {
+        fehler.push(`${name}: ${err?.name || "Fehler"}`);
+      }
     }
-    try {
-      const sens = new Klasse({ frequency: 30 });
-      sens.addEventListener("reading", () => ausSchwerkraft(sens.x, sens.y, sens.z, "g"));
-      sens.addEventListener("error", (ev) => {
-        diag.current.gFehler = ev?.error?.name || "Fehler";
-      });
-      sens.start();
-      genericRef.current = sens;
-    } catch (err) {
-      diag.current.gFehler = err?.name || "Fehler";
-    }
+    diag.current.gFehler = fehler.join(", ");
   };
   const genericStoppen = () => {
-    try {
-      genericRef.current?.stop();
-    } catch {
-      /* egal */
+    for (const sens of genericRef.current) {
+      try {
+        sens.stop();
+      } catch {
+        /* egal */
+      }
     }
-    genericRef.current = null;
+    genericRef.current = [];
+    glatt.current = null;
   };
 
   /* Beim Festhalten zaehlt der frischeste Wert, nicht der zuletzt
