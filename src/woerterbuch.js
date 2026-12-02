@@ -606,8 +606,8 @@ export const WOERTER = {
     "The height appears → “Use value”, then + to add it to the list.",
   "Warum zwei Winkel: So fallen Augenhöhe und Hangneigung von selbst heraus – du musst weder deine Körpergröße eintragen noch am Hang nachrechnen.":
     "Why two angles: eye height and slope cancel out by themselves – you need neither enter your body height nor do any extra arithmetic on a slope.",
-  "*Bei kleinen Bäumen* – bis etwa {grenze} m Entfernung – schätzt die App auf Wunsch (Knopf „schätzen“) die Entfernung aus der Neigung, sobald das Fadenkreuz auf dem Stammfuß liegt. Dafür muss die Handyhöhe stimmen – einmal messen, 10 cm daneben sind 6 % Fehler – und der Boden zwischen dir und dem Stammfuß waagerecht sein; am Hang ist diese Rechnung nicht ungenau, sondern falsch. Weiter weg peilt man zu flach: dort macht ein Grad Sensorfehler aus 25 m alles zwischen 20 und 34 m, und die App bietet deshalb gar keine Zahl mehr an.":
-    "*For small trees* – out to roughly {grenze} m – the app estimates the distance from the tilt on request (button “estimate”), as soon as the crosshair sits on the base of the trunk. That needs the phone height to be right – measure it once, 10 cm off means a 6 % error – and level ground between you and the base; on a slope this calculation is wrong, not merely imprecise. Further out you sight too flat: there one degree of sensor error turns 25 m into anything between 20 and 34 m, which is why the app then offers no number at all.",
+  "*Bei kleinen Bäumen* – bis etwa {grenze} m Entfernung – schätzt die App auf Wunsch (Knopf „messen“, ohne AR) die Entfernung aus der Neigung, sobald das Fadenkreuz auf dem Stammfuß liegt. Dafür muss die Handyhöhe stimmen – einmal messen, 10 cm daneben sind 6 % Fehler – und der Boden zwischen dir und dem Stammfuß waagerecht sein; am Hang ist diese Rechnung nicht ungenau, sondern falsch. Weiter weg peilt man zu flach: dort macht ein Grad Sensorfehler aus 25 m alles zwischen 20 und 34 m, und die App bietet deshalb gar keine Zahl mehr an.":
+    "*For small trees* – out to roughly {grenze} m – the app estimates the distance from the tilt on request (button “measure”, without AR), as soon as the crosshair sits on the base of the trunk. That needs the phone height to be right – measure it once, 10 cm off means a 6 % error – and level ground between you and the base; on a slope this calculation is wrong, not merely imprecise. Further out you sight too flat: there one degree of sensor error turns 25 m into anything between 20 and 34 m, which is why the app then offers no number at all.",
   "*Zur Probe:* denselben Baum aus zwei verschiedenen Entfernungen messen. Kommt zweimal dasselbe heraus, stimmt die Entfernung. Weichen die Werte ab, lag es daran und nicht am Sensor.":
     "*As a check:* measure the same tree from two different distances. If you get the same result twice, the distance was right. If the values differ, that was the reason – not the sensor.",
   "Häufigster Fehler im Bestand: ein Seitenast wird für die Spitze gehalten. Bei Laubholz mit breiter Krone lieber einen Schritt zur Seite gehen und noch einmal schauen.":
@@ -1209,6 +1209,12 @@ export const WOERTER = {
     "3 · Sight the base of the trunk",
   "BAUMHÖHE":
     "TREE HEIGHT",
+  "messen":
+    "measure",
+  "Kein Maßband? Mit AR messen (genau), sonst grob aus der Neigung geschätzt.":
+    "No tape measure? Measure with AR (accurate), otherwise a rough estimate from the tilt.",
+  "Kein Maßband? Grob aus Neigung und Handyhöhe schätzen, nur auf ebenem Boden.":
+    "No tape measure? Rough estimate from tilt and phone height, level ground only.",
   "Probe":
     "Test it",
   "Bluetooth-Gerät testen (Vertex, GNSS) …":
