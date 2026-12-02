@@ -100,7 +100,19 @@ export default function Hoehenmesser({ offen, onSchliessen, onUebernehmen, ueber
   const ANZEIGE_MS = 60;
   const letzteAnzeige = useRef(0);
 
+  /* Diagnose (voruebergehend): zeigt im Kopf, was wirklich ankommt -
+     damit wir auf dem echten Handy sehen statt raten. */
+  const diag = useRef({ n: 0, beta: null, antwort: "–" });
+  const [, setDiagTakt] = useState(0);
+  useEffect(() => {
+    if (!offen) return;
+    const id = setInterval(() => setDiagTakt((x) => x + 1), 500);
+    return () => clearInterval(id);
+  }, [offen]);
+
   const lesen = (e) => {
+    diag.current.n += 1;
+    diag.current.beta = e.beta;
     if (e.beta == null) return;
     if (!kamAn.current) {
       kamAn.current = true;
@@ -245,6 +257,7 @@ export default function Hoehenmesser({ offen, onSchliessen, onUebernehmen, ueber
     let antwort = "denied";
     try {
       antwort = await DeviceOrientationEvent.requestPermission();
+      diag.current.antwort = antwort;
     } catch {
       antwort = "denied";
     }
@@ -364,6 +377,13 @@ export default function Hoehenmesser({ offen, onSchliessen, onUebernehmen, ueber
         zIndex: 30,
       }}
     >
+      <div style={{ fontFamily: "monospace", fontSize: 10, color: farben.muted, marginBottom: 6, minHeight: 14 }}>
+        {`Diagnose: ${typeof window !== "undefined" && window.isAndroidShell ? "APK" : "Browser"} · Freigabe-Fkt: ${
+          typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function" ? "ja" : "nein"
+        } · Antwort: ${diag.current.antwort} · Sensor: ${sensor} · Ereignisse: ${diag.current.n} · beta: ${
+          diag.current.beta == null ? "–" : Math.round(diag.current.beta)
+        }`}
+      </div>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
         <div style={{ fontSize: 18, fontWeight: 700, color: farben.text }}>
           {t("Höhe messen")}
