@@ -70,6 +70,7 @@ export default function Hoehenmesser({ offen, onSchliessen, onUebernehmen, ueber
   const [unten, setUnten] = useState(null);
   const [oben, setOben] = useState(null);
   const [sensor, setSensor] = useState("unbekannt"); // unbekannt|laeuft|nein|gesperrt
+  const [sensorAbgelehnt, setSensorAbgelehnt] = useState(false);
   const [vonHand, setVonHand] = useState(false);
   const [untenText, setUntenText] = useState("");
   const [obenText, setObenText] = useState("");
@@ -119,6 +120,15 @@ export default function Hoehenmesser({ offen, onSchliessen, onUebernehmen, ueber
     setZittern(unruhe(rohwerte.current, jetzt));
   };
 
+  /* Ein gleichbleibender Lauscher, der immer das aktuelle "lesen" ruft.
+     Noetig, weil Chrome einen Lauscher, der VOR der Freigabe angehaengt
+     wurde, nach der Freigabe nicht unbedingt beliefert - man muss ihn
+     neu anhaengen. Mit wechselnden Funktionen liesse er sich danach nicht
+     mehr sauber abhaengen. */
+  const lesenRef = useRef(lesen);
+  lesenRef.current = lesen;
+  const lauscher = useRef((e) => lesenRef.current(e)).current;
+
   /* Beim Festhalten zaehlt der frischeste Wert, nicht der zuletzt
      gezeichnete: Die Anzeige hinkt um bis zu einen Zehntelmoment nach,
      die Rohwerte nicht. */
@@ -129,10 +139,11 @@ export default function Hoehenmesser({ offen, onSchliessen, onUebernehmen, ueber
      Abhaengigkeitsliste steht, wird beim Zeichnen gelesen, nicht erst
      danach. (Erst andersherum versucht: Die Seite warf "Cannot access
      before initialization" und blieb weiss.) */
-  const u = vonHand || sensor === "nein" ? Number(untenText.replace(",", ".")) : unten;
-  const o = vonHand || sensor === "nein" ? Number(obenText.replace(",", ".")) : oben;
+  const vonTastatur = vonHand || sensor === "nein" || sensorAbgelehnt;
+  const u = vonTastatur ? Number(untenText.replace(",", ".")) : unten;
+  const o = vonTastatur ? Number(obenText.replace(",", ".")) : oben;
   const hoehe = baumHoehe(String(entfernung).replace(",", "."), u, o);
-  const eintippen = vonHand || sensor === "nein";
+  const eintippen = vonHand || sensor === "nein" || sensorAbgelehnt;
 
   /* Steht die Hoehe, ist das Peilen vorbei: Sucher und Neigungsanzeige
      haben nichts mehr zu sagen und nehmen den Platz weg, an dem das
@@ -168,13 +179,13 @@ export default function Hoehenmesser({ offen, onSchliessen, onUebernehmen, ueber
        zeigen; ohne Nachfrage-Moeglichkeit ehrlich auf Eintippen. */
     kamAn.current = false;
     setSensor("unbekannt");
-    window.addEventListener("deviceorientation", lesen, true);
+    window.addEventListener("deviceorientation", lauscher, true);
     const frist = setTimeout(() => {
       if (kamAn.current) return;
       setSensor(typeof DeviceOrientationEvent.requestPermission === "function" ? "gesperrt" : "nein");
     }, 1500);
     return () => {
-      window.removeEventListener("deviceorientation", lesen, true);
+      window.removeEventListener("deviceorientation", lauscher, true);
       clearTimeout(frist);
     };
   }, [offen]);
@@ -230,7 +241,6 @@ export default function Hoehenmesser({ offen, onSchliessen, onUebernehmen, ueber
     setObenText("");
   }, [offen]);
 
-  const [sensorAbgelehnt, setSensorAbgelehnt] = useState(false);
   const erlaubnisHolen = async () => {
     let antwort = "denied";
     try {
@@ -245,12 +255,19 @@ export default function Hoehenmesser({ offen, onSchliessen, onUebernehmen, ueber
       setSensor("nein");
       return;
     }
-    // Der Lauscher haengt schon seit dem Oeffnen (Effekt oben); nach der
-    // Freigabe kommen die Ereignisse einfach dort an.
+    // Nach der Freigabe neu anhaengen - sonst kommt bei Chrome nichts an.
+    window.removeEventListener("deviceorientation", lauscher, true);
+    window.addEventListener("deviceorientation", lauscher, true);
     setSensorAbgelehnt(false);
+    setSensor("unbekannt");
+    /* Kommt danach trotzdem nichts, NICHT still auf Eintippen umstellen,
+       sondern sagen, was los ist (Knopf bleibt fuer einen neuen Versuch). */
     setTimeout(() => {
-      if (!kamAn.current) setSensor("nein");
-    }, 1500);
+      if (!kamAn.current) {
+        setSensorAbgelehnt(true);
+        setSensor("gesperrt");
+      }
+    }, 2500);
   };
 
   /* Zwei Stuepse, sobald die Hoehe zum ersten Mal dasteht - egal, was
