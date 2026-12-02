@@ -71,6 +71,10 @@ export default function Hoehenmesser({ offen, onSchliessen, onUebernehmen, ueber
      will - vorher stand ungefragt eine Zahl da, die man fuer eine Messung
      halten konnte. */
   const [schaetzenAn, setSchaetzenAn] = useState(false);
+  /* Ein Knopf fuer die Entfernung: mit AR, wenn das Handy es kann; wird
+     AR ohne Ergebnis geschlossen (zu dunkel, kein Boden erkannt) oder gibt
+     es kein AR, laeuft stattdessen die grobe Schaetzung aus der Neigung. */
+  const entfernungMessen = () => (arKann ? setArOffen(true) : setSchaetzenAn(true));
   const [unten, setUnten] = useState(null);
   const [oben, setOben] = useState(null);
   const [sensor, setSensor] = useState("unbekannt"); // unbekannt|laeuft|nein|gesperrt
@@ -559,7 +563,7 @@ export default function Hoehenmesser({ offen, onSchliessen, onUebernehmen, ueber
             <br />
             <Markiert
               text={t(
-                "*Bei kleinen Bäumen* – bis etwa {grenze} m Entfernung – schätzt die App auf Wunsch (Knopf „schätzen“) die Entfernung aus der Neigung, sobald das Fadenkreuz auf dem Stammfuß liegt. Dafür muss die Handyhöhe stimmen – einmal messen, 10 cm daneben sind 6 % Fehler – und der Boden zwischen dir und dem Stammfuß waagerecht sein; am Hang ist diese Rechnung nicht ungenau, sondern falsch. Weiter weg peilt man zu flach: dort macht ein Grad Sensorfehler aus 25 m alles zwischen 20 und 34 m, und die App bietet deshalb gar keine Zahl mehr an.",
+                "*Bei kleinen Bäumen* – bis etwa {grenze} m Entfernung – schätzt die App auf Wunsch (Knopf „messen“, ohne AR) die Entfernung aus der Neigung, sobald das Fadenkreuz auf dem Stammfuß liegt. Dafür muss die Handyhöhe stimmen – einmal messen, 10 cm daneben sind 6 % Fehler – und der Boden zwischen dir und dem Stammfuß waagerecht sein; am Hang ist diese Rechnung nicht ungenau, sondern falsch. Weiter weg peilt man zu flach: dort macht ein Grad Sensorfehler aus 25 m alles zwischen 20 und 34 m, und die App bietet deshalb gar keine Zahl mehr an.",
                 { grenze: NEIGUNG_GRENZE_M },
               )}
             />
@@ -596,24 +600,6 @@ export default function Hoehenmesser({ offen, onSchliessen, onUebernehmen, ueber
           placeholder={t("hier Entfernung eintragen")}
           aria-label={t("Entfernung")}
         />
-        {arKann && (
-          <button
-            onClick={() => setArOffen(true)}
-            style={{
-              width: "100%",
-              background: "transparent",
-              border: `1px solid ${farben.line}`,
-              color: farben.text,
-              borderRadius: 10,
-              padding: "9px 0",
-              fontSize: 13,
-              marginTop: 8,
-              cursor: "pointer",
-            }}
-          >
-            {t("Entfernung mit AR messen (genau)")}
-          </button>
-        )}
 
       </div>
 
@@ -925,7 +911,7 @@ export default function Hoehenmesser({ offen, onSchliessen, onUebernehmen, ueber
                 </div>
               ) : (
                 <div style={{ fontSize: 11, color: farben.muted, lineHeight: 1.4, padding: "6px 0" }}>
-                  {schaetzenAn ? t("Grobe Schätzung: Fadenkreuz auf den Stammfuß halten.") : t("Ohne AR: grob schätzen aus Neigung und Handyhöhe, nur auf ebenem Boden.")}
+                  {schaetzenAn ? t("Grobe Schätzung: Fadenkreuz auf den Stammfuß halten.") : (arKann ? t("Kein Maßband? Mit AR messen (genau), sonst grob aus der Neigung geschätzt.") : t("Kein Maßband? Grob aus Neigung und Handyhöhe schätzen, nur auf ebenem Boden."))}
                 </div>
               )}
             </div>
@@ -934,7 +920,7 @@ export default function Hoehenmesser({ offen, onSchliessen, onUebernehmen, ueber
                 verschiebt die Zeile. */}
             {!schaetzenAn ? (
               <button
-                onClick={() => setSchaetzenAn(true)}
+                onClick={entfernungMessen}
                 style={{
                   flexShrink: 0,
                   background: "transparent",
@@ -946,7 +932,7 @@ export default function Hoehenmesser({ offen, onSchliessen, onUebernehmen, ueber
                   cursor: "pointer",
                 }}
               >
-                {t("schätzen")}
+                {t("messen")}
               </button>
             ) : (
             <button
@@ -1126,7 +1112,10 @@ export default function Hoehenmesser({ offen, onSchliessen, onUebernehmen, ueber
 
       <ArEntfernung
         offen={arOffen}
-        onSchliessen={() => setArOffen(false)}
+        onSchliessen={() => {
+          setArOffen(false);
+          setSchaetzenAn(true);
+        }}
         onUebernehmen={(meter) => {
           setEntfernung(String(meter));
           setArOffen(false);
