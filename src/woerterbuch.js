@@ -1201,6 +1201,14 @@ export const WOERTER = {
     "Without AR: rough estimate from tilt and phone height, level ground only.",
   "Grobe Schätzung: Fadenkreuz auf den Stammfuß halten.":
     "Rough estimate: hold the crosshair on the base of the trunk.",
+  "1 · ENTFERNUNG ZUM BAUM (waagerecht) m":
+    "1 · DISTANCE TO THE TREE (horizontal) m",
+  "2 · Spitze anpeilen":
+    "2 · Sight the top",
+  "3 · Stammfuß anpeilen":
+    "3 · Sight the base of the trunk",
+  "BAUMHÖHE":
+    "TREE HEIGHT",
   "Probe":
     "Test it",
   "Bluetooth-Gerät testen (Vertex, GNSS) …":
