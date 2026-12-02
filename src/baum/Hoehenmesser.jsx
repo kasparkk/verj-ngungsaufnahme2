@@ -102,7 +102,7 @@ export default function Hoehenmesser({ offen, onSchliessen, onUebernehmen, ueber
 
   /* Diagnose (voruebergehend): zeigt im Kopf, was wirklich ankommt -
      damit wir auf dem echten Handy sehen statt raten. */
-  const diag = useRef({ n: 0, beta: null, antwort: "–" });
+  const diag = useRef({ n: 0, beta: null, antwort: "–", o: 0, m: 0, g: 0, gFehler: "" });
   const [, setDiagTakt] = useState(0);
   useEffect(() => {
     if (!offen) return;
@@ -140,6 +140,59 @@ export default function Hoehenmesser({ offen, onSchliessen, onUebernehmen, ueber
   const lesenRef = useRef(lesen);
   lesenRef.current = lesen;
   const lauscher = useRef((e) => lesenRef.current(e)).current;
+
+  /* Ersatzquellen. Auf manchen Handys gibt Chrome die Freigabe ("granted"),
+     liefert aber trotzdem keine deviceorientation-Ereignisse. Dann rechnen
+     wir die Neigung selbst aus der Schwerkraft: erst aus devicemotion
+     (accelerationIncludingGravity), sonst aus der Generic-Sensor-API
+     (GravitySensor/Accelerometer). Formel wie in der APK: beta = atan2(gy, gz).
+     Echte Orientierungsereignisse haben immer Vorrang. */
+  const letzteEchte = useRef(0);
+  const ausSchwerkraft = (gx, gy, gz, quelle) => {
+    if (gx == null || gy == null || gz == null) return;
+    if (Date.now() - letzteEchte.current < 500) return;
+    diag.current[quelle] += 1;
+    lesenRef.current({ beta: (Math.atan2(gy, gz) * 180) / Math.PI });
+  };
+  const echt = useRef((e) => {
+    if (e.beta != null) {
+      letzteEchte.current = Date.now();
+      diag.current.o += 1;
+    }
+    lesenRef.current(e);
+  }).current;
+  const bewegung = useRef((e) => {
+    const a = e.accelerationIncludingGravity;
+    if (a) ausSchwerkraft(a.x, a.y, a.z, "m");
+  }).current;
+  const genericRef = useRef(null);
+  const genericStarten = () => {
+    if (genericRef.current) return;
+    const Klasse = window.GravitySensor || window.Accelerometer;
+    if (!Klasse) {
+      diag.current.gFehler = "fehlt";
+      return;
+    }
+    try {
+      const sens = new Klasse({ frequency: 30 });
+      sens.addEventListener("reading", () => ausSchwerkraft(sens.x, sens.y, sens.z, "g"));
+      sens.addEventListener("error", (ev) => {
+        diag.current.gFehler = ev?.error?.name || "Fehler";
+      });
+      sens.start();
+      genericRef.current = sens;
+    } catch (err) {
+      diag.current.gFehler = err?.name || "Fehler";
+    }
+  };
+  const genericStoppen = () => {
+    try {
+      genericRef.current?.stop();
+    } catch {
+      /* egal */
+    }
+    genericRef.current = null;
+  };
 
   /* Beim Festhalten zaehlt der frischeste Wert, nicht der zuletzt
      gezeichnete: Die Anzeige hinkt um bis zu einen Zehntelmoment nach,
@@ -191,13 +244,17 @@ export default function Hoehenmesser({ offen, onSchliessen, onUebernehmen, ueber
        zeigen; ohne Nachfrage-Moeglichkeit ehrlich auf Eintippen. */
     kamAn.current = false;
     setSensor("unbekannt");
-    window.addEventListener("deviceorientation", lauscher, true);
+    window.addEventListener("deviceorientation", echt, true);
+    window.addEventListener("devicemotion", bewegung, true);
+    genericStarten();
     const frist = setTimeout(() => {
       if (kamAn.current) return;
       setSensor(typeof DeviceOrientationEvent.requestPermission === "function" ? "gesperrt" : "nein");
     }, 1500);
     return () => {
-      window.removeEventListener("deviceorientation", lauscher, true);
+      window.removeEventListener("deviceorientation", echt, true);
+      window.removeEventListener("devicemotion", bewegung, true);
+      genericStoppen();
       clearTimeout(frist);
     };
   }, [offen]);
@@ -269,8 +326,18 @@ export default function Hoehenmesser({ offen, onSchliessen, onUebernehmen, ueber
       return;
     }
     // Nach der Freigabe neu anhaengen - sonst kommt bei Chrome nichts an.
-    window.removeEventListener("deviceorientation", lauscher, true);
-    window.addEventListener("deviceorientation", lauscher, true);
+    try {
+      if (typeof DeviceMotionEvent !== "undefined" && typeof DeviceMotionEvent.requestPermission === "function")
+        diag.current.antwort += "/" + (await DeviceMotionEvent.requestPermission());
+    } catch {
+      /* egal */
+    }
+    window.removeEventListener("deviceorientation", echt, true);
+    window.addEventListener("deviceorientation", echt, true);
+    window.removeEventListener("devicemotion", bewegung, true);
+    window.addEventListener("devicemotion", bewegung, true);
+    genericStoppen();
+    genericStarten();
     setSensorAbgelehnt(false);
     setSensor("unbekannt");
     /* Kommt danach trotzdem nichts, NICHT still auf Eintippen umstellen,
@@ -380,7 +447,9 @@ export default function Hoehenmesser({ offen, onSchliessen, onUebernehmen, ueber
       <div style={{ fontFamily: "monospace", fontSize: 10, color: farben.muted, marginBottom: 6, minHeight: 14 }}>
         {`Diagnose: ${typeof window !== "undefined" && window.isAndroidShell ? "APK" : "Browser"} · Freigabe-Fkt: ${
           typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function" ? "ja" : "nein"
-        } · Antwort: ${diag.current.antwort} · Sensor: ${sensor} · Ereignisse: ${diag.current.n} · beta: ${
+        } · Antwort: ${diag.current.antwort} · Sensor: ${sensor} · O/M/G: ${diag.current.o}/${diag.current.m}/${diag.current.g}${
+          diag.current.gFehler ? ` (G: ${diag.current.gFehler})` : ""
+        } · beta: ${
           diag.current.beta == null ? "–" : Math.round(diag.current.beta)
         }`}
       </div>
