@@ -453,7 +453,7 @@ export default function Hoehenmesser({ offen, onSchliessen, onUebernehmen, ueber
           diag.current.gFehler ? ` (G: ${diag.current.gFehler})` : ""
         } · beta: ${
           diag.current.beta == null ? "–" : Math.round(diag.current.beta)
-        }`}
+        }${typeof window !== "undefined" && window.__shellSensorStatus ? ` · Hülle: ${window.__shellSensorStatus}` : ""}`}
       </div>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
         <div style={{ fontSize: 18, fontWeight: 700, color: farben.text }}>
