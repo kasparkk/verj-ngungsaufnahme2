@@ -586,7 +586,7 @@ export default function Hoehenmesser({ offen, onSchliessen, onUebernehmen, ueber
 
       <div style={{ marginBottom: 16 }}>
         <div style={{ fontSize: 10, color: farben.muted, letterSpacing: 0.6 }}>
-          {t("WAAGERECHTE ENTFERNUNG m")}
+          {t("1 · ENTFERNUNG ZUM BAUM (waagerecht) m")}
         </div>
         <input
           style={feld}
@@ -611,7 +611,7 @@ export default function Hoehenmesser({ offen, onSchliessen, onUebernehmen, ueber
               cursor: "pointer",
             }}
           >
-            {t("Entfernung mit AR messen")}
+            {t("Entfernung mit AR messen (genau)")}
           </button>
         )}
 
@@ -814,9 +814,9 @@ export default function Hoehenmesser({ offen, onSchliessen, onUebernehmen, ueber
             }}
           >
             {schritt === "spitze"
-              ? t("1 · Spitze anpeilen")
+              ? t("2 · Spitze anpeilen")
               : schritt === "fuss"
-                ? t("2 · Stammfuß anpeilen")
+                ? t("3 · Stammfuß anpeilen")
                 : hoehe != null
                   ? t("✓ Fertig – zum Ändern einen der beiden antippen")
                   : hatEntfernung
@@ -925,7 +925,7 @@ export default function Hoehenmesser({ offen, onSchliessen, onUebernehmen, ueber
                 </div>
               ) : (
                 <div style={{ fontSize: 11, color: farben.muted, lineHeight: 1.4, padding: "6px 0" }}>
-                  {schaetzenAn ? t("Kein Maßband? Fadenkreuz auf den Stammfuß halten.") : t("Kein Maßband? Entfernung aus der Neigung schätzen.")}
+                  {schaetzenAn ? t("Grobe Schätzung: Fadenkreuz auf den Stammfuß halten.") : t("Ohne AR: grob schätzen aus Neigung und Handyhöhe, nur auf ebenem Boden.")}
                 </div>
               )}
             </div>
@@ -1043,7 +1043,7 @@ export default function Hoehenmesser({ offen, onSchliessen, onUebernehmen, ueber
           marginBottom: 12,
         }}
       >
-        <div style={{ fontSize: 10, color: farben.muted, letterSpacing: 0.6 }}>{t("HÖHE")}</div>
+        <div style={{ fontSize: 10, color: farben.muted, letterSpacing: 0.6 }}>{t("BAUMHÖHE")}</div>
         <div
           style={{
             fontSize: 44,
