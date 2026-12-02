@@ -445,7 +445,9 @@ export default function Hoehenmesser({ offen, onSchliessen, onUebernehmen, ueber
       }}
     >
       <div style={{ fontFamily: "monospace", fontSize: 10, color: farben.muted, marginBottom: 6, minHeight: 14 }}>
-        {`Diagnose: ${typeof window !== "undefined" && window.isAndroidShell ? "APK" : "Browser"} · Freigabe-Fkt: ${
+        {`Diagnose: ${typeof window !== "undefined" && window.isAndroidShell ? `APK (Hülle-Sensor: ${
+          window.AndroidShell && window.AndroidShell.sensorAn ? (window.AndroidShell.sensorAn() ? "an" : "aus") : "fehlt – alte APK"
+        })` : "Browser"} · Freigabe-Fkt: ${
           typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function" ? "ja" : "nein"
         } · Antwort: ${diag.current.antwort} · Sensor: ${sensor} · O/M/G: ${diag.current.o}/${diag.current.m}/${diag.current.g}${
           diag.current.gFehler ? ` (G: ${diag.current.gFehler})` : ""
