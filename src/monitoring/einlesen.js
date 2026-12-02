@@ -11,7 +11,7 @@
    Rechts- und Hochwert in UTM 33N. Dazwischen gibt es in Brandenburg nichts,
    was zu verwechseln waere. */
 
-import { ausUtm33 } from "bausteine/geo";
+import { ausUtm33 } from "../werkzeuge/geo.js";
 import { t } from "../sprache.js";
 
 const zahlVon = (roh) => {

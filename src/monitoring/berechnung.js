@@ -5,8 +5,8 @@
    etwas anderes zu rechnen waere schlimmer als der Widerspruch selbst. */
 
 import { BAUMARTEN, VERBISSZIELE, artNach } from "./stammdaten.js";
-import { entfernung } from "bausteine/geo";
-import { leseZahl as zahl } from "bausteine/zahlen";
+import { entfernung } from "../werkzeuge/geo.js";
+import { leseZahl as zahl } from "../werkzeuge/zahlen.js";
 
 // Eingabe lesen ("12,5" -> 12.5, Unlesbares -> 0); kommt aus den Bausteinen.
 export { zahl };

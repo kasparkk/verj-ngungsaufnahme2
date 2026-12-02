@@ -20,7 +20,7 @@ import { stups, FESTGEHALTEN, FERTIG } from "../stups.js";
 import Markiert from "../komponenten/Markiert.jsx";
 // Als starteKamera: "kamera" heisst unten schon der Zustand (unbekannt|laeuft|nein)
 // - mit gleichem Namen ueberdeckte er die Funktion, der Hoehenmesser stuerzte ab.
-import { kamera as starteKamera } from "bausteine/kamera";
+import { kamera as starteKamera } from "../werkzeuge/kamera.js";
 
 /* Hoehenmessung mit dem Neigungssensor des Handys.
 

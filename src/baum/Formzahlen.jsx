@@ -2,7 +2,7 @@ import { useState } from "react";
 import { farben } from "../konfiguration.js";
 import { STANDARD_FORMZAHL, zahl } from "./berechnung.js";
 import { useT, artName, zahlOrt } from "../sprache.js";
-import { nk as nkBaustein } from "bausteine/zahlen";
+import { nk as nkBaustein } from "../werkzeuge/zahlen.js";
 
 const nk = (wert, stellen = 2) => nkBaustein(wert, stellen, zahlOrt());
 

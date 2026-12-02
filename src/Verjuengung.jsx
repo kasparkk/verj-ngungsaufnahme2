@@ -14,7 +14,7 @@ import {
 import { normDatum, zeigeDatum, wochentag } from "./datum.js";
 import { OEFFNEN_SCHLUESSEL } from "./Daten.jsx";
 import { baueTabelle, baueZeilen } from "./tabelle.js";
-import { baueXlsx } from "bausteine/export";
+import { baueXlsx } from "./werkzeuge/export.js";
 import PersonWahl, {
   NamenWahl,
   personWert,
@@ -31,8 +31,8 @@ import UebersichtTabelle from "./komponenten/UebersichtTabelle.jsx";
 import StandortKarte from "./komponenten/StandortKarte.jsx";
 import ErgebnisAnsicht from "./komponenten/ErgebnisAnsicht.jsx";
 import { useT, artName } from "./sprache.js";
-import { weitergeben as weitergebenDatei } from "bausteine/export";
-import { ortung } from "bausteine/gps";
+import { weitergeben as weitergebenDatei } from "./werkzeuge/export.js";
+import { ortung } from "./werkzeuge/gps.js";
 
 // Wartezeit nach der letzten Aenderung, bevor automatisch abgeglichen wird.
 const SYNC_VERZOEGERUNG = 1500;

@@ -10,10 +10,10 @@
    kann den Probekreis gar nicht nennen - stand sie vorn, sah die Datei aus,
    als fehle die Angabe. */
 
-import { baueXlsxMehrblatt } from "bausteine/export";
+import { baueXlsxMehrblatt } from "./werkzeuge/export.js";
 import { t, artName } from "./sprache.js";
-import { nachUtm33 } from "bausteine/geo";
-import { utmPaar, gradPaar } from "bausteine/geo";
+import { nachUtm33 } from "./werkzeuge/geo.js";
+import { utmPaar, gradPaar } from "./werkzeuge/geo.js";
 import { normDatum } from "./datum.js";
 
 const rund = (wert, stellen) => {

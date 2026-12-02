@@ -8,12 +8,12 @@ import {
 import {
   probekreisflaeche, zielProfil, aktiverBzt, verjuengungsfreundlich, giltAlsVerlegt,
 } from "./berechnung.js";
-import { nachUtm33, ausUtm33, entfernung, peilung, himmelsrichtung } from "bausteine/geo";
+import { nachUtm33, ausUtm33, entfernung, peilung, himmelsrichtung } from "../werkzeuge/geo.js";
 import { Abschnitt, Feld, TextFeld, AuswahlFeld, KnopfWahl, JaNein, beschriftung } from "./Felder.jsx";
 import { useT, artName, t, zahlOrt } from "../sprache.js";
 import KoordinatenKopieren from "../komponenten/KoordinatenKopieren.jsx";
 import GeraetKnopf from "../komponenten/GeraetKnopf.jsx";
-import { nk as nkBaustein } from "bausteine/zahlen";
+import { nk as nkBaustein } from "../werkzeuge/zahlen.js";
 import { starteMittelung, MITTEL_ZEIT_MS } from "./mitteln.js";
 
 const nk = (wert, stellen = 1) => nkBaustein(wert, stellen, zahlOrt());

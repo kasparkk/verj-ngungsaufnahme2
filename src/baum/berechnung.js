@@ -9,7 +9,7 @@
    Bonitaet weichen sie ab, und wer eigene Zahlen aus der Massentafel hat,
    soll sie eintragen koennen. Das Ergebnis ist eine Schaetzung, keine
    Massentafel-Genauigkeit. */
-import { leseZahl as zahl } from "bausteine/zahlen";
+import { leseZahl as zahl } from "../werkzeuge/zahlen.js";
 
 export const BAUMARTEN = [
   { name: "Fichte", formzahl: 0.5 },

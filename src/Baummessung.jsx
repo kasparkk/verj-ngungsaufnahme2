@@ -12,15 +12,15 @@ import {
   vorigeHolen,
   vorigeWeg,
 } from "./baum/speicher.js";
-import { baueXlsx } from "bausteine/export";
+import { baueXlsx } from "./werkzeuge/export.js";
 import Winkelzaehlprobe from "./baum/Winkelzaehlprobe.jsx";
 import Einzelbaeume from "./baum/Einzelbaeume.jsx";
 import Formzahlen from "./baum/Formzahlen.jsx";
 import KoordinatenKopieren from "./komponenten/KoordinatenKopieren.jsx";
 import { baueGeoJsonMessung, geoDateiname } from "./baum/geo.js";
 import { useT, artName } from "./sprache.js";
-import { weitergeben as weitergebenDatei } from "bausteine/export";
-import { ortung } from "bausteine/gps";
+import { weitergeben as weitergebenDatei } from "./werkzeuge/export.js";
+import { ortung } from "./werkzeuge/gps.js";
 
 /* Rahmen der Baummessung mit zwei Verfahren:
 

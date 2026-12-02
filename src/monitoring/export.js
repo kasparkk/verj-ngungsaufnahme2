@@ -8,8 +8,8 @@
    und der Bearbeitungsstand des Punktes. */
 
 import { artNach } from "./stammdaten.js";
-import { nachUtm33 } from "bausteine/geo";
-import { utmPaar, gradPaar } from "bausteine/geo";
+import { nachUtm33 } from "../werkzeuge/geo.js";
+import { utmPaar, gradPaar } from "../werkzeuge/geo.js";
 import {
   probekreisflaeche,
   zielProfil,
@@ -147,7 +147,7 @@ export function masterZeilen(punkte) {
   return zeilen;
 }
 
-export { baueCsv } from "bausteine/export";
+export { baueCsv } from "../werkzeuge/export.js";
 
 /* GeoJSON der Aufnahmepunkte - ein Punkt je Aufnahmepunkt, nicht je Pflanze.
 

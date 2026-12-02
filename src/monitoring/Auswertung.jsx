@@ -6,7 +6,7 @@ import {
 } from "./berechnung.js";
 import { beschriftung } from "./Felder.jsx";
 import { useT, t, zahlOrt } from "../sprache.js";
-import { nk as nkBaustein } from "bausteine/zahlen";
+import { nk as nkBaustein } from "../werkzeuge/zahlen.js";
 
 const nk = (wert, stellen = 0) => nkBaustein(wert, stellen, zahlOrt());
 
