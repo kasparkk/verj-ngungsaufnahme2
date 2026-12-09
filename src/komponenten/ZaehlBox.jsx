@@ -46,13 +46,13 @@ export default function ZaehlBox({ label, wert, farbe, onPlus, onMinus, onSet, g
      Die ganze Box ist der Plus-Knopf. Solange "−", "+5" und "✎" darin
      sassen, zaehlte ein knapp danebengegangener Tipp auf "−" eins DAZU -
      genau das Gegenteil, und man merkt es nicht. Draussen bekommen sie
-     ausserdem volle Groesse (44 px hoch), was mit Handschuhen zaehlt. */
+     ausserdem volle Groesse (38 px hoch), was mit Handschuhen zaehlt. */
   const knopf = {
     flex: 1,
     display: "flex",
     alignItems: "center",
     justifyContent: "center",
-    height: 44,
+    height: 38,
     borderRadius: 10,
     lineHeight: 1,
     cursor: "pointer",
@@ -168,7 +168,7 @@ export default function ZaehlBox({ label, wert, farbe, onPlus, onMinus, onSet, g
             ...knopf,
             border: `1px solid ${farbe}`,
             color: wert === 0 ? farben.muted : farbe,
-            fontSize: 20,
+            fontSize: 18,
             pointerEvents: wert === 0 ? "none" : "auto",
           }}
         >
@@ -181,7 +181,7 @@ export default function ZaehlBox({ label, wert, farbe, onPlus, onMinus, onSet, g
           }}
           role="button"
           aria-label={t("Fünf dazu")}
-          style={{ ...knopf, background: farbe, color: farben.bg, fontSize: 15, fontWeight: 700 }}
+          style={{ ...knopf, background: farbe, color: farben.bg, fontSize: 14, fontWeight: 700 }}
         >
           +5
         </div>
@@ -190,7 +190,7 @@ export default function ZaehlBox({ label, wert, farbe, onPlus, onMinus, onSet, g
           onClick={() => setEingabe(true)}
           role="button"
           aria-label={t("Zahl eingeben")}
-          style={{ ...knopf, border: `1px solid ${farben.line}`, color: farben.muted, fontSize: 15 }}
+          style={{ ...knopf, border: `1px solid ${farben.line}`, color: farben.muted, fontSize: 14 }}
         >
           ✎
         </div>
