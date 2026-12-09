@@ -41,22 +41,23 @@ export default function ZaehlBox({ label, wert, farbe, onPlus, onMinus, onSet, g
     setEingabe(false);
   };
 
-  /* Die drei kleinen Knoepfe stehen in einer eigenen Zeile am Fuss der Box.
+  /* Die drei Knoepfe stehen UNTER der Box, nicht mehr darin.
 
-     Zwei haben frueher frei schwebend unten rechts gesessen; mit dem dritten
-     blieb der Strichliste daneben nur noch die Breite eines einzigen
-     Fuenferbuendels, und sie wuchs in die Hoehe. Eine eigene Zeile kostet
-     etwas Hoehe, gibt der Strichliste aber die volle Breite zurueck. */
-  const kleinerKnopf = {
+     Die ganze Box ist der Plus-Knopf. Solange "−", "+5" und "✎" darin
+     sassen, zaehlte ein knapp danebengegangener Tipp auf "−" eins DAZU -
+     genau das Gegenteil, und man merkt es nicht. Draussen bekommen sie
+     ausserdem volle Groesse (44 px hoch), was mit Handschuhen zaehlt. */
+  const knopf = {
+    flex: 1,
     display: "flex",
     alignItems: "center",
     justifyContent: "center",
-    width: 26,
-    height: 26,
-    borderRadius: 8,
+    height: 44,
+    borderRadius: 10,
     lineHeight: 1,
     cursor: "pointer",
     WebkitTapHighlightColor: "transparent",
+    touchAction: "manipulation",
   };
 
   const zahlStil = {
@@ -69,6 +70,16 @@ export default function ZaehlBox({ label, wert, farbe, onPlus, onMinus, onSet, g
 
   return (
     <div
+      style={{
+        flex: gross ? 1.18 : 1,
+        // Damit die Spalte in schmalen Reihen mitschrumpft statt die Seite zu weiten.
+        minWidth: 0,
+        display: "flex",
+        flexDirection: "column",
+        gap: 6,
+      }}
+    >
+    <div
       onClick={() => {
         if (klickUnterdruecken.current) return;
         if (stupsAn) stups(GEZAEHLT);
@@ -77,15 +88,10 @@ export default function ZaehlBox({ label, wert, farbe, onPlus, onMinus, onSet, g
       role="button"
       aria-label={label}
       style={{
-        flex: gross ? 1.18 : 1,
-        // Damit die Box in schmalen Reihen mitschrumpft statt die Seite zu weiten.
         minWidth: 0,
-        minHeight: kompakt ? undefined : gross ? 118 : 104,
-        height: kompakt ? 96 : undefined,
+        minHeight: kompakt ? undefined : gross ? 80 : 68,
+        height: kompakt ? 62 : undefined,
         boxSizing: kompakt ? "border-box" : undefined,
-        /* Spalte, damit die Knopfreihe unten haengen kann: sonst steht sie in
-           der einen Box direkt unter der Zahl und in der daneben erst unter
-           einer dreizeiligen Strichliste - und man tippt daneben. */
         display: "flex",
         flexDirection: "column",
         background: farben.surfaceHi,
@@ -147,47 +153,11 @@ export default function ZaehlBox({ label, wert, farbe, onPlus, onMinus, onSet, g
 
       {!kompakt && <Strichliste n={wert} color={farbe} />}
 
-      {/* Der Stift steht allein in der anderen Ecke.
+    </div>
 
-          Aus dem Feldtest: Man kommt beim Zaehlen zu leicht darauf. Er sass
-          als innerster der drei Knoepfe am naechsten zur Mitte der Box - und
-          die ganze Box ist der Plus-Knopf, ein Tipp landet also oft dort.
-          Jetzt sitzt er am weitesten vom Daumenweg entfernt, ist kleiner
-          und nicht mehr in der Farbe der Box, sondern grau: ein Knopf fuer
-          den Ausnahmefall, nicht fuer die Aufnahme. */}
-      <div
-        style={{
-          display: "flex",
-          gap: 6,
-          alignItems: "center",
-          justifyContent: "space-between",
-          marginTop: "auto",
-          paddingTop: 8,
-        }}
-      >
+      <div style={{ display: "flex", gap: 6 }}>
         <div
-          onClick={(e) => {
-            e.stopPropagation();
-            setEingabe(true);
-          }}
-          role="button"
-          aria-label={t("Zahl eingeben")}
-          style={{
-            ...kleinerKnopf,
-            width: 22,
-            height: 22,
-            border: `1px solid ${farben.line}`,
-            color: farben.muted,
-            fontSize: 11,
-          }}
-        >
-          ✎
-        </div>
-
-        <div style={{ display: "flex", gap: 6 }}>
-        <div
-          onClick={(e) => {
-            e.stopPropagation();
+          onClick={() => {
             if (wert === 0) return;
             if (stupsAn) stups(GEZAEHLT);
             onMinus();
@@ -195,35 +165,34 @@ export default function ZaehlBox({ label, wert, farbe, onPlus, onMinus, onSet, g
           role="button"
           aria-label={t("Eins abziehen")}
           style={{
-            ...kleinerKnopf,
+            ...knopf,
             border: `1px solid ${farbe}`,
             color: wert === 0 ? farben.muted : farbe,
-            fontSize: 16,
+            fontSize: 20,
             pointerEvents: wert === 0 ? "none" : "auto",
           }}
         >
           −
         </div>
-
         <div
-          onClick={(e) => {
-            e.stopPropagation();
+          onClick={() => {
             if (stupsAn) stups(GEZAEHLT);
             onSet(wert + 5);
           }}
           role="button"
           aria-label={t("Fünf dazu")}
-          style={{
-            ...kleinerKnopf,
-            width: 34,
-            background: farbe,
-            color: farben.bg,
-            fontSize: 13,
-            fontWeight: 700,
-          }}
+          style={{ ...knopf, background: farbe, color: farben.bg, fontSize: 15, fontWeight: 700 }}
         >
           +5
         </div>
+        {/* Der Stift bleibt grau: ein Knopf fuer den Ausnahmefall. */}
+        <div
+          onClick={() => setEingabe(true)}
+          role="button"
+          aria-label={t("Zahl eingeben")}
+          style={{ ...knopf, border: `1px solid ${farben.line}`, color: farben.muted, fontSize: 15 }}
+        >
+          ✎
         </div>
       </div>
     </div>
