@@ -89,8 +89,8 @@ export default function ZaehlBox({ label, wert, farbe, onPlus, onMinus, onSet, g
       aria-label={label}
       style={{
         minWidth: 0,
-        minHeight: kompakt ? undefined : gross ? 80 : 68,
-        height: kompakt ? 62 : undefined,
+        minHeight: kompakt ? undefined : gross ? 118 : 104,
+        height: kompakt ? 96 : undefined,
         boxSizing: kompakt ? "border-box" : undefined,
         display: "flex",
         flexDirection: "column",
