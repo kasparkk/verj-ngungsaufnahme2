@@ -576,7 +576,7 @@ export default function Einzelbaeume({
         uebernehmenText={zahl(bhd) > 0 ? t("Übernehmen & aufnehmen") : undefined}
         onUebernehmen={(wert) => {
           // Mit Komma, wie alles andere im deutschen Bildschirm auch.
-          const text = nk(wert, 1);
+          const text = nk(wert, 2);
           setHoehe(text);
           setMisst(false);
           if (zahl(bhd) > 0) hinzufuegen(text);
