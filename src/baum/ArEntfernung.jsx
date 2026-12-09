@@ -118,7 +118,8 @@ export default function ArEntfernung({ offen, onSchliessen, onUebernehmen }) {
   const uebernehmen = () => {
     const d = letzteRef.current;
     sitzungRef.current?.end().catch(() => {});
-    if (d != null) onUebernehmen(Math.round(d * 10) / 10);
+    // Auf den Zentimeter: Die Entfernung geht 1:1 in die Baumhoehe ein.
+    if (d != null) onUebernehmen(Math.round(d * 100) / 100);
     else onSchliessen();
   };
 

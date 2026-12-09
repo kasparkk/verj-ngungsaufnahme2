@@ -414,6 +414,8 @@ export default function Hoehenmesser({ offen, onSchliessen, onUebernehmen, ueber
   const schaetzung = schaetzenAn ? entfernungAusNeigung(handyhoehe.replace(",", "."), peilWinkel) : null;
   const nk1 = (x) =>
     Number(x).toLocaleString(zahlOrt(), { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  const nk2 = (x) =>
+    Number(x).toLocaleString(zahlOrt(), { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
   const feld = {
     background: "transparent",
@@ -1038,7 +1040,7 @@ export default function Hoehenmesser({ offen, onSchliessen, onUebernehmen, ueber
             lineHeight: 1.1,
           }}
         >
-          {hoehe == null ? "–" : `${nk1(hoehe)} m`}
+          {hoehe == null ? "–" : `${nk2(hoehe)} m`}
         </div>
         {hoehe != null && (
           <div style={{ fontSize: 11, color: farben.muted, marginTop: 4 }}>
@@ -1062,7 +1064,9 @@ export default function Hoehenmesser({ offen, onSchliessen, onUebernehmen, ueber
           {t("Zurücksetzen")}
         </button>
         <button
-          onClick={() => hoehe != null && onUebernehmen(Math.round(hoehe * 10) / 10)}
+          /* Auf den Zentimeter, nicht auf 0,1 m: Bei Verjuengung um 0,5 m
+             machte das Runden aus 0,46 m 0,5 m - fast 10 % zu hoch. */
+          onClick={() => hoehe != null && onUebernehmen(Math.round(hoehe * 100) / 100)}
           disabled={hoehe == null}
           style={{
             ...knopf(false),

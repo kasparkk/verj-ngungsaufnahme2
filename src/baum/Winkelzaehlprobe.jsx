@@ -797,7 +797,7 @@ export default function Winkelzaehlprobe({
           /* In der Schreibweise der Sprache ablegen - sonst steht in der
              deutschen Liste zwischen "28,5" und "31,0" ploetzlich ein
              "23.5" mit Punkt. Gerechnet wird ohnehin mit zahl(). */
-          aendere(id, (a) => ({ ...a, hoehen: [...a.hoehen, nk(hoehe, 1)] }));
+          aendere(id, (a) => ({ ...a, hoehen: [...a.hoehen, nk(hoehe, 2)] }));
           if (stupsAn) stups(FESTGEHALTEN);
           setMessenFuer(null);
         }}
