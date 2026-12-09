@@ -10,6 +10,15 @@ import { stups, FESTGEHALTEN } from "../stups.js";
 import { nk as nkBaustein } from "../werkzeuge/zahlen.js";
 
 const nk = (wert, stellen = 2) => nkBaustein(wert, stellen, zahlOrt());
+/* Messwert so, wie er aufgenommen wurde: 23,5 bleibt 23,5 und 25 bleibt 25.
+   Vorher stand hier eine ganze Zahl - aus 23,5 cm und 15,5 m wurden in der
+   Liste 24 cm und 16 m, obwohl richtig gerechnet wurde. */
+const wieGemessen = (wert) => {
+  const n = zahl(wert);
+  return Number.isFinite(n) && n > 0
+    ? n.toLocaleString(zahlOrt(), { maximumFractionDigits: 2 })
+    : "–";
+};
 
 /* Einzelbaeume: jeder Baum wird mit BHD und Hoehe auf einer abgesteckten
    Flaeche erfasst. Aufwendiger als die Winkelzaehlprobe, dafuer hat man die
@@ -541,7 +550,7 @@ export default function Einzelbaeume({
               <div style={{ width: 22, color: farben.muted, fontVariantNumeric: "tabular-nums" }}>{i + 1}</div>
               <div style={{ flex: 1, fontWeight: 600, minWidth: 0 }}>{artName(b.art)}</div>
               <div style={{ fontVariantNumeric: "tabular-nums", color: farben.muted }}>
-                {nk(zahl(b.bhd), 0)} cm · {nk(zahl(b.hoehe), 0)} m
+                {wieGemessen(b.bhd)} cm · {wieGemessen(b.hoehe)} m
               </div>
               <div style={{ fontVariantNumeric: "tabular-nums", width: 62, textAlign: "right" }}>
                 {nk(volumen(b.bhd, b.hoehe, b.formzahl), 3)}
