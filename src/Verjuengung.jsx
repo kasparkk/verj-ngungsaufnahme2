@@ -194,8 +194,9 @@ export default function Verjuengung() {
 
      Ein Blatt gehoert zu einem Tag IN einem Gebiet. Die bisherige Zaehlung
      wird unter ihrem Schluessel abgelegt und das Zielblatt hervorgeholt -
-     oder faengt leer an. Die Baumartenliste bleibt stehen, weil man sie
-     sonst jedes Mal neu zusammenstellen muesste. */
+     oder faengt leer an. In einem neuen Gebiet auch ohne Baumarten: die
+     vom letzten Gebiet wuerden sonst vorgewaehlt mitwandern. "Was zaehlst du?" bietet die
+     zuletzt benutzten Arten zum Antippen an. */
   const blattWechseln = (neuesDatum, neueAbteilung, neuerTrupp) => {
     const zielDatum = neuesDatum ?? datum;
     const zielAbteilung = (neueAbteilung ?? abteilung).trim();
@@ -219,6 +220,7 @@ export default function Verjuengung() {
     } else {
       // Jedes neue Blatt startet ohne Verbiss - wer ihn braucht, hakt ihn an.
       setMitVerbiss(false);
+      if (zielAbteilung !== abteilung.trim()) setArten(startBaumarten());
       setKreise([leererKreis(1)]);
       setAktiv(0);
       setGesendet([]);
