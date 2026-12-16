@@ -14,6 +14,7 @@ import Monitoring from "./Monitoring.jsx";
 import Daten from "./Daten.jsx";
 import Anleitung from "./komponenten/Anleitung.jsx";
 import BluetoothTest from "./komponenten/BluetoothTest.jsx";
+import InstallHinweis from "./komponenten/InstallHinweis.jsx";
 
 /* Rahmen um die beiden Seiten.
 
@@ -466,6 +467,7 @@ export default function App() {
       {seite === "baum" && <Baummessung />}
       {seite === "monitoring" && <Monitoring />}
       {seite === "daten" && <Daten oeffne={wechseln} />}
+      <InstallHinweis />
     </div>
   );
 }
