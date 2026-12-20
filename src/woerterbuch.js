@@ -35,6 +35,14 @@
    distance, Formzahl = form factor, Verjuengung = regeneration, Verbiss =
    browsing, Festmeter = m³, Derbholz = merchantable timber. */
 export const WOERTER = {
+  "Als App installieren? Startet dann ohne Browserleiste.":
+    "Install as an app? It then opens without the browser bar.",
+  "Teilen-Symbol > „Zum Home-Bildschirm“: dann löscht das iPhone die Daten nicht.":
+    "Share icon > “Add to Home Screen”: then the iPhone won’t delete the data.",
+  "Installieren":
+    "Install",
+  "Hinweis schließen":
+    "Close hint",
   "Verjüngung":
     "Regeneration",
   // Reiter: "Tree measurement" brach auf dem Handy in zwei Zeilen um und
