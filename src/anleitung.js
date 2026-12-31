@@ -119,7 +119,7 @@ export const ANLEITUNG = {
           "Baumarten wählen (die vom letzten Mal sind vorgewählt, eigene lassen sich eintragen), Zählfaktor einstellen, dann je Baumart die Bäume zählen, die mitzählen.",
           "Unsicher bei einem Baum: „Grenzstamm“ neben dem Zählfaktor. BHD und Entfernung eintragen (oder mit AR messen), die App sagt „zählt mit“ oder „zählt nicht“.",
           "Für den Vorrat mindestens eine Höhe messen: unter der Baumart die Zeile mit Höhen und BHD aufklappen.",
-          "Unten stehen Grundfläche, Vorrat und Stämme je Hektar. Darunter „FÜR DIE ERTRAGSTAFEL“: je Baumart eine Zeile mit Alter, Mittelhöhe und Grundfläche, ⧉ kopiert sie, „Rechner ›“ führt zur Landesforst.",
+          "Unten stehen Grundfläche, Vorrat und Stämme je Hektar. Darunter „FÜR DIE ERTRAGSTAFEL“: je Baumart eine Zeile mit Alter, Mittelhöhe und Grundfläche, ⧉ kopiert sie, „Rechner ›“ führt zur Landesforst. Die CO₂-Zeile ist ein Richtwert aus dem Vorrat, mit Ästen und Wurzeln (Thünen-Institut); in jungen Beständen eher zu niedrig.",
         ],
       },
       {
@@ -127,7 +127,7 @@ export const ANLEITUNG = {
         punkte: [
           "Rechts neben den Flächen steht die Größe der aktiven Fläche, ✎ ändert sie. Ohne Größe wird nicht auf Hektar hochgerechnet. „+“ neben den Flächen legt eine weitere an.",
           "Baumart antippen (die Reihe lässt sich seitlich wischen, „+ eigene“ für weitere), BHD in cm und Höhe in m eintragen, dann „+ Baum aufnehmen“.",
-          "Das Ergebnis zeigt Vorrat, Grundfläche und Stämme je Hektar, je Fläche und für alle Flächen zusammen.",
+          "Das Ergebnis zeigt Vorrat, Grundfläche und Stämme je Hektar, je Fläche und für alle Flächen zusammen. Die CO₂-Zeile ist ein Richtwert aus dem Vorrat, mit Ästen und Wurzeln (Thünen-Institut); in jungen Beständen eher zu niedrig.",
         ],
       },
       {
@@ -162,7 +162,7 @@ export const ANLEITUNG = {
           "Choose the species (last time's are preselected, you can add your own), set the basal area factor, then count the trees that are in for each species.",
           "Unsure about a tree: “Borderline tree” next to the basal area factor. Enter DBH and distance (or measure with AR), the app says “counts” or “does not count”.",
           "For volume, measure at least one height: open the row with heights and DBH under the species.",
-          "Below are basal area, volume and stems per hectare. Below that, “FOR THE YIELD TABLE”: one row per species with age, mean height and basal area, ⧉ copies it, “Calculator ›” goes to the state forestry site.",
+          "Below are basal area, volume and stems per hectare. Below that, “FOR THE YIELD TABLE”: one row per species with age, mean height and basal area, ⧉ copies it, “Calculator ›” goes to the state forestry site. The CO₂ line is an estimate from the volume, including branches and roots (Thünen Institute); in young stands it tends to be too low.",
         ],
       },
       {
@@ -170,7 +170,7 @@ export const ANLEITUNG = {
         punkte: [
           "The size of the active plot is shown to the right of the plots, ✎ changes it. Without a size nothing is scaled to hectares. “+” next to the plots adds another one.",
           "Tap the species (swipe the row sideways, “+ own” for more), enter DBH in cm and height in m, then “+ Record this tree”.",
-          "The result shows volume, basal area and stems per hectare, per plot and for all plots together.",
+          "The result shows volume, basal area and stems per hectare, per plot and for all plots together. The CO₂ line is an estimate from the volume, including branches and roots (Thünen Institute); in young stands it tends to be too low.",
         ],
       },
       {
