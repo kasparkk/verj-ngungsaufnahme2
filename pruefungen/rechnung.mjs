@@ -12,6 +12,7 @@ import {
   entfernungAusNeigung, NEIGUNG_GRENZE_M,
 } from "../src/baum/hoehe.js";
 import { grenzRadius, zaehltMit, grundflaeche, volumen, formzahlFuer, wzpAuswerten } from "../src/baum/berechnung.js";
+import { kohlenstoff } from "../src/baum/kohlenstoff.js";
 import { mittle } from "../src/monitoring/mitteln.js";
 import { lesePhgf, leseGga, leseEinzelzahl, neuerLeser } from "../src/geraet.js";
 import { stups, stupsMoeglich, FESTGEHALTEN, FERTIG, GEZAEHLT } from "../src/stups.js";
@@ -247,6 +248,23 @@ titel("EINSTELLUNGEN");
   setzeEinstellung("unbekannt", true);
   pruefe("ein unbekannter Schalter wird nicht angelegt",
     "unbekannt" in holeEinstellungen(), false);
+}
+
+titel("CO₂ aus dem Vorrat – gegen Thünen Working Paper 239 (Abweichung höchstens 8 %)");
+{
+  // Verbleibender Bestand: Art, Alter/Ertragsklasse, Vorrat m³/ha, t CO₂/ha
+  for (const [art, wo, fm, soll] of [
+    ["Kiefer", "60 J. I", 330, 319], ["Kiefer", "100 J. I", 429, 427], ["Kiefer", "100 J. III", 282, 300],
+    ["Fichte", "60 J. I", 529, 456], ["Fichte", "100 J. I", 754, 656],
+    ["Buche", "80 J. III", 250, 365], ["Buche", "120 J. III", 403, 551],
+    ["Eiche", "80 J. I", 303, 421], ["Eiche", "120 J. II", 331, 453],
+    ["Douglasie", "80 J. I", 807, 763],
+  ]) {
+    const ist = kohlenstoff([{ art, fm }]).co2;
+    pruefe(`${art} ${wo}: ${r(ist, 0)} statt ${soll} t`, Math.abs(ist / soll - 1) <= 0.08, true);
+  }
+  pruefe("eigene Art wird genannt, nicht geraten", JSON.stringify(kohlenstoff([{ art: "Robinie", fm: 50 }])),
+    '{"co2":0,"biomasse":0,"ohneFaktor":["Robinie"]}');
 }
 
 titel("POSITION MITTELN (Monitoring)");

@@ -3,6 +3,7 @@ import { farben } from "../konfiguration.js";
 import Hoehenmesser from "./Hoehenmesser.jsx";
 import { zahl, volumen, auswerten, formzahlFuer, flaechenGesamt } from "./berechnung.js";
 import { useT, artName, zahlOrt } from "../sprache.js";
+import KohlenstoffZeile from "./KohlenstoffZeile.jsx";
 import ArtErgaenzen from "./ArtErgaenzen.jsx";
 import { leereFlaeche } from "./speicher.js";
 import { useEinstellungen } from "../einstellungen.js";
@@ -19,6 +20,10 @@ const wieGemessen = (wert) => {
     ? n.toLocaleString(zahlOrt(), { maximumFractionDigits: 2 })
     : "–";
 };
+
+// Volumen je Baum, auf den Hektar hochgerechnet wie Vorrat und Staemme.
+const jeHektarPosten = (baeume, anzahl, staemmeHa) =>
+  baeume.map((b) => ({ art: b.art, fm: (volumen(b.bhd, b.hoehe, b.formzahl) * staemmeHa) / anzahl }));
 
 /* Einzelbaeume: jeder Baum wird mit BHD und Hoehe auf einer abgesteckten
    Flaeche erfasst. Aufwendiger als die Winkelzaehlprobe, dafuer hat man die
@@ -437,7 +442,8 @@ export default function Einzelbaeume({
           </div>
 
           {erg.jeHektar ? (
-            <div style={{ display: "flex", gap: 14, marginBottom: 12 }}>
+            <div style={{ marginBottom: 12 }}>
+            <div style={{ display: "flex", gap: 14 }}>
               <div style={{ flex: 1 }}>
                 <div style={kennzahl}>{nk(erg.jeHektar.vorrat, 1)}</div>
                 <div style={{ fontSize: 10, color: farben.muted }}>{t("Vorrat fm/ha")}</div>
@@ -450,6 +456,8 @@ export default function Einzelbaeume({
                 <div style={kennzahl}>{nk(erg.jeHektar.staemme, 0)}</div>
                 <div style={{ fontSize: 10, color: farben.muted }}>{t("Stämme/ha")}</div>
               </div>
+            </div>
+              <KohlenstoffZeile posten={jeHektarPosten(baeume, erg.anzahl, erg.jeHektar.staemme)} />
             </div>
           ) : (
             <div style={{ fontSize: 12, color: farben.verb, marginBottom: 10 }}>
@@ -496,6 +504,7 @@ export default function Einzelbaeume({
           </div>
 
           {ges.jeHektar ? (
+            <div>
             <div style={{ display: "flex", gap: 14 }}>
               <div style={{ flex: 1 }}>
                 <div style={kennzahl}>{nk(ges.jeHektar.vorrat, 1)}</div>
@@ -509,6 +518,14 @@ export default function Einzelbaeume({
                 <div style={kennzahl}>{nk(ges.jeHektar.staemme, 0)}</div>
                 <div style={{ fontSize: 10, color: farben.muted }}>{t("Stämme/ha")}</div>
               </div>
+            </div>
+              <KohlenstoffZeile
+                posten={jeHektarPosten(
+                  flaechen.filter((f) => zahl(f.groesse) > 0).flatMap((f) => f.baeume),
+                  ges.anzahl,
+                  ges.jeHektar.staemme,
+                )}
+              />
             </div>
           ) : (
             <div style={{ fontSize: 12, color: farben.verb }}>

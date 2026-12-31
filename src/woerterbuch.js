@@ -516,6 +516,10 @@ export const WOERTER = {
     "RESULT · {n} trees",
   "Vorrat fm/ha":
     "Growing stock m³/ha",
+  "CO₂ ca. {c} t/ha · Biomasse {b} t/ha":
+    "CO₂ approx. {c} t/ha · biomass {b} t/ha",
+  " (ohne {arten})":
+    " (without {arten})",
   "Grundfläche m²/ha":
     "Basal area m²/ha",
   "Stämme/ha":

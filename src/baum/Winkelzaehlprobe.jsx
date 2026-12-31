@@ -7,6 +7,7 @@ import { leereArt, WZP_ARTEN_SCHLUESSEL } from "./speicher.js";
 import ArtenWahl, { gemerkteArten, merkeArten } from "../komponenten/ArtenWahl.jsx";
 import ZaehlBox from "../komponenten/ZaehlBox.jsx";
 import { useT, artName, zahlOrt } from "../sprache.js";
+import KohlenstoffZeile from "./KohlenstoffZeile.jsx";
 import ArtErgaenzen from "./ArtErgaenzen.jsx";
 import { useEinstellungen } from "../einstellungen.js";
 import { stups, FESTGEHALTEN, GEZAEHLT } from "../stups.js";
@@ -569,6 +570,7 @@ export default function Winkelzaehlprobe({
               <div style={{ fontSize: 10, color: farben.muted }}>{t("Stämme/ha")}</div>
             </div>
           </div>
+          <KohlenstoffZeile posten={erg.jeArt.map((a) => ({ art: a.name, fm: a.vHa }))} />
           {erg.gesamt.vHa === 0 && (
             <div style={{ fontSize: 11, color: farben.verb, marginTop: 8 }}>
               {t("Für den Vorrat fehlt noch mindestens eine gemessene Höhe.")}
